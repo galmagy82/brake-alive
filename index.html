@@ -3067,6 +3067,7 @@ function startChain() {
   if (p.yaw) { me.yaw = p.yaw; me.vs = p.v * Math.cos(p.yaw); me.vx = -p.v * Math.sin(p.yaw); }   // 도는 중이었으면 그 방향으로 미끄러진다
   if (p.path && p.path.kind === 'alley') me.vs -= p.latV;   // 16: 골목에서 옆(오른쪽 = -s)으로 움직이던 만큼
   const truck = makeBody('truck', tr.s, tr.x, tr.v, SC.truck.mass, SC.truck.hl, SC.truck.hw, SC.truck.dir || 1, SC.truck.brakes ? 7 : 0);   // 화물차는 급제동하지 않고 그대로 지나간다 (막히면 부딪힌다)
+  if (SC.truck.lane) truck.laneTo = SC.truck.lane.toX;   // 17: 트레일러는 사고 뒤에도 1차로로 마저 들어간다
   if (tr.yaw) { truck.yaw = tr.yaw; truck.vs = tr.v * Math.cos(tr.yaw); truck.vx = -tr.v * Math.sin(tr.yaw); }   // 17: 차로를 바꾸던 트레일러
   const B = [me, truck];
   if (G.bait) B.push(makeBody('bait', G.bait.s, G.bait.x, G.bait.v, SC.bait.mass, SC.bait.hl, SC.bait.hw, 1, 0));   // 미끼 화물차도 급제동하지 않는다
@@ -3094,7 +3095,17 @@ const KICK_HL = 0.55, KICK_HW = 0.25;   // 쓰러진 킥보드 크기 (길이 �
 function chainStep(dt) {
   const C = G.ch; C.tc += dt; G.t += dt;
   for (const b of C.bodies) {
-    if (b.hit) {   // 부딪힌 차: 바퀴가 미끄러지며 마찰로 멈춘다
+    if (b.hit && b.mass >= 5 && b.dir > 0 && !b.impacts.some(m => m.dv > 5)) {
+      // 무거운 차(트레일러·버스·화물차)가 작은 충격만 받았다: 미끄러지지 않고 굴러간다. 옆으로 밀리던 움직임은 곧 멈추고(타이어 접지),
+      // 1초(운전자 반응) 뒤부터 3m/s²로 천천히 선다. 방향은 자기 차로(laneTo가 있으면 그 차로) 쪽으로 편다
+      const c = Math.cos(b.yaw), sn = Math.sin(b.yaw);
+      let vf = b.vs * c - b.vx * sn, vl = b.vs * sn + b.vx * c;
+      vl *= Math.exp(-4 * dt);
+      if (G.t - (b.impacts.length ? b.impacts[0].t : G.t) > 1) vf = Math.max(0, vf - 3 * dt);
+      b.vs = c * vf + sn * vl; b.vx = -sn * vf + c * vl;
+      const lt = b.laneTo ?? (b.car ? b.car.laneTo : undefined), wantYaw = lt !== undefined && vf > 1 ? Math.atan2(-clamp((lt - b.x) * 0.5, -1.2, 1.2), vf) : 0;
+      b.wr += (clamp((wantYaw - b.yaw) * 2, -0.6, 0.6) - b.wr) * Math.min(1, 4 * dt);
+    } else if (b.hit) {   // 부딪힌 차: 바퀴가 미끄러지며 마찰로 멈춘다
       const sp = Math.hypot(b.vs, b.vx), d = (offRoad(b.s, b.x) ? SKID_DEC * 2 : SKID_DEC) * dt;   // 잔디·흙에서는 감속이 2배: 도로의 절반만 미끄러진다 (사용자 결정)
       if (sp <= d) { b.vs = 0; b.vx = 0; } else { b.vs -= b.vs / sp * d; b.vx -= b.vx / sp * d; }
       b.wr *= Math.exp(-2.2 * dt);
@@ -3105,8 +3116,9 @@ function chainStep(dt) {
       if (b.car && b.car.alleyOut) {   // 16 골목 차: 사고가 나도 부딪히지 않았다면 원래대로 입구 횡단보도 앞에서 서 있는다
         b.vs = 0; b.wr = 0; b.vx = -Math.min(-Math.min(0, b.vx), Math.sqrt(2 * 3 * Math.max(0, b.x - b.car.alleyOut.stopX)));
       }
-      if (b.car && b.car.laneTo !== undefined) {
-        const sp = Math.hypot(b.vs, b.vx), wantVx = clamp((b.car.laneTo - b.x) * 1.2, -2.5, 2.5) * Math.min(1, sp / 3);
+      const lTo = b.laneTo ?? (b.car ? b.car.laneTo : undefined);   // 17 트레일러는 앞차라 b.laneTo
+      if (lTo !== undefined) {
+        const sp = Math.hypot(b.vs, b.vx), wantVx = clamp((lTo - b.x) * 1.2, -2.5, 2.5) * Math.min(1, sp / 3);
         b.vx += (wantVx - b.vx) * Math.min(1, 3 * dt); b.wr = 0;
         if (b.vs > 0.1) b.yaw = Math.atan2(-b.vx, b.vs);
       }
@@ -3123,6 +3135,7 @@ function chainStep(dt) {
   postHits();
   if (R.cutHill && R.curves) hillWalls();
   chainCollide(false);
+  if (R.median || R.tunnel) roadWalls();   // 차끼리 떼어 놓다가 분리대·터널 벽 안으로 밀려 들어간 차를 다시 꺼낸다 (무거운 차에 밀려 벽을 뚫지 않게)
   G.peds.forEach(q => {
     const f = q.fly; if (!f) return;
     // f.y는 몸 가운데(허리) 높이. 몸 자세: f.r(앞으로 공중제비), f.roll(몸통을 축으로 옆 구르기), f.yaw(누운 방향)
@@ -3287,7 +3300,7 @@ function roadWalls() {
     for (const W of walls) {
       const sg = W.sg, over = sg < 0 ? b.x < W.lim : b.x > W.lim;
       if (!over) { if (b.wallSide === sg) b.wallSide = 0; continue; }
-      b.x = W.lim;
+      b.x = W.lim; b.wr *= 0.85;   // 벽에 붙어 긁히는 동안은 도는 힘이 빨리 줄어든다 (끼어서 계속 돌지 않게)
       const vn = sg * b.vx; if (vn <= 0) continue;
       const v0 = [b.vs, b.vx];
       b.vx = -sg * vn * 0.1;
@@ -3345,9 +3358,15 @@ function resolveContact(a, b, ds, dx, ps, px, isNew) {
   // 충돌 방향: 앞뒤/옆 중 실제로 서로 다가오는 방향. 둘 다라면 덜 겹친 쪽
   const nS = Math.sign(ds) || 1, nX = Math.sign(dx) || 1;
   const closingS = (b.vs - a.vs) * nS < 0, closingX = (b.vx - a.vx) * nX < 0;
-  const C = G.ch, alongS = closingS && closingX ? ps < px : closingS ? true : closingX ? false : ps < px;
+  const C = G.ch;
+  let alongS = closingS && closingX ? ps < px : closingS ? true : closingX ? false : ps < px;
+  // 한 방향으로 훨씬(1m 넘게) 많이 겹쳤으면 덜 겹친 방향으로 뗀다 (길쭉한 트레일러 옆에 끼인 차가 몇 m씩 앞으로 순간이동하지 않게)
+  if (alongS && ps > px + 1) alongS = false; else if (!alongS && px > ps + 1) alongS = true;
   const n = alongS ? nS : nX;
-  const ima = 1 / a.mass, imb = 1 / b.mass, ea = bodyExt(a), eb = bodyExt(b);
+  let ima = 1 / a.mass, imb = 1 / b.mass;
+  // 분리대·터널 벽에 붙은 차는 벽 쪽으로 밀 수 없다: 옆으로 뗄 때는 벽을 아주 무거운 것으로 보고 상대 차를 민다 (17: 트레일러와 분리대 사이에 끼인 차)
+  if (!alongS) { const pa = a.wallSide && Math.sign(-n) === a.wallSide, pb = b.wallSide && Math.sign(n) === b.wallSide; if (pa && !pb) ima = 0; else if (pb && !pa) imb = 0; }
+  const ea = bodyExt(a), eb = bodyExt(b);
   // 맞닿은 지점: 두 차가 겹친 부분의 가운데
   const cs = (Math.max(a.s - ea.l, b.s - eb.l) + Math.min(a.s + ea.l, b.s + eb.l)) / 2;
   const cx = (Math.max(a.x - ea.w, b.x - eb.w) + Math.min(a.x + ea.w, b.x + eb.w)) / 2;
