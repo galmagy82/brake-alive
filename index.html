@@ -1012,13 +1012,14 @@ const SCENARIOS = [
     // 느린 트레일러를 피해 2차로로 옮기면, 트레일러에 가려 보이지 않던 사고 차(비상등)가 바로 앞에 나타난다
     road: { type: 'city4', half: 8.0, flat: 11.5, xMin: 1.9, xMax: 7.3, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
       zoneStart: -1e4, zoneEnd: 1e4, goal: 700, median: true, noWalk: true, guardrail: true },
-    player: { s: -30, v: 25, x: 2.75 },   // 시속 90km로 출발. 출발점 30m 뒤로 (s 0 → -30)
+    player: { s: -50, v: 25, x: 2.75 },   // 시속 90km로 출발. 출발점 50m 뒤로 (s 0 → -50)
     // 트레일러: 2차로 시속 90km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
     truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 6.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
       lane: { blinkS: 290, delay: 1.0, toX: 2.75, latV: 1.4 } },
     oncoming: [
-      // 2차로에 사고로 서 있는 차: 비상등, 앞이 찌그러졌고 조금 비스듬히 서 있다. 운전자는 대피해 차 안에 없다
-      { label: '사고 차', fwd: true, parked: true, wreck: { yaw: 0.18 }, s: 420, x: 6.4, v: 0, color: 0x2a2d33 },
+      // 2차로에 사고로 서 있는 차: 가드레일을 들이받고 돌아 거의 가로로 서 있다 (앞이 가드레일 쪽, 뒤가 2차로 가운데까지). 비상등, 앞이 찌그러지고
+      // 보닛이 들렸다. 주변에 파편. 운전자는 대피해 차 안에 없다
+      { label: '사고 차', fwd: true, parked: true, wreck: { yaw: -1.25, hood: true, debris: true }, s: 420, x: 8.0, v: 0, color: 0x2a2d33 },
       // 맞은편 차로 (중앙분리대 너머)
       ...[150, 330, 520, 760].map((s, k) => ({ label: '맞은편 차', s, x: k % 2 ? -6.25 : -2.75, v: 27 })),
     ],
@@ -1213,6 +1214,7 @@ function buildWorld() {
     if (R.sideRoad) buildSideRoadProps();
     if (R.median) buildMedian();
     if (R.guardrail) buildGuardrail();
+    (SC.oncoming || []).filter(o => o.wreck && o.wreck.debris).forEach(buildWreckDebris);   // 17: 사고 차 둘레 파편
     if (R.tunnel) buildTunnel();
   } else { addSign(R.zoneStart - 8, 4.9); addSign(R.zoneStart - 8, -4.9); }   // 맞은편 방향 표지 뒷면 대신 양쪽에 설치
 }
@@ -2471,6 +2473,29 @@ function makeCarOld(color, lights) {   // 예전 상자 모양 (?look=old)
   }
   addShadow(outer, 2.3, 5.0, 0);
   scene.add(outer); return { outer, inner: g };
+}
+// 17: 들린 보닛 (뒤쪽 경첩에서 앞끝이 약 17도 들려 있다)
+function addWreckHood(car, color) {
+  const D = car.dims || { L: 4.4, W: 1.8 }, g = new THREE.Group(); g.position.set(0, 1.0, -D.L / 2 + 1.35); g.rotation.x = 0.3;
+  g.add(box(D.W * 0.86, 0.04, 1.25, lambert(color ?? 0x2a2d33), 0, 0, -0.62)); car.inner.add(g);
+}
+// 17: 사고 차 둘레 파편 (검은 플라스틱 조각, 유리 조각, 차 색 범퍼 조각). 앞(가드레일 쪽)에 많고 2차로 쪽으로 흩어진다
+function buildWreckDebris(o) {
+  const r = rng(1717), yaw = o.wreck.yaw || 0, hs = Math.cos(yaw), hx = -Math.sin(yaw);   // 차가 향한 방향 (s, x)
+  const ns = o.s + hs * 2.0, nx = o.x + hx * 2.0;   // 앞끝
+  const plastic = lambert(0x1d1f22), glass = basic(0xcfe3ea), body = lambert(o.color ?? 0x2a2d33), lamp = basic(0xe8e2c8);
+  for (let k = 0; k < 46; k++) {
+    const back = r() < 0.5, d = back ? 1 + r() * 7 : r() * 2.5, side = (r() - 0.5) * (back ? 5 : 3.5);
+    let ss = ns - hs * (back ? d : -d * 0.3) + (-hx) * side * 0.6, xx = nx - hx * (back ? d : -d * 0.3) + hs * side;
+    xx = Math.min(xx, guardX() - 0.2);
+    const t = r(), m = t < 0.45 ? plastic : t < 0.8 ? glass : t < 0.93 ? body : lamp, sz = m === glass ? 0.04 + r() * 0.08 : 0.08 + r() * 0.3;
+    const pc = box(sz, m === glass ? 0.01 : 0.025, sz * (0.5 + r()), m, xx, 0.02, -ss); pc.rotation.y = r() * Math.PI; world.add(pc);
+  }
+  world.add(box(0.5, 0.06, 1.3, body, nx - hx * 0.3 + 0.2, 0.05, -(ns - hs * 1.6)));   // 떨어진 범퍼 조각
+  [-0.75, 0.75].forEach(w => {   // 가드레일 쪽으로 미끄러진 바퀴 자국 (2차로에서 사선으로)
+    const L = 14, cs = o.s - 8, cx = o.x - 1.2 + w, m = new THREE.Mesh(new THREE.PlaneGeometry(0.22, L), new THREE.MeshBasicMaterial({ color: 0x0d0d0d, transparent: true, opacity: 0.55, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.rotation.z = -0.12; m.position.set(cx, 0.021, -cs); world.add(m);
+  });
 }
 // 17: 비상등 (양쪽 앞뒤 주황등이 함께 깜빡인다)
 function addHazard(car) {
@@ -3782,7 +3807,7 @@ function newRound() {
     if (o.turn) { Object.assign(c, { turn: o.turn, u: 0, s0: o.s, x0: c.x, v1: o.v, yaw: 0 }); addBlinker(carMeshes[c.idx]); }
     if (o.cross) Object.assign(c, { cross: true, yaw: -Math.PI / 2 });
     if (o.slowCar) c.slowCar = true;   // 18: 트레일러 앞의 느린 차 (일정한 속도)
-    if (o.wreck) { Object.assign(c, { wreck: o.wreck, yaw: o.wreck.yaw || 0 }); addHazard(carMeshes[c.idx]); }   // 17: 사고로 서 있는 차
+    if (o.wreck) { Object.assign(c, { wreck: o.wreck, yaw: o.wreck.yaw || 0 }); addHazard(carMeshes[c.idx]); if (o.wreck.hood) addWreckHood(carMeshes[c.idx], o.color); }   // 17: 사고로 서 있는 차
     if (o.alleyOut) Object.assign(c, { alleyOut: o.alleyOut, yaw: -Math.PI / 2 });   // 16: 골목을 큰길 쪽(-x)으로 내려온다   // 가로 도로를 오른쪽에서 왼쪽(-x)으로 달린다
     if (o.queue) Object.assign(c, { queue: o.queue, vT: o.v, v: 0 });   // 신호 대기: 서 있다가 출발
     if (o.fwd) Object.assign(c, { fwd: true, yaw: 0 });                    // 나와 같은 방향으로 달리는 차
