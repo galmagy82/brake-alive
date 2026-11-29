@@ -1019,7 +1019,7 @@ const SCENARIOS = [
     oncoming: [
       // 2차로에 사고로 서 있는 차: 가드레일을 들이받고 돌아 거의 가로로 서 있다 (앞이 가드레일 쪽, 뒤가 2차로 가운데까지). 비상등, 앞이 찌그러지고
       // 보닛이 들렸다. 주변에 파편. 운전자는 대피해 차 안에 없다
-      { label: '사고 차', fwd: true, parked: true, wreck: { yaw: -1.25, hood: true, debris: true }, s: 420, x: 6.9, v: 0, color: 0x2a2d33 },
+      { label: '사고 차', fwd: true, parked: true, wreck: { yaw: -0.8, hood: true, debris: true }, s: 420, x: 6.7, v: 0, color: 0x2a2d33 },
       // 맞은편 차로 (중앙분리대 너머)
       ...[150, 330, 520, 760].map((s, k) => ({ label: '맞은편 차', s, x: k % 2 ? -6.25 : -2.75, v: 27 })),
     ],
