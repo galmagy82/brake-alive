@@ -3810,7 +3810,7 @@ function newRound() {
     if (o.wreck) { Object.assign(c, { wreck: o.wreck, yaw: o.wreck.yaw || 0 }); addHazard(carMeshes[c.idx]); if (o.wreck.hood) addWreckHood(carMeshes[c.idx], o.color); }   // 17: 사고로 서 있는 차
     if (o.alleyOut) Object.assign(c, { alleyOut: o.alleyOut, yaw: -Math.PI / 2 });   // 16: 골목을 큰길 쪽(-x)으로 내려온다   // 가로 도로를 오른쪽에서 왼쪽(-x)으로 달린다
     if (o.queue) Object.assign(c, { queue: o.queue, vT: o.v, v: 0 });   // 신호 대기: 서 있다가 출발
-    if (o.fwd) Object.assign(c, { fwd: true, yaw: 0 });                    // 나와 같은 방향으로 달리는 차
+    if (o.fwd) Object.assign(c, { fwd: true, yaw: o.wreck ? (o.wreck.yaw || 0) : 0 });   // 17 사고 차는 비스듬한 각도를 지킨다 (예전에는 여기서 0으로 덮였다)                    // 나와 같은 방향으로 달리는 차
     if (o.follow) Object.assign(c, { follow: true, vT: o.v });
     if (o.stopAt) c.stopAt = o.stopAt;
     if (o.appear != null && o.s > o.appear) Object.assign(c, { s: o.appear, active: false, wakeT: (o.s - o.appear) / o.v });   // appear: 이 위치에 닿는 시각에 나타난다 (그 앞 직선에서는 보이지 않는다)   // 앞차가 느리면 따라 느려진다
