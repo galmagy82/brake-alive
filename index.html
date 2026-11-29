@@ -1034,11 +1034,42 @@ const SCENARIOS = [
     truckBody: '앞 트레일러가 차로를 바꾼 것은 앞에 사고 차가 서 있었기 때문입니다.',
     wreckBody: '트레일러에 가려 2차로 앞에 사고로 서 있던 차가 보이지 않았습니다. 트레일러가 비킨 이유였습니다.',
   },
-  { id: '18', title: '노란불 교차로' },
-  { id: '19', title: '스쿨존 골목' },
-  { id: '20', title: '운전 중 메시지' },
-  { id: '21', title: '빗길 커브' },
-  { id: '22', title: '야간 무단횡단' },
+  {
+    id: '18', title: '트레일러 앞의 느린 차', ready: true,
+    info: '고속도로 · 편도 2차로 · 오후 5시',
+    mission: { time: 30 },
+    // 07과 같은 편도 2차로 고속도로 (터널 없음, 중앙분리대, 포장된 갓길). 나는 1차로 시속 90km로 출발.
+    // 17을 그대로 복사. 다만 트레일러가 차로를 바꾸는 이유는 사고 차가 아니라, 2차로에서 트레일러보다 느리게(시속 50km) 달리는 차다.
+    // 느린 트레일러를 피해 2차로로 옮기면, 트레일러에 가려 보이지 않던 느린 차가 바로 앞에 나타난다
+    road: { type: 'city4', half: 8.0, flat: 11.5, xMin: 1.9, xMax: 7.3, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 700, median: true, noWalk: true, guardrail: true },
+    player: { s: 0, v: 25, x: 2.75 },   // 시속 90km로 출발
+    // 트레일러: 2차로 시속 90km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
+    truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 6.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
+      lane: { blinkS: 290, delay: 1.0, toX: 2.75, latV: 1.4 } },
+    oncoming: [
+      // 2차로의 느린 차 (시속 50km로 일정하게). 트레일러가 깜빡이를 켤 때(약 7.8초) 트레일러 약 90m 앞에 있도록 출발 위치를 정했다
+      { label: '느린 차', fwd: true, slowCar: true, s: 272, x: 6.25, v: 13.9, color: 0x6b6f2a },
+      // 맞은편 차로 (중앙분리대 너머)
+      ...[150, 330, 520, 760].map((s, k) => ({ label: '맞은편 차', s, x: k % 2 ? -6.25 : -2.75, v: 27 })),
+    ],
+    lessons: [
+      '앞차가 갑자기 차로를 바꾸면, 그 앞에 피한 이유가 있을 수 있습니다. 사고 차가 아니라 훨씬 느린 차일 수도 있습니다.',
+      '큰 차 뒤에서는 앞이 보이지 않습니다. 앞차가 비키면 먼저 속도를 줄이고 앞을 확인하세요.',
+      '느린 차를 오른쪽 차로로 앞지르는 것은 금지된 우측 앞지르기입니다.',
+      '고속도로에서도 화물차·농기계·고장 난 차처럼 아주 느린 차가 있을 수 있습니다. 앞이 보이지 않으면 속도를 먼저 줄이세요.',
+    ],
+    thumb: { s: 60, x: 2.75, lead: 150 },
+    hint: '누르고 있는 동안 왼쪽·오른쪽으로 움직이고, 떼면 그 자리를 유지합니다.',
+    replay: 'plan',
+    truckBody: '앞 트레일러가 차로를 바꾼 것은 앞에 느린 차가 있었기 때문입니다.',
+    slowBody: '트레일러에 가려 2차로 앞의 느린 차(시속 50km)가 보이지 않았습니다. 트레일러가 비킨 이유였습니다.',
+  },
+  { id: '19', title: '노란불 교차로' },
+  { id: '20', title: '스쿨존 골목' },
+  { id: '21', title: '운전 중 메시지' },
+  { id: '22', title: '빗길 커브' },
+  { id: '23', title: '야간 무단횡단' },
 ];
 let SC = SCENARIOS[0], R = SC.road, MISSION_T = SC.mission.time;
 const V_MAX = 50;                        // 최고속도 180km/h (m/s)
@@ -3747,6 +3778,7 @@ function newRound() {
     if (o.label) c.label = o.label;
     if (o.turn) { Object.assign(c, { turn: o.turn, u: 0, s0: o.s, x0: c.x, v1: o.v, yaw: 0 }); addBlinker(carMeshes[c.idx]); }
     if (o.cross) Object.assign(c, { cross: true, yaw: -Math.PI / 2 });
+    if (o.slowCar) c.slowCar = true;   // 18: 트레일러 앞의 느린 차 (일정한 속도)
     if (o.wreck) { Object.assign(c, { wreck: o.wreck, yaw: o.wreck.yaw || 0 }); addHazard(carMeshes[c.idx]); }   // 17: 사고로 서 있는 차
     if (o.alleyOut) Object.assign(c, { alleyOut: o.alleyOut, yaw: -Math.PI / 2 });   // 16: 골목을 큰길 쪽(-x)으로 내려온다   // 가로 도로를 오른쪽에서 왼쪽(-x)으로 달린다
     if (o.queue) Object.assign(c, { queue: o.queue, vT: o.v, v: 0 });   // 신호 대기: 서 있다가 출발
@@ -4089,7 +4121,7 @@ function step(dt) {
   for (const c of G.cars) {
     if (!c.active) continue;
     const yw = c.yaw || 0, cy = Math.abs(Math.cos(yw)), sy = Math.abs(Math.sin(yw));   // 도는 차는 돌아간 만큼 차지하는 폭이 바뀐다
-    if (Math.abs(c.s - p.s) < CAR_HL * cy + CAR_HW * sy + 2.15 && Math.abs(c.x - p.x) < CAR_HL * sy + CAR_HW * cy + 0.85) return crash(c.uturn ? 'uturn' : c.turn ? 'turn' : c.cross ? 'runner' : c.merge ? 'merge' : c.drop ? 'drop' : c.exitCut ? 'exitcut' : c.alleyCut ? 'alleycut' : c.wreck ? 'wreck' : c.parked ? 'parked' : c.jam ? 'jam' : c.fwd ? 'lane' : 'head', c);
+    if (Math.abs(c.s - p.s) < CAR_HL * cy + CAR_HW * sy + 2.15 && Math.abs(c.x - p.x) < CAR_HL * sy + CAR_HW * cy + 0.85) return crash(c.uturn ? 'uturn' : c.turn ? 'turn' : c.cross ? 'runner' : c.merge ? 'merge' : c.drop ? 'drop' : c.exitCut ? 'exitcut' : c.alleyCut ? 'alleycut' : c.wreck ? 'wreck' : c.slowCar ? 'slow' : c.parked ? 'parked' : c.jam ? 'jam' : c.fwd ? 'lane' : 'head', c);
   }
 
   if (p.s >= R.goal || (p.path && p.path.goalU && p.u >= p.path.goalU)) finish();
@@ -4642,7 +4674,7 @@ function captionFor(e) {
     case 'uturnStart': return '유턴 구간에서 맞은편 차가 유턴을 시작합니다.';
     case 'turnMe': return '내 차가 우회전을 시작합니다.';
     case 'trailerBlink': return '앞 트레일러가 왼쪽 깜빡이를 켭니다.';
-    case 'trailerCut': return '트레일러가 1차로로 옮깁니다. 2차로 앞에 사고로 서 있는 차가 있었습니다.';
+    case 'trailerCut': return SC.slowBody ? '트레일러가 1차로로 옮깁니다. 2차로 앞에 트레일러보다 느린 차가 있었습니다.' : '트레일러가 1차로로 옮깁니다. 2차로 앞에 사고로 서 있는 차가 있었습니다.';
     case 'tunnelEnter': return e.gap != null ? `터널에 들어서는 순간입니다. 어두워 보이지 않았지만, 앞차는 ${Math.max(0, e.gap).toFixed(0)}m 앞에 있었습니다. (시속 ${Math.round(e.v * 3.6)}km)` : '터널에 들어서는 순간입니다.';
     case 'tunnelExit': return e.gap != null ? `터널을 나서는 순간입니다. 눈이 부셔 보이지 않았지만, 앞차는 ${Math.max(0, e.gap).toFixed(0)}m 앞에 있었습니다. (시속 ${Math.round(e.v * 3.6)}km)` : '터널을 나서는 순간입니다.';
     case 'overtake':
@@ -5005,6 +5037,9 @@ function showResult() {
       else if (SC.pedBody) body = (hq && !SC.noSeenLine ?`${hq.label}는 충돌 ${(e.t - hq.seenT).toFixed(1)}초 전에야 보였습니다. ` : '') + SC.pedBody;
       else body = (G.flags.pedBackT ? `보행자는 충돌 ${(e.t - G.flags.pedBackT).toFixed(1)}초 전에야 다시 보였습니다. ` : '')
         + `정차한 ${SC.truck.label} 앞은 운전석에서 보이지 않았습니다. 옆 차로 차가 횡단보도 앞에 서 있다면, 그 앞에 사람이 있을 수 있습니다.`;
+    } else if (e.type === 'slow') {
+      title = '앞의 느린 차와 충돌'; sub = '';
+      body = SC.slowBody || '';
     } else if (e.type === 'wreck') {
       title = '사고로 서 있던 차와 충돌'; sub = '';
       body = SC.wreckBody || '';
