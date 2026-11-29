@@ -4069,7 +4069,7 @@ function step(dt) {
       if (!tr.cut && tr.blinkT !== undefined && t >= tr.blinkT + Ln.delay) { tr.cut = true; ev('trailerCut'); }
       if (tr.cut && !tr.back) { tr.latv = Math.min(Ln.latV, (tr.latv || 0) + 0.8 * dt, Math.abs(tr.x - Ln.toX) * 0.8 + 0.05); tr.x = Math.max(Ln.toX, tr.x - tr.latv * dt); if (tr.x <= Ln.toX + 0.02 && tr.blinkOff === undefined) tr.blinkOff = t; }
       const B = Ln.back;   // 18: 느린 차를 다 앞지르면 오른쪽 깜빡이를 켜고 원래 차로로 돌아간다
-      if (B && tr.blinkOff !== undefined && tr.backT === undefined) { const sc = G.cars.find(c => (c.slowCar || c.wreck) && c.active);   // 18: 느린 차 / 17: 사고 차 if (sc && tr.s - SC.truck.hl > sc.s + CAR_HL + B.clear) { tr.backT = t; ev('trailerBlinkR'); } }
+      if (B && tr.blinkOff !== undefined && tr.backT === undefined) { const sc = G.cars.find(c => (c.slowCar || c.wreck) && c.active); if (sc && tr.s - SC.truck.hl > sc.s + CAR_HL + B.clear) { tr.backT = t; ev('trailerBlinkR'); } }   // sc: 18 느린 차 / 17 사고 차
       if (B && tr.backT !== undefined && !tr.back && t >= tr.backT + B.delay) { tr.back = true; tr.latv = 0; ev('trailerBack'); }
       if (tr.back) { tr.latv = Math.min(Ln.latV, (tr.latv || 0) + 0.8 * dt, Math.abs(B.toX - tr.x) * 0.8 + 0.05); tr.x = Math.min(B.toX, tr.x + tr.latv * dt); if (tr.x >= B.toX - 0.02 && tr.backOff === undefined) tr.backOff = t; }
       const vx = (tr.x - x0) / dt; tr.yaw = Math.abs(vx) > 1e-3 ? Math.atan2(-vx, tr.v) : 0;
