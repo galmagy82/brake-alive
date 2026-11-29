@@ -2650,8 +2650,8 @@ function makeTrailer() {
   {   // 세부: 컨테이너 아래 옆면 보호대(바퀴 묶음 사이), 연료통, 운전실 옆 창·문 이음매·사이드미러·발판, 앞 그릴·전조등, 지붕 바람막이
     const grey = lambert(0x9a9ea3), dark = lambert(0x1a2129), cabC = lambert(0x8a1f1f);
     [-1, 1].forEach(sg => {
-      outer.add(box(0.06, 0.55, 7.4, grey, sg * 1.2, 0.98, 1.0));                                   // 옆면 보호대 (z -2.7 ~ 4.7)
-      outer.add(box(0.06, 0.08, 7.4, lambert(0x6d7177), sg * 1.22, 1.22, 1.0));                     // 보호대 윗줄
+      outer.add(box(0.06, 1.05, 7.4, grey, sg * 1.2, 0.88, 1.0));                                   // 옆 스커트 (바닥 위 0.35m ~ 컨테이너 밑 1.4m, z -2.7 ~ 4.7)
+      outer.add(box(0.06, 0.08, 7.4, lambert(0x6d7177), sg * 1.22, 1.36, 1.0));                     // 스커트 윗줄
       const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.1, 14), lambert(0xc9cdd2)); tank.rotation.x = Math.PI / 2; tank.position.set(sg * 0.98, 0.85, -5.55); outer.add(tank);   // 연료통
       outer.add(box(0.04, 0.85, 1.1, dark, sg * 1.26, 2.8, -7.4));                                  // 옆 창
       outer.add(box(0.03, 2.0, 0.04, lambert(0x5e1515), sg * 1.26, 1.95, -6.55));                   // 문 이음매
@@ -2663,6 +2663,14 @@ function makeTrailer() {
     [-0.95, 0.95].forEach(x => outer.add(box(0.36, 0.2, 0.05, basic(0xfff2c8), x, 1.0, -8.23)));   // 전조등
     outer.add(box(2.4, 0.55, 1.3, cabC, 0, 3.77, -6.9));                                           // 지붕 바람막이
     outer.add(box(2.5, 0.25, 0.3, lambert(0x2b2e33), 0, 0.68, -8.2));                              // 앞 범퍼
+    // 컨테이너 아래를 채운다: 바퀴 사이·뒷바퀴 위·운전실 뒤 차대는 어두운 구조물, 뒷면은 컨테이너 밑(1.4m)부터 범퍼까지 뒷판 (후미등·번호판이 여기에 붙는다)
+    const under = lambert(0x24272b);
+    outer.add(box(2.36, 0.85, 7.4, under, 0, 0.98, 1.0));
+    outer.add(box(2.36, 0.62, 3.0, under, 0, 1.09, 6.5));
+    outer.add(box(2.36, 0.55, 3.6, under, 0, 1.12, -4.0));
+    outer.add(box(2.46, 0.95, 0.12, under, 0, 0.93, 8.1));                                         // 뒷판
+    [-0.9, 0.9].forEach(x => outer.add(box(0.1, 0.45, 0.1, grey, x, 0.4, 8.12)));                  // 뒤 충돌 보호대 기둥
+    outer.add(box(2.3, 0.14, 0.14, grey, 0, 0.3, 8.14));                                           // 뒤 충돌 보호대
   }
   const tailGlow = new THREE.Group();
   [-1.0, 1.0].forEach(x => { const g = halo(1.3, 0.55); g.material.color.setHex(0xff3322); g.position.set(x, 0.95, 8.33); tailGlow.add(g); });
