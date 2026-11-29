@@ -1007,12 +1007,12 @@ const SCENARIOS = [
     id: '17', title: '트레일러의 차선변경', ready: true,
     info: '고속도로 · 편도 2차로 · 오후 5시',
     mission: { time: 30 },
-    // 07과 같은 편도 2차로 고속도로 (터널 없음, 중앙분리대, 포장된 갓길). 나는 1차로 시속 100km.
+    // 07과 같은 편도 2차로 고속도로 (터널 없음, 중앙분리대, 포장된 갓길). 나는 1차로 시속 90km로 출발.
     // 2차로의 트레일러(시속 80km)가 앞에서 왼쪽 깜빡이를 켜고 1차로(내 앞)로 들어온다. 2차로 앞에 사고로 서 있는 차를 피한 것이다.
     // 느린 트레일러를 피해 2차로로 옮기면, 트레일러에 가려 보이지 않던 사고 차(비상등)가 바로 앞에 나타난다
     road: { type: 'city4', half: 7.0, flat: 10.5, xMin: 0.9, xMax: 6.3, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
       zoneStart: -1e4, zoneEnd: 1e4, goal: 700, median: true, noWalk: true },
-    player: { s: 0, v: 27.8, x: 1.75 },
+    player: { s: 0, v: 25, x: 1.75 },   // 시속 90km로 출발
     // 트레일러: 2차로 시속 90km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
     truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 5.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
       lane: { blinkS: 290, delay: 1.0, toX: 1.75, latV: 1.4 } },
