@@ -3911,7 +3911,7 @@ function step(dt) {
       else if (vis && G.flags.pedHidT && !G.flags.pedBackT) { G.flags.pedBackT = t; ev('pedBack'); }
     }
   }
-  G.frames.push({ t, br: held || (keys.down && p.v > 0.1) ? 1 : 0, ps: p.s, px: p.x, py: p.yaw || 0, ts: tr.s, bs: G.bait ? G.bait.s : undefined, cs: G.cars.map(c => c.active ? c.s : NaN), cx: G.cars.map(c => c.x), cy: G.cars.map(c => c.yaw || 0), cb: G.cars.map(c => c.brk ? 1 : 0), tbk: tr.brk ? 1 : 0, pd: pedFrame(), bk: bikeFrame() });   // cb·tbk: 브레이크등 (차들·앞차)
+  G.frames.push({ t, br: held || keys.down ? 1 : 0, ps: p.s, px: p.x, py: p.yaw || 0, ts: tr.s, bs: G.bait ? G.bait.s : undefined, cs: G.cars.map(c => c.active ? c.s : NaN), cx: G.cars.map(c => c.x), cy: G.cars.map(c => c.yaw || 0), cb: G.cars.map(c => c.brk ? 1 : 0), tbk: tr.brk ? 1 : 0, pd: pedFrame(), bk: bikeFrame() });   // cb·tbk: 브레이크등 (차들·앞차)
   if (p.v > 0.5 && G.peds.some(q => pedTouch(q, p.s, p.x, p.yaw || 0))) return crash('ped', null);
   if (p.v <= 0.5 && G.peds.some(q => q.kick && !q.fly && pedTouch(q, p.s, p.x, p.yaw || 0))) { G.flags.struck = true; return crash('ped', null); }   // 16: 서 있는 내 차에 킥보드가 부딪힌다
 
