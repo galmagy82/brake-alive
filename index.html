@@ -1003,11 +1003,42 @@ const SCENARIOS = [
     hint: '우회전은 자동입니다. 브레이크로 속도를 조절하세요.',
     replay: 'plan', sightLines: false,
   },
-  { id: '17', title: '노란불 교차로' },
-  { id: '18', title: '스쿨존 골목' },
-  { id: '19', title: '운전 중 메시지' },
-  { id: '20', title: '빗길 커브' },
-  { id: '21', title: '야간 무단횡단' },
+  {
+    id: '17', title: '트레일러의 차선변경', ready: true,
+    info: '고속도로 · 편도 2차로 · 오후 5시',
+    mission: { time: 30 },
+    // 07과 같은 편도 2차로 고속도로 (터널 없음, 중앙분리대, 포장된 갓길). 나는 1차로 시속 100km.
+    // 2차로의 트레일러(시속 80km)가 앞에서 왼쪽 깜빡이를 켜고 1차로(내 앞)로 들어온다. 2차로 앞에 사고로 서 있는 차를 피한 것이다.
+    // 느린 트레일러를 피해 2차로로 옮기면, 트레일러에 가려 보이지 않던 사고 차(비상등)가 바로 앞에 나타난다
+    road: { type: 'city4', half: 7.0, flat: 10.5, xMin: 0.9, xMax: 6.3, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 700, median: true, noWalk: true },
+    player: { s: 0, v: 27.8, x: 1.75 },
+    // 트레일러: 2차로 시속 80km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
+    truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 5.25, up: 22.2, flat: 22.2, down: 22.2, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
+      lane: { blinkS: 290, delay: 1.0, toX: 1.75, latV: 1.4 } },
+    oncoming: [
+      // 2차로에 사고로 서 있는 차: 비상등, 앞이 찌그러졌고 조금 비스듬히 서 있다. 운전자는 대피해 차 안에 없다
+      { label: '사고 차', fwd: true, parked: true, wreck: { yaw: 0.18 }, s: 420, x: 5.4, v: 0, color: 0x2a2d33 },
+      // 맞은편 차로 (중앙분리대 너머)
+      ...[150, 330, 520, 760].map((s, k) => ({ label: '맞은편 차', s, x: k % 2 ? -5.25 : -1.75, v: 27 })),
+    ],
+    lessons: [
+      '앞차가 갑자기 차로를 바꾸면, 그 앞에 피한 이유가 있을 수 있습니다.',
+      '큰 차 뒤에서는 앞이 보이지 않습니다. 앞차가 비키면 먼저 속도를 줄이고 앞을 확인하세요.',
+      '느린 차를 오른쪽 차로로 앞지르는 것은 금지된 우측 앞지르기입니다.',
+      '고속도로에서 사고가 나면 비상등을 켜고, 차 뒤 100m(밤 200m)에 안전삼각대를 세운 뒤 사람은 가드레일 밖으로 피합니다.',
+    ],
+    thumb: { s: 60, x: 1.75, lead: 150 },
+    hint: '누르고 있는 동안 왼쪽·오른쪽으로 움직이고, 떼면 그 자리를 유지합니다.',
+    replay: 'plan',
+    truckBody: '앞 트레일러가 차로를 바꾼 것은 앞에 사고 차가 서 있었기 때문입니다.',
+    wreckBody: '트레일러에 가려 2차로 앞에 사고로 서 있던 차가 보이지 않았습니다. 트레일러가 비킨 이유였습니다.',
+  },
+  { id: '18', title: '노란불 교차로' },
+  { id: '19', title: '스쿨존 골목' },
+  { id: '20', title: '운전 중 메시지' },
+  { id: '21', title: '빗길 커브' },
+  { id: '22', title: '야간 무단횡단' },
 ];
 let SC = SCENARIOS[0], R = SC.road, MISSION_T = SC.mission.time;
 const V_MAX = 50;                        // 최고속도 180km/h (m/s)
@@ -2382,6 +2413,14 @@ function makeCarOld(color, lights) {   // 예전 상자 모양 (?look=old)
   addShadow(outer, 2.3, 5.0, 0);
   scene.add(outer); return { outer, inner: g };
 }
+// 17: 비상등 (양쪽 앞뒤 주황등이 함께 깜빡인다)
+function addHazard(car) {
+  const g = new THREE.Group(), amber = basic(0xffa31a), D = car.dims, hz = D ? D.L / 2 + 0.08 : 2.17, ex = D ? D.W / 2 - 0.08 : 0.82;
+  [-1, 1].forEach(sg => [[sg * ex, D ? D.light : 0.76, -hz], [sg * ex, D ? D.tail : 0.82, hz]].forEach(([x, y, z]) => {
+    g.add(box(0.18, 0.12, 0.06, amber, x, y, z)); const hh = halo(1.3, 0.95); hh.material.color.setHex(0xffb340); hh.position.set(x, y, z + (z > 0 ? 0.1 : -0.1)); g.add(hh);
+  }));
+  g.visible = false; car.inner.add(g); car.haz = g;
+}
 function addBlinker(car) {   // 왼쪽 방향지시등 (차 안쪽 좌표에서 왼쪽은 -x)
   const g = new THREE.Group(), amber = basic(0xffa31a);
   const D = car.dims, hz = D ? D.L / 2 + 0.08 : 2.17, ex = D ? -(D.W / 2 - 0.08) : -0.82;
@@ -2575,8 +2614,37 @@ function makeBus() {   // 시내버스: 길고 높아 뒤따르는 차를 가린
   addShadow(outer, 3.0, 12.2, 0);
   scene.add(outer); return outer;
 }
+// 17: 트레일러 (트랙터 + 컨테이너, 길이 16.5m, 높이 4.1m, 앞이 -z). 화물차와 같은 부품 이름을 둔다 (손상·브레이크등·비상등). blinkL: 왼쪽 방향지시등
+function makeTrailer() {
+  const outer = new THREE.Group();
+  outer.add(box(2.5, 2.9, 2.4, lambert(0x8a1f1f), 0, 2.05, -7.0));        // 트랙터 운전실 (cab)
+  outer.add(box(2.3, 0.8, 0.12, lambert(0x1a2129), 0, 2.75, -8.22));      // 앞유리
+  outer.add(box(2.5, 2.75, 13.3, lambert(0xb9bdc2), 0, 2.78, 1.5));      // 컨테이너 (cargo)
+  outer.add(box(2.2, 0.35, 16.3, lambert(0x1c1f22), 0, 0.6, 0));          // 차대
+  wheels(outer, [-1.05, 1.05], [-7.0], 0.5, 1.2, 0.44); wheels(outer, [-1.05, 1.05], [-4.4, -3.2, 5.2, 6.4, 7.6], 0.5, 1.25, 0.53);
+  const tl = basic(0xff2a1a);
+  outer.add(box(0.3, 0.18, 0.05, tl, -1.0, 0.95, 8.2), box(0.3, 0.18, 0.05, tl, 1.0, 0.95, 8.2));
+  outer.add(box(2.4, 0.12, 0.04, basic(0xd23b2b), 0, 0.62, 8.21));
+  outer.add(box(0.52, 0.22, 0.03, basic(0xe9e3c9), 0, 1.0, 8.21));
+  const ch = outer.children;
+  outer.userData = { cab: ch[0], cargo: ch[2], tails: [ch[ch.length - 4], ch[ch.length - 3]], bar: ch[ch.length - 2], plate: ch[ch.length - 1] };
+  const tailGlow = new THREE.Group();
+  [-1.0, 1.0].forEach(x => { const g = halo(1.3, 0.55); g.material.color.setHex(0xff3322); g.position.set(x, 0.95, 8.33); tailGlow.add(g); });
+  outer.add(tailGlow); outer.userData.tailGlow = tailGlow;
+  { const g = new THREE.Group(), red = basic(0xff3a26);
+    [-1.0, 1.0].forEach(x => { g.add(box(0.32, 0.2, 0.05, red, x, 0.95, 8.225)); const hh = halo(1.2, 0.75); hh.material.color.setHex(0xff2a18); hh.position.set(x, 0.95, 8.36); g.add(hh); });
+    g.visible = false; outer.add(g); outer.userData.brake = g; }
+  const bandH = new THREE.Mesh(new THREE.PlaneGeometry(2.44, 0.12), REFLECT_M(8, 1)); bandH.position.set(0, 1.45, 8.16); outer.add(bandH);
+  const amberBlink = pts => { const g = new THREE.Group(), amber = basic(0xffa31a);
+    pts.forEach(([x, y, z]) => { g.add(box(0.22, 0.16, 0.05, amber, x, y, z)); const hh = halo(1.4, 0.85); hh.material.color.setHex(0xffb340); hh.position.set(x + (Math.abs(z) < 8 ? -0.1 : 0), y, z + (z > 7 ? 0.1 : z < -7 ? -0.1 : 0)); g.add(hh); });
+    g.visible = false; outer.add(g); return g; };
+  outer.userData.blink = amberBlink([[-1.15, 0.95, 8.24], [1.15, 0.95, 8.24], [-1.15, 1.2, -8.24], [1.15, 1.2, -8.24]]);   // 비상등 (사고 후)
+  outer.userData.blinkL = amberBlink([[-1.15, 1.25, 8.24], [-1.15, 1.2, -8.24], [-1.27, 1.0, -5.6], [-1.27, 1.0, 0.5]]);   // 왼쪽 방향지시등 (뒤·앞·옆 두 곳)
+  addShadow(outer, 3.0, 17.0, 0);
+  scene.add(outer); return outer;
+}
 function makeLead(type) {
-  const m = type === 'van' ? makeVan() : type === 'bus' ? makeBus() : makeTruck(), u = m.userData;
+  const m = type === 'van' ? makeVan() : type === 'bus' ? makeBus() : type === 'trailer' ? makeTrailer() : makeTruck(), u = m.userData;
   u.type = type; u.cargoZ = u.cargo.position.z; u.cabZ = u.cab.position.z; u.barZ = u.bar.position.z;   // 손상 표현의 기준 위치
   return m;
 }
@@ -2955,6 +3023,7 @@ function startChain() {
   if (p.yaw) { me.yaw = p.yaw; me.vs = p.v * Math.cos(p.yaw); me.vx = -p.v * Math.sin(p.yaw); }   // 도는 중이었으면 그 방향으로 미끄러진다
   if (p.path && p.path.kind === 'alley') me.vs -= p.latV;   // 16: 골목에서 옆(오른쪽 = -s)으로 움직이던 만큼
   const truck = makeBody('truck', tr.s, tr.x, tr.v, SC.truck.mass, SC.truck.hl, SC.truck.hw, SC.truck.dir || 1, SC.truck.brakes ? 7 : 0);   // 화물차는 급제동하지 않고 그대로 지나간다 (막히면 부딪힌다)
+  if (tr.yaw) { truck.yaw = tr.yaw; truck.vs = tr.v * Math.cos(tr.yaw); truck.vx = -tr.v * Math.sin(tr.yaw); }   // 17: 차로를 바꾸던 트레일러
   const B = [me, truck];
   if (G.bait) B.push(makeBody('bait', G.bait.s, G.bait.x, G.bait.v, SC.bait.mass, SC.bait.hl, SC.bait.hw, 1, 0));   // 미끼 화물차도 급제동하지 않는다
   G.cars.forEach(c => { if (c.active) { const yw = c.yaw || 0, d = c.fwd ? 1 : -1, b = makeBody('c' + c.idx, c.s, c.x, d * c.v * Math.cos(yw), 1, CAR_HL, CAR_HW, d, 7); b.vx = -d * c.v * Math.sin(yw); b.yaw = yw; b.car = c; B.push(b); } });
@@ -3586,6 +3655,7 @@ function newRound() {
     if (o.label) c.label = o.label;
     if (o.turn) { Object.assign(c, { turn: o.turn, u: 0, s0: o.s, x0: c.x, v1: o.v, yaw: 0 }); addBlinker(carMeshes[c.idx]); }
     if (o.cross) Object.assign(c, { cross: true, yaw: -Math.PI / 2 });
+    if (o.wreck) { Object.assign(c, { wreck: o.wreck, yaw: o.wreck.yaw || 0 }); addHazard(carMeshes[c.idx]); }   // 17: 사고로 서 있는 차
     if (o.alleyOut) Object.assign(c, { alleyOut: o.alleyOut, yaw: -Math.PI / 2 });   // 16: 골목을 큰길 쪽(-x)으로 내려온다   // 가로 도로를 오른쪽에서 왼쪽(-x)으로 달린다
     if (o.queue) Object.assign(c, { queue: o.queue, vT: o.v, v: 0 });   // 신호 대기: 서 있다가 출발
     if (o.fwd) Object.assign(c, { fwd: true, yaw: 0 });                    // 나와 같은 방향으로 달리는 차
@@ -3724,7 +3794,7 @@ function followMove(c, dt) {
   let gap = Infinity, lv = 0;
   for (const o of G.cars) if (o !== c && o.active && o.fwd && Math.abs(o.x - c.x) < 1.5 && o.s > c.s && o.s - c.s < gap) { gap = o.s - c.s; lv = o.v; }
   const tr = G.truck;
-  if (Math.abs(SC.truck.x - c.x) < 1.5 && tr.s > c.s) { const g2 = tr.s - c.s - (SC.truck.hl - CAR_HL); if (g2 < gap) { gap = g2; lv = tr.v; } }
+  if (Math.abs(G.truck.x - c.x) < 1.5 && tr.s > c.s) { const g2 = tr.s - c.s - (SC.truck.hl - CAR_HL); if (g2 < gap) { gap = g2; lv = tr.v; } }
   if (c.stopAt && G.t < c.stopAt.until && c.stopAt.s > c.s) { const g3 = c.stopAt.s + 7.8 - c.s; if (g3 < gap) { gap = g3; lv = 0; } }   // 정해진 시각까지 정지선에서 선다 (앞차가 떠나도)
   const want = gap === Infinity ? c.vT : clamp(lv + (gap - 10) * 0.5, 0, c.vT);
   c.v += clamp(want - c.v, -7 * dt, 2.5 * dt);
@@ -3761,7 +3831,7 @@ function pathPose(P, u) {
 function step(dt) {
   const p = G.p, tr = G.truck, hz = G.hazard;
   const onPath = !!(p.path && !p.path.done);
-  G.prev = { s: p.s, x: p.x, py: p.yaw || 0, ts: tr.s, bs: G.bait ? G.bait.s : undefined, cs: G.cars.map(c => c.active ? c.s : NaN), cx: G.cars.map(c => c.x) };   // 화면 보간용 직전 상태
+  G.prev = { s: p.s, x: p.x, py: p.yaw || 0, ts: tr.s, tx: tr.x, bs: G.bait ? G.bait.s : undefined, cs: G.cars.map(c => c.active ? c.s : NaN), cx: G.cars.map(c => c.x) };   // 화면 보간용 직전 상태
   G.t += dt; const t = G.t;
   // 교차로 우회전(09): 정해진 경로(가로 도로 2차로 → 타원 회전 → 큰길 2차로)를 자동으로 따라간다. 브레이크만 된다
   // 도는 곳이 가까워지면 vturn까지 저절로 줄인다 (남은 거리에 맞춘 감속, 최대 2.5m/s²)
@@ -3841,6 +3911,13 @@ function step(dt) {
   } else {
     const sl = slope(tr.s), tv = sl > 0.03 ? SC.truck.up : (sl < -0.03 ? SC.truck.down : SC.truck.flat);   // 오르막·내리막에 따라 정해진 속도
     tr.v += (tv - tr.v) * Math.min(1, dt * 0.6); tr.s += tr.v * dt;
+    if (SC.truck.lane) {   // 17: 깜빡이를 켜고 delay초 뒤 옆 차로(toX)로 옮긴다. 옆 속도는 천천히 올렸다가 차로에 거의 들어오면 줄인다
+      const Ln = SC.truck.lane, x0 = tr.x;
+      if (tr.blinkT === undefined && tr.s >= Ln.blinkS) { tr.blinkT = t; ev('trailerBlink'); }
+      if (!tr.cut && tr.blinkT !== undefined && t >= tr.blinkT + Ln.delay) { tr.cut = true; ev('trailerCut'); }
+      if (tr.cut) { tr.latv = Math.min(Ln.latV, (tr.latv || 0) + 0.8 * dt, Math.abs(tr.x - Ln.toX) * 0.8 + 0.05); tr.x = Math.max(Ln.toX, tr.x - tr.latv * dt); if (tr.x <= Ln.toX + 0.02 && tr.blinkOff === undefined) tr.blinkOff = t; }
+      const vx = (tr.x - x0) / dt; tr.yaw = Math.abs(vx) > 1e-3 ? Math.atan2(-vx, tr.v) : 0;
+    }
   }
   if (G.bait) { const bt = G.bait, bl = slope(bt.s), bv = bl > 0.03 ? SC.bait.up : (bl < -0.03 ? SC.bait.down : SC.bait.flat); bt.v += (bv - bt.v) * Math.min(1, dt * 0.6); bt.s += bt.v * dt; }
   G.cars.forEach(c => { if (c.wakeT != null && G.t >= c.wakeT) { c.active = true; c.wakeT = null; } });
@@ -3911,7 +3988,7 @@ function step(dt) {
       else if (vis && G.flags.pedHidT && !G.flags.pedBackT) { G.flags.pedBackT = t; ev('pedBack'); }
     }
   }
-  G.frames.push({ t, br: held || keys.down ? 1 : 0, ps: p.s, px: p.x, py: p.yaw || 0, ts: tr.s, bs: G.bait ? G.bait.s : undefined, cs: G.cars.map(c => c.active ? c.s : NaN), cx: G.cars.map(c => c.x), cy: G.cars.map(c => c.yaw || 0), cb: G.cars.map(c => c.brk ? 1 : 0), tbk: tr.brk ? 1 : 0, pd: pedFrame(), bk: bikeFrame() });   // cb·tbk: 브레이크등 (차들·앞차)
+  G.frames.push({ t, br: held || keys.down ? 1 : 0, ps: p.s, px: p.x, py: p.yaw || 0, ts: tr.s, tx: tr.x, ty: tr.yaw || 0, bs: G.bait ? G.bait.s : undefined, cs: G.cars.map(c => c.active ? c.s : NaN), cx: G.cars.map(c => c.x), cy: G.cars.map(c => c.yaw || 0), cb: G.cars.map(c => c.brk ? 1 : 0), tbk: tr.brk ? 1 : 0, pd: pedFrame(), bk: bikeFrame() });   // cb·tbk: 브레이크등 (차들·앞차)
   if (p.v > 0.5 && G.peds.some(q => pedTouch(q, p.s, p.x, p.yaw || 0))) return crash('ped', null);
   if (p.v <= 0.5 && G.peds.some(q => q.kick && !q.fly && pedTouch(q, p.s, p.x, p.yaw || 0))) { G.flags.struck = true; return crash('ped', null); }   // 16: 서 있는 내 차에 킥보드가 부딪힌다
 
@@ -3920,7 +3997,7 @@ function step(dt) {
   for (const c of G.cars) {
     if (!c.active) continue;
     const yw = c.yaw || 0, cy = Math.abs(Math.cos(yw)), sy = Math.abs(Math.sin(yw));   // 도는 차는 돌아간 만큼 차지하는 폭이 바뀐다
-    if (Math.abs(c.s - p.s) < CAR_HL * cy + CAR_HW * sy + 2.15 && Math.abs(c.x - p.x) < CAR_HL * sy + CAR_HW * cy + 0.85) return crash(c.uturn ? 'uturn' : c.turn ? 'turn' : c.cross ? 'runner' : c.merge ? 'merge' : c.drop ? 'drop' : c.exitCut ? 'exitcut' : c.alleyCut ? 'alleycut' : c.parked ? 'parked' : c.jam ? 'jam' : c.fwd ? 'lane' : 'head', c);
+    if (Math.abs(c.s - p.s) < CAR_HL * cy + CAR_HW * sy + 2.15 && Math.abs(c.x - p.x) < CAR_HL * sy + CAR_HW * cy + 0.85) return crash(c.uturn ? 'uturn' : c.turn ? 'turn' : c.cross ? 'runner' : c.merge ? 'merge' : c.drop ? 'drop' : c.exitCut ? 'exitcut' : c.alleyCut ? 'alleycut' : c.wreck ? 'wreck' : c.parked ? 'parked' : c.jam ? 'jam' : c.fwd ? 'lane' : 'head', c);
   }
 
   if (p.s >= R.goal || (p.path && p.path.goalU && p.u >= p.path.goalU)) finish();
@@ -3952,6 +4029,7 @@ function drawWorld(f, showPlayer) {
   updateLights(f.t);
   const C = G.ch, crashT = C ? f.t - C.t0 : -1;
   placeVehicle(truckMesh, f.ts, f.tx ?? SC.truck.x, false, (f.ty || 0) + (SC.truck.dir < 0 ? Math.PI : 0), f.tp || 0);   // 마주 오는 앞차(버스)는 반대로 돌려 놓는다
+  if (truckMesh.userData.blinkL) { const T = G.truck; truckMesh.userData.blinkL.visible = T.blinkT !== undefined && f.t >= T.blinkT && (T.blinkOff === undefined || f.t < T.blinkOff + 0.6) && Math.floor((f.t - T.blinkT) * 3) % 2 === 0; }   // 17: 트레일러 왼쪽 깜빡이
   const td = damageAt('truck', f.t);
   truckDamage(td.rear ? 'rear' : td.front ? 'front' : null);
   if (truckMesh.userData.brake) truckMesh.userData.brake.visible = !td.rear && (f.tbk !== undefined ? f.tbk > 0.5 : (Math.abs(SC.truck.flat) < 0.01 && !SC.truck.parked));   // 서 있는 앞차는 브레이크를 밟고 있다 (뒤를 받히면 깨진다)
@@ -3974,7 +4052,8 @@ function drawWorld(f, showPlayer) {
     const m = carMeshes[i], s = f.cs[i];
     m.outer.visible = isFinite(s) && Math.abs(s - f.ps) < CAR_FAR;
     if (m.outer.visible) placeVehicle(m, s, f.cx ? f.cx[i] : c.x, !c.fwd, f.cy ? f.cy[i] : 0);   // 같은 방향 차는 뒤집지 않는다
-    const cd = damageAt('c' + i, f.t); m.inner.scale.z = (cd.front || cd.rear) ? 0.76 : 1;
+    const cd = damageAt('c' + i, f.t); m.inner.scale.z = (cd.front || cd.rear || c.wreck) ? (c.wreck && !cd.rear ? 0.84 : 0.76) : 1;   // 17 사고 차는 처음부터 앞이 찌그러져 있다
+    if (m.haz) m.haz.visible = m.outer.visible && Math.floor(f.t * 2.5) % 2 === 0;   // 비상등
     // 깜빡이 (1.5Hz). 좌회전 차: 다 돌 때까지. 유턴 차: 유턴 지점 blink m 전(기본 6m, 약 1초 전; 1번 차는 0 = 돌기 시작하면서)부터 다 돌 때까지
     if (isFinite(s) && m.outer.visible) {   // 브레이크등 (모든 차): 미등을 밝은 빨강으로. 빛 번짐은 가까운 차만 (아래에서 고른다)
       const on = !!(f.cb && f.cb[i]);
@@ -4214,6 +4293,7 @@ function carFault() {   // { me: {pct, chart, base}, [상대 id]: {...} } 또는
   if (e.type === 'uturn') return out(80, '차33-2', true);
   if (e.type === 'alleycut') return out(20, '차44-1', true);     // 도로가 아닌 곳(골목)에서 진입하는 차 vs 직진          // 우회전 vs 신호에 따른 유턴
   const fx = e.fx || {};   // 충돌 순간 위치 (crash에서 기록)
+  if (car && car.wreck) return null;   // 17: 고속도로에 사고로 서 있던 차 추돌은 공식 도표를 아직 확인하지 못해 표시하지 않는다
   if (car && car.alleyOut) { if (fx.ps > R.sideRoad.s) return out(100, '차31-1', false); if (fx.os < R.sideRoad.s) return out(0, '차31-1', false); return null; }   // 16: 골목 중앙선(s = 골목 가운데) 침범
   const oncoming = car ? !car.fwd : (id === 'truck' && SC.truck.dir < 0);
   if (oncoming) { if (fx.px < 0) return out(100, '차31-1', false); if (fx.ox > 0) return out(0, '차31-1', false); return null; }   // 중앙선 침범
@@ -4469,6 +4549,8 @@ function captionFor(e) {
     case 'sign': return '앞지르기 금지 표지판입니다. 여기부터 중앙선이 두 줄 실선으로 바뀝니다.';
     case 'uturnStart': return '유턴 구간에서 맞은편 차가 유턴을 시작합니다.';
     case 'turnMe': return '내 차가 우회전을 시작합니다.';
+    case 'trailerBlink': return '앞 트레일러가 왼쪽 깜빡이를 켭니다.';
+    case 'trailerCut': return '트레일러가 1차로로 옮깁니다. 2차로 앞에 사고로 서 있는 차가 있었습니다.';
     case 'tunnelEnter': return e.gap != null ? `터널에 들어서는 순간입니다. 어두워 보이지 않았지만, 앞차는 ${Math.max(0, e.gap).toFixed(0)}m 앞에 있었습니다. (시속 ${Math.round(e.v * 3.6)}km)` : '터널에 들어서는 순간입니다.';
     case 'tunnelExit': return e.gap != null ? `터널을 나서는 순간입니다. 눈이 부셔 보이지 않았지만, 앞차는 ${Math.max(0, e.gap).toFixed(0)}m 앞에 있었습니다. (시속 ${Math.round(e.v * 3.6)}km)` : '터널을 나서는 순간입니다.';
     case 'overtake':
@@ -4831,6 +4913,9 @@ function showResult() {
       else if (SC.pedBody) body = (hq && !SC.noSeenLine ?`${hq.label}는 충돌 ${(e.t - hq.seenT).toFixed(1)}초 전에야 보였습니다. ` : '') + SC.pedBody;
       else body = (G.flags.pedBackT ? `보행자는 충돌 ${(e.t - G.flags.pedBackT).toFixed(1)}초 전에야 다시 보였습니다. ` : '')
         + `정차한 ${SC.truck.label} 앞은 운전석에서 보이지 않았습니다. 옆 차로 차가 횡단보도 앞에 서 있다면, 그 앞에 사람이 있을 수 있습니다.`;
+    } else if (e.type === 'wreck') {
+      title = '사고로 서 있던 차와 충돌'; sub = '';
+      body = SC.wreckBody || '';
     } else if (e.type === 'parked') {
       title = '주차된 차와 충돌'; sub = '';
       body = SC.truckBody || '';
@@ -5079,7 +5164,7 @@ function loop(now) {
       const cs = G.cars.map((c, i) => { const n = c.active ? c.s : NaN; return isFinite(n) ? L(pr && pr.cs[i], n) : n; });
       const cx = G.cars.map((c, i) => L(pr && pr.cx[i], c.x)), cy = G.cars.map(c => c.yaw || 0);
       const pd = pedFrame();
-      drawWorld({ t: G.t, ps, px, ts, bs, cs, cx, cy, cb: G.cars.map(c => c.brk ? 1 : 0), tbk: G.truck.brk ? 1 : 0, pd, bk: bikeFrame() }, false); driveCamera(dt, ps, px, L(pr && pr.py, p.yaw || 0)); updateHUD(); drawNav(ps, px); engine(p.v, true); brakeSound(keys.down, p.v); curbSound(G.curb, p.v);   // cb: 브레이크등 (운전 중에도)
+      drawWorld({ t: G.t, ps, px, ts, tx: L(pr && pr.tx, G.truck.x), ty: G.truck.yaw || 0, bs, cs, cx, cy, cb: G.cars.map(c => c.brk ? 1 : 0), tbk: G.truck.brk ? 1 : 0, pd, bk: bikeFrame() }, false); driveCamera(dt, ps, px, L(pr && pr.py, p.yaw || 0)); updateHUD(); drawNav(ps, px); engine(p.v, true); brakeSound(keys.down, p.v); curbSound(G.curb, p.v);   // cb: 브레이크등 (운전 중에도)
     }
   } else if (state === 'countdown') {
     const p = G.p; G.cd -= dt;
