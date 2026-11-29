@@ -1046,7 +1046,7 @@ const SCENARIOS = [
     player: { s: 0, v: 25, x: 2.75 },   // 시속 90km로 출발
     // 트레일러: 2차로 시속 90km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
     truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 6.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
-      lane: { blinkS: 290, delay: 1.0, toX: 2.75, latV: 1.4 } },
+      lane: { blinkS: 290, delay: 1.0, toX: 2.75, latV: 1.4, back: { clear: 15, delay: 1.0, toX: 6.25 } } },   // back: 느린 차를 앞지르고 (트레일러 뒤끝이 느린 차 앞 15m를 지나면) 오른쪽 깜빡이, 1초 뒤 2차로로
     oncoming: [
       // 2차로의 느린 차 (시속 50km로 일정하게). 트레일러가 깜빡이를 켤 때(약 7.8초) 트레일러 약 90m 앞에 있도록 출발 위치를 정했다
       { label: '느린 차', fwd: true, slowCar: true, s: 272, x: 6.25, v: 13.9, color: 0x6b6f2a },
@@ -2739,10 +2739,11 @@ function makeTrailer() {
     g.visible = false; outer.add(g); outer.userData.brake = g; }
   const bandH = new THREE.Mesh(new THREE.PlaneGeometry(2.44, 0.12), REFLECT_M(8, 1)); bandH.position.set(0, 1.45, 8.16); outer.add(bandH);
   const amberBlink = pts => { const g = new THREE.Group(), amber = basic(0xffa31a);
-    pts.forEach(([x, y, z]) => { g.add(box(0.22, 0.16, 0.05, amber, x, y, z)); const hh = halo(1.4, 0.85); hh.material.color.setHex(0xffb340); hh.position.set(x + (Math.abs(z) < 8 ? -0.1 : 0), y, z + (z > 7 ? 0.1 : z < -7 ? -0.1 : 0)); g.add(hh); });
+    pts.forEach(([x, y, z]) => { g.add(box(0.22, 0.16, 0.05, amber, x, y, z)); const hh = halo(1.4, 0.85); hh.material.color.setHex(0xffb340); hh.position.set(x + (Math.abs(z) < 8 ? Math.sign(x) * 0.1 : 0), y, z + (z > 7 ? 0.1 : z < -7 ? -0.1 : 0)); g.add(hh); });
     g.visible = false; outer.add(g); return g; };
   outer.userData.blink = amberBlink([[-1.15, 0.95, 8.24], [1.15, 0.95, 8.24], [-1.15, 1.2, -8.24], [1.15, 1.2, -8.24]]);   // 비상등 (사고 후)
   outer.userData.blinkL = amberBlink([[-1.15, 1.25, 8.24], [-1.15, 1.2, -8.24], [-1.27, 1.0, -5.6], [-1.27, 1.0, 0.5]]);   // 왼쪽 방향지시등 (뒤·앞·옆 두 곳)
+  outer.userData.blinkR = amberBlink([[1.15, 1.25, 8.24], [1.15, 1.2, -8.24], [1.27, 1.0, -5.6], [1.27, 1.0, 0.5]]);       // 오른쪽 방향지시등 (18: 앞지른 뒤 2차로로 돌아갈 때)
   addShadow(outer, 3.0, 17.0, 0);
   scene.add(outer); return outer;
 }
@@ -3126,7 +3127,7 @@ function startChain() {
   if (p.yaw) { me.yaw = p.yaw; me.vs = p.v * Math.cos(p.yaw); me.vx = -p.v * Math.sin(p.yaw); }   // 도는 중이었으면 그 방향으로 미끄러진다
   if (p.path && p.path.kind === 'alley') me.vs -= p.latV;   // 16: 골목에서 옆(오른쪽 = -s)으로 움직이던 만큼
   const truck = makeBody('truck', tr.s, tr.x, tr.v, SC.truck.mass, SC.truck.hl, SC.truck.hw, SC.truck.dir || 1, SC.truck.brakes ? 7 : 0);   // 화물차는 급제동하지 않고 그대로 지나간다 (막히면 부딪힌다)
-  if (SC.truck.lane) truck.laneTo = SC.truck.lane.toX;   // 17: 트레일러는 사고 뒤에도 1차로로 마저 들어간다
+  if (SC.truck.lane) truck.laneTo = tr.back ? SC.truck.lane.back.toX : SC.truck.lane.toX;   // 17: 트레일러는 사고 뒤에도 1차로로 마저 들어간다
   if (tr.yaw) { truck.yaw = tr.yaw; truck.vs = tr.v * Math.cos(tr.yaw); truck.vx = -tr.v * Math.sin(tr.yaw); }   // 17: 차로를 바꾸던 트레일러
   const B = [me, truck];
   if (G.bait) B.push(makeBody('bait', G.bait.s, G.bait.x, G.bait.v, SC.bait.mass, SC.bait.hl, SC.bait.hw, 1, 0));   // 미끼 화물차도 급제동하지 않는다
@@ -4039,7 +4040,11 @@ function step(dt) {
       const Ln = SC.truck.lane, x0 = tr.x;
       if (tr.blinkT === undefined && tr.s >= Ln.blinkS) { tr.blinkT = t; ev('trailerBlink'); }
       if (!tr.cut && tr.blinkT !== undefined && t >= tr.blinkT + Ln.delay) { tr.cut = true; ev('trailerCut'); }
-      if (tr.cut) { tr.latv = Math.min(Ln.latV, (tr.latv || 0) + 0.8 * dt, Math.abs(tr.x - Ln.toX) * 0.8 + 0.05); tr.x = Math.max(Ln.toX, tr.x - tr.latv * dt); if (tr.x <= Ln.toX + 0.02 && tr.blinkOff === undefined) tr.blinkOff = t; }
+      if (tr.cut && !tr.back) { tr.latv = Math.min(Ln.latV, (tr.latv || 0) + 0.8 * dt, Math.abs(tr.x - Ln.toX) * 0.8 + 0.05); tr.x = Math.max(Ln.toX, tr.x - tr.latv * dt); if (tr.x <= Ln.toX + 0.02 && tr.blinkOff === undefined) tr.blinkOff = t; }
+      const B = Ln.back;   // 18: 느린 차를 다 앞지르면 오른쪽 깜빡이를 켜고 원래 차로로 돌아간다
+      if (B && tr.blinkOff !== undefined && tr.backT === undefined) { const sc = G.cars.find(c => c.slowCar && c.active); if (sc && tr.s - SC.truck.hl > sc.s + CAR_HL + B.clear) { tr.backT = t; ev('trailerBlinkR'); } }
+      if (B && tr.backT !== undefined && !tr.back && t >= tr.backT + B.delay) { tr.back = true; tr.latv = 0; ev('trailerBack'); }
+      if (tr.back) { tr.latv = Math.min(Ln.latV, (tr.latv || 0) + 0.8 * dt, Math.abs(B.toX - tr.x) * 0.8 + 0.05); tr.x = Math.min(B.toX, tr.x + tr.latv * dt); if (tr.x >= B.toX - 0.02 && tr.backOff === undefined) tr.backOff = t; }
       const vx = (tr.x - x0) / dt; tr.yaw = Math.abs(vx) > 1e-3 ? Math.atan2(-vx, tr.v) : 0;
     }
   }
@@ -4154,6 +4159,7 @@ function drawWorld(f, showPlayer) {
   const C = G.ch, crashT = C ? f.t - C.t0 : -1;
   placeVehicle(truckMesh, f.ts, f.tx ?? SC.truck.x, false, (f.ty || 0) + (SC.truck.dir < 0 ? Math.PI : 0), f.tp || 0);   // 마주 오는 앞차(버스)는 반대로 돌려 놓는다
   if (truckMesh.userData.blinkL) { const T = G.truck; truckMesh.userData.blinkL.visible = T.blinkT !== undefined && f.t >= T.blinkT && (T.blinkOff === undefined || f.t < T.blinkOff + 0.6) && Math.floor((f.t - T.blinkT) * 3) % 2 === 0; }   // 17: 트레일러 왼쪽 깜빡이
+  if (truckMesh.userData.blinkR) { const T = G.truck; truckMesh.userData.blinkR.visible = T.backT !== undefined && f.t >= T.backT && (T.backOff === undefined || f.t < T.backOff + 0.6) && Math.floor((f.t - T.backT) * 3) % 2 === 0; }   // 18: 오른쪽 깜빡이
   const td = damageAt('truck', f.t);
   truckDamage(td.rear ? 'rear' : td.front ? 'front' : null);
   if (truckMesh.userData.brake) truckMesh.userData.brake.visible = !td.rear && (f.tbk !== undefined ? f.tbk > 0.5 : (Math.abs(SC.truck.flat) < 0.01 && !SC.truck.parked));   // 서 있는 앞차는 브레이크를 밟고 있다 (뒤를 받히면 깨진다)
@@ -4674,6 +4680,8 @@ function captionFor(e) {
     case 'uturnStart': return '유턴 구간에서 맞은편 차가 유턴을 시작합니다.';
     case 'turnMe': return '내 차가 우회전을 시작합니다.';
     case 'trailerBlink': return '앞 트레일러가 왼쪽 깜빡이를 켭니다.';
+    case 'trailerBlinkR': return '트레일러가 느린 차를 앞지른 뒤 오른쪽 깜빡이를 켭니다.';
+    case 'trailerBack': return '트레일러가 다시 2차로로 들어갑니다.';
     case 'trailerCut': return SC.slowBody ? '트레일러가 1차로로 옮깁니다. 2차로 앞에 트레일러보다 느린 차가 있었습니다.' : '트레일러가 1차로로 옮깁니다. 2차로 앞에 사고로 서 있는 차가 있었습니다.';
     case 'tunnelEnter': return e.gap != null ? `터널에 들어서는 순간입니다. 어두워 보이지 않았지만, 앞차는 ${Math.max(0, e.gap).toFixed(0)}m 앞에 있었습니다. (시속 ${Math.round(e.v * 3.6)}km)` : '터널에 들어서는 순간입니다.';
     case 'tunnelExit': return e.gap != null ? `터널을 나서는 순간입니다. 눈이 부셔 보이지 않았지만, 앞차는 ${Math.max(0, e.gap).toFixed(0)}m 앞에 있었습니다. (시속 ${Math.round(e.v * 3.6)}km)` : '터널을 나서는 순간입니다.';
