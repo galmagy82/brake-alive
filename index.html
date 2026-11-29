@@ -634,7 +634,7 @@ const SCENARIOS = [
     // 편도 2차로 고속도로 터널 (출구 400m). 맞은편 차로는 중앙분리대·터널 벽 너머라 갈 수 없다
     // 터널 안은 주황빛 나트륨등으로 어둡고, 출구는 하얗게 보인다. 출구를 나서는 순간 약 1.5초 동안 눈이 부셔 앞이 거의 안 보인다
     road: { type: 'city4', half: 7.0, flat: 10.5, xMin: 0.9, xMax: 6.3, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 580, tunnel: { s0: -160, s1: 400, twin: true }, median: true },   // 쌍굴: 맞은편 방향도 터널. 출구 뒤는 평지
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 580, tunnel: { s0: -160, s1: 400, twin: true }, median: true, guardrail: true },   // 쌍굴: 맞은편 방향도 터널. 출구 뒤는 평지
     sunAhead: true,   // 해 질 녘 낮은 해가 출구 정면에 (눈부심의 원인이 화면에 보이게)
     // 나: 1차로, 시속 100km로 출발
     player: { s: 0, v: 27.8, x: 1.75 },
@@ -671,7 +671,7 @@ const SCENARIOS = [
     // 들어가는 순간 약 2초 동안 눈이 어둠에 적응하지 못해 앞이 거의 안 보인다 (그 뒤 1.5초에 걸쳐 회복)
     // 중앙분리대 없음: 중앙선을 넘어 맞은편 차로로 갈 수 있다. 맞은편 방향도 터널(쌍굴)
     road: { type: 'city4', half: 7.0, flat: 10.5, xMin: -6.3, xMax: 6.3, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 490, tunnel: { s0: 400, s1: 1700, portal: true, twin: true } },
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 490, tunnel: { s0: 400, s1: 1700, portal: true, twin: true }, guardrail: true },
     // 나: 1차로, 시속 100km로 출발 (입구 300m 전)
     player: { s: 100, v: 27.8, x: 1.75 },
     // 정체 줄 2차로 안의 화물차 (시속 10km)
@@ -1011,7 +1011,7 @@ const SCENARIOS = [
     // 2차로의 트레일러(시속 80km)가 앞에서 왼쪽 깜빡이를 켜고 1차로(내 앞)로 들어온다. 2차로 앞에 사고로 서 있는 차를 피한 것이다.
     // 느린 트레일러를 피해 2차로로 옮기면, 트레일러에 가려 보이지 않던 사고 차(비상등)가 바로 앞에 나타난다
     road: { type: 'city4', half: 7.0, flat: 10.5, xMin: 0.9, xMax: 6.3, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 700, median: true, noWalk: true },
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 700, median: true, noWalk: true, guardrail: true },
     player: { s: 0, v: 25, x: 1.75 },   // 시속 90km로 출발
     // 트레일러: 2차로 시속 90km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
     truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 5.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
@@ -1181,6 +1181,7 @@ function buildWorld() {
     if (R.exit) buildExitProps();
     if (R.sideRoad) buildSideRoadProps();
     if (R.median) buildMedian();
+    if (R.guardrail) buildGuardrail();
     if (R.tunnel) buildTunnel();
   } else { addSign(R.zoneStart - 8, 4.9); addSign(R.zoneStart - 8, -4.9); }   // 맞은편 방향 표지 뒷면 대신 양쪽에 설치
 }
@@ -1192,6 +1193,32 @@ const MEDIAN_TEX = (() => { const c = document.createElement('canvas'); c.width 
     let k = 0.86 + (n - 0.5) * 0.12 + sm - Math.max(0, (y - 44) / 20) * 0.22 + Math.max(0, (8 - y) / 8) * 0.06; if (x % 128 < 2) k -= 0.3;
     k = clamp(k, 0, 1) * 255; const i = (y * 256 + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = k; im.data[i + 3] = 255; }
   g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; })();
+// 고속도로 가드레일 (07·08·17): 갓길 끝(풀밭이 시작되는 곳) 양쪽에 2m 간격 기둥 + W자 철판 레일 + 8m 간격 노란 반사판. 터널 구간은 뺀다
+const guardX = () => R.half + (R.noWalk ? 2.5 : 3.0) + 0.3;   // 레일 면의 위치 (도로 가운데에서)
+function guardSpans() {   // 가드레일이 있는 s 구간들 (터널 안은 벽이 대신한다)
+  const T = R.tunnel, out = [];
+  if (!T) out.push([-320, 1720]); else { if (T.s0 > -320) out.push([-320, T.s0 - 2]); if (T.s1 < 1720) out.push([T.s1 + 2, 1720]); }
+  return out;
+}
+function buildGuardrail() {
+  if (R.curves) return;   // 곧은 도로만
+  const gx = guardX(), spans = guardSpans(), steel = lambert(0xb4b8bd), dark = lambert(0x7e8388);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
+  const postPts = [], reflPts = [];
+  spans.forEach(([a, b]) => [-1, 1].forEach(sg => {
+    const x = sg * (gx + 0.12);
+    for (let ss = a; ss <= b; ss += 2) postPts.push([ss, x]);
+    for (let ss = a + 4; ss <= b; ss += 8) reflPts.push([ss, sg * (gx - 0.05)]);
+    const len = b - a, mid = (a + b) / 2;
+    world.add(box(0.08, 0.32, len, steel, sg * gx, 0.7, -mid));          // W자 철판 (위아래 골)
+    world.add(box(0.1, 0.07, len, dark, sg * (gx - 0.02), 0.7, -mid));   // 가운데 골
+  }));
+  const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.95, 0.12), dark, postPts.length);
+  postPts.forEach(([ss, x], i) => { p.set(x, 0.475, -ss); m.compose(p, q, sc); posts.setMatrixAt(i, m); });
+  const refl = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.1, 0.14), basic(0xf2c200), reflPts.length);
+  reflPts.forEach(([ss, x], i) => { p.set(x, 0.92, -ss); m.compose(p, q, sc); refl.setMatrixAt(i, m); });
+  world.add(posts, refl);
+}
 function buildMedian() {
   const T = R.tunnel, mat = LOOK_OLD ? lambert(0x9a968c) : new THREE.MeshLambertMaterial({ color: 0xb2aea4, map: MEDIAN_TEX }), SEG = 10;
   // 10m 조각을 도로 경사에 맞춰 기울여 놓는다 (한 번에 그린다)
@@ -3130,12 +3157,12 @@ function chainStep(dt) {
     b.s += b.vs * dt; b.x = R.type === 'alley' ? clamp(b.x + b.vx * dt, -7, 7) : clamp(b.x + b.vx * dt, -(R.half + 60), R.half + 60); b.yaw += b.wr * dt;
   }
   if (R.type === 'alley') alleyWalls();
-  if (R.median || R.tunnel) roadWalls();
+  if (R.median || R.tunnel || R.guardrail) roadWalls();
   if (R.exit) for (const b of C.bodies) { const g = goreGrass(b.s, b.x); if (g && !b.onGore) { b.vs *= 0.85; b.vx *= 0.85; } b.onGore = g; }   // 14: 연석(13cm)을 넘어 잔디로 올라가는 순간 속도를 조금 잃는다
   postHits();
   if (R.cutHill && R.curves) hillWalls();
   chainCollide(false);
-  if (R.median || R.tunnel) roadWalls();   // 차끼리 떼어 놓다가 분리대·터널 벽 안으로 밀려 들어간 차를 다시 꺼낸다 (무거운 차에 밀려 벽을 뚫지 않게)
+  if (R.median || R.tunnel || R.guardrail) roadWalls();   // 차끼리 떼어 놓다가 분리대·터널 벽 안으로 밀려 들어간 차를 다시 꺼낸다 (무거운 차에 밀려 벽을 뚫지 않게)
   G.peds.forEach(q => {
     const f = q.fly; if (!f) return;
     // f.y는 몸 가운데(허리) 높이. 몸 자세: f.r(앞으로 공중제비), f.roll(몸통을 축으로 옆 구르기), f.yaw(누운 방향)
@@ -3297,6 +3324,7 @@ function roadWalls() {
     } else if (inT) {
       walls.push({ sg: -1, lim: 0.15 + e.w, name: '터널 벽' }, { sg: 1, lim: xr - 0.15 - e.w, name: '터널 벽' });
     } else if (R.median) walls.push(b.side0 > 0 ? { sg: -1, lim: 0.25 + e.w, name: '중앙분리대' } : { sg: 1, lim: -0.25 - e.w, name: '중앙분리대' });   // 맞은편 차는 분리대 왼쪽 면에서 막힌다
+    if (R.guardrail && !R.curves && !inT) { const gx = guardX(); walls.push({ sg: 1, lim: gx - e.w, name: '가드레일', x: gx }, { sg: -1, lim: -gx + e.w, name: '가드레일', x: -gx }); }   // 07·08·17: 양쪽 바깥 가드레일 (뚫고 나가지 않는다)
     for (const W of walls) {
       const sg = W.sg, over = sg < 0 ? b.x < W.lim : b.x > W.lim;
       if (!over) { if (b.wallSide === sg) b.wallSide = 0; continue; }
@@ -3312,7 +3340,7 @@ function roadWalls() {
       b.wallSide = sg;
       const d = -b.dir * Math.sin(b.yaw) * sg, face = Math.abs(d) < 0.7 ? 'side' : d > 0 ? 'front' : 'rear';
       b.impacts.push({ t: G.t, other: 'wall', wn: W.name, dv, speed: Math.hypot(v0[0], v0[1]), face });
-      const rec = { t: G.t, a: b.id, b: 'wall', s: b.s, x: sg < 0 ? 0 : tunnelXR(), vs: b.vs, sideA: face, sideB: 'none', dvA: dv, dvB: 0 };
+      const rec = { t: G.t, a: b.id, b: 'wall', s: b.s, x: W.x ?? (sg < 0 ? 0 : tunnelXR()), vs: b.vs, sideA: face, sideB: 'none', dvA: dv, dvB: 0 };
       rec.debris = makeDebris(rec, b, { id: 'wall' }); C.impacts.push(rec);
       if (b.id === 'me') C.shakeT = C.tc;
       crashSound(dv / 30);
