@@ -2619,8 +2619,27 @@ function makeTrailer() {
   const outer = new THREE.Group();
   outer.add(box(2.5, 2.9, 2.4, lambert(0x8a1f1f), 0, 2.05, -7.0));        // 트랙터 운전실 (cab)
   outer.add(box(2.3, 0.8, 0.12, lambert(0x1a2129), 0, 2.75, -8.22));      // 앞유리
-  outer.add(box(2.5, 2.75, 13.3, lambert(0xb9bdc2), 0, 2.78, 1.5));      // 컨테이너 (cargo)
-  outer.add(box(2.2, 0.35, 16.3, lambert(0x1c1f22), 0, 0.6, 0));          // 차대
+  {   // 컨테이너 (cargo): 옆면은 골판 무늬 + 위아래 레일 + 띠, 뒷면은 양문(가운데 이음매, 잠금봉 4개, 손잡이, 경첩), 앞면은 골판
+    const sideT = texFrom(512, 128, g => {
+      g.fillStyle = '#b9bdc2'; g.fillRect(0, 0, 512, 128);
+      for (let x = 0; x < 512; x += 8) { g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x, 8, 3, 112); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x + 4, 8, 3, 112); }   // 골판
+      g.fillStyle = '#8d9197'; g.fillRect(0, 0, 512, 8); g.fillRect(0, 120, 512, 8);   // 위아래 레일
+      for (let x = 0; x <= 512; x += 128) g.fillRect(Math.min(x, 508), 0, 4, 128);     // 기둥
+      g.fillStyle = 'rgba(31,95,184,.85)'; g.fillRect(40, 54, 432, 18);                // 파란 띠
+    });
+    const rearT = texFrom(256, 256, g => {
+      g.fillStyle = '#b3b7bc'; g.fillRect(0, 0, 256, 256);
+      g.fillStyle = '#8d9197'; g.fillRect(0, 0, 256, 12); g.fillRect(0, 244, 256, 12); g.fillRect(0, 0, 10, 256); g.fillRect(246, 0, 10, 256); g.fillRect(126, 0, 4, 256);   // 문틀, 가운데 이음매
+      g.fillStyle = '#5b5f65'; [44, 92, 164, 212].forEach(x => { g.fillRect(x, 14, 6, 228); g.fillRect(x - 6, 120, 18, 10); });   // 잠금봉 + 손잡이
+      g.fillStyle = '#6d7177'; [40, 120, 200].forEach(y => { g.fillRect(10, y, 14, 10); g.fillRect(232, y, 14, 10); });          // 경첩
+      g.fillStyle = 'rgba(0,0,0,.08)'; for (let y = 24; y < 240; y += 12) g.fillRect(12, y, 232, 4);                               // 문짝 골
+    });
+    const frontT = texFrom(128, 128, g => { g.fillStyle = '#b0b4b9'; g.fillRect(0, 0, 128, 128); g.fillStyle = 'rgba(0,0,0,.12)'; for (let y = 0; y < 128; y += 8) g.fillRect(0, y, 128, 3); });
+    const L = m => new THREE.MeshLambertMaterial({ map: m }), sideM = L(sideT);
+    const cg = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.75, 13.3), [sideM, sideM, lambert(0xa9adb2), lambert(0x2a2c2f), L(rearT), L(frontT)]);
+    cg.position.set(0, 2.78, 1.5); outer.add(cg);
+  }
+  outer.add(box(2.2, 0.5, 16.3, lambert(0x1c1f22), 0, 0.62, 0));          // 차대
   wheels(outer, [-1.05, 1.05], [-7.0], 0.5, 1.2, 0.44); wheels(outer, [-1.05, 1.05], [-4.4, -3.2, 5.2, 6.4, 7.6], 0.5, 1.25, 0.53);
   const tl = basic(0xff2a1a);
   outer.add(box(0.3, 0.18, 0.05, tl, -1.0, 0.95, 8.2), box(0.3, 0.18, 0.05, tl, 1.0, 0.95, 8.2));
@@ -2628,6 +2647,23 @@ function makeTrailer() {
   outer.add(box(0.52, 0.22, 0.03, basic(0xe9e3c9), 0, 1.0, 8.21));
   const ch = outer.children;
   outer.userData = { cab: ch[0], cargo: ch[2], tails: [ch[ch.length - 4], ch[ch.length - 3]], bar: ch[ch.length - 2], plate: ch[ch.length - 1] };
+  {   // 세부: 컨테이너 아래 옆면 보호대(바퀴 묶음 사이), 연료통, 운전실 옆 창·문 이음매·사이드미러·발판, 앞 그릴·전조등, 지붕 바람막이
+    const grey = lambert(0x9a9ea3), dark = lambert(0x1a2129), cabC = lambert(0x8a1f1f);
+    [-1, 1].forEach(sg => {
+      outer.add(box(0.06, 0.55, 7.4, grey, sg * 1.2, 0.98, 1.0));                                   // 옆면 보호대 (z -2.7 ~ 4.7)
+      outer.add(box(0.06, 0.08, 7.4, lambert(0x6d7177), sg * 1.22, 1.22, 1.0));                     // 보호대 윗줄
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.1, 14), lambert(0xc9cdd2)); tank.rotation.x = Math.PI / 2; tank.position.set(sg * 0.98, 0.85, -5.55); outer.add(tank);   // 연료통
+      outer.add(box(0.04, 0.85, 1.1, dark, sg * 1.26, 2.8, -7.4));                                  // 옆 창
+      outer.add(box(0.03, 2.0, 0.04, lambert(0x5e1515), sg * 1.26, 1.95, -6.55));                   // 문 이음매
+      outer.add(box(0.03, 0.04, 1.6, lambert(0x5e1515), sg * 1.26, 0.95, -7.35));                   // 문 아래선
+      outer.add(box(0.3, 0.04, 0.04, dark, sg * 1.38, 2.75, -8.0), box(0.08, 0.5, 0.2, dark, sg * 1.52, 2.6, -8.0));   // 사이드미러
+      outer.add(box(0.32, 0.07, 0.45, grey, sg * 1.18, 0.75, -7.6), box(0.32, 0.07, 0.45, grey, sg * 1.18, 1.15, -7.6));   // 발판 두 단
+    });
+    outer.add(box(1.6, 0.95, 0.05, lambert(0x2b2e33), 0, 1.45, -8.23));                            // 그릴
+    [-0.95, 0.95].forEach(x => outer.add(box(0.36, 0.2, 0.05, basic(0xfff2c8), x, 1.0, -8.23)));   // 전조등
+    outer.add(box(2.4, 0.55, 1.3, cabC, 0, 3.77, -6.9));                                           // 지붕 바람막이
+    outer.add(box(2.5, 0.25, 0.3, lambert(0x2b2e33), 0, 0.68, -8.2));                              // 앞 범퍼
+  }
   const tailGlow = new THREE.Group();
   [-1.0, 1.0].forEach(x => { const g = halo(1.3, 0.55); g.material.color.setHex(0xff3322); g.position.set(x, 0.95, 8.33); tailGlow.add(g); });
   outer.add(tailGlow); outer.userData.tailGlow = tailGlow;
