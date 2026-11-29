@@ -633,20 +633,20 @@ const SCENARIOS = [
     mission: { time: 25 },
     // 편도 2차로 고속도로 터널 (출구 400m). 맞은편 차로는 중앙분리대·터널 벽 너머라 갈 수 없다
     // 터널 안은 주황빛 나트륨등으로 어둡고, 출구는 하얗게 보인다. 출구를 나서는 순간 약 1.5초 동안 눈이 부셔 앞이 거의 안 보인다
-    road: { type: 'city4', half: 7.0, flat: 10.5, xMin: 0.9, xMax: 6.3, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
+    road: { type: 'city4', half: 8.0, flat: 11.5, xMin: 1.9, xMax: 7.3, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
       zoneStart: -1e4, zoneEnd: 1e4, goal: 580, tunnel: { s0: -160, s1: 400, twin: true }, median: true, guardrail: true },   // 쌍굴: 맞은편 방향도 터널. 출구 뒤는 평지
     sunAhead: true,   // 해 질 녘 낮은 해가 출구 정면에 (눈부심의 원인이 화면에 보이게)
     // 나: 1차로, 시속 100km로 출발
-    player: { s: 0, v: 27.8, x: 1.75 },
+    player: { s: 0, v: 27.8, x: 2.75 },
     // 서행 줄 2차로 안의 화물차 (시속 30km)
-    truck: { type: 'truck', label: '화물차', brakes: true, s: 435, x: 5.25, up: 8.33, flat: 8.33, down: 8.33, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
+    truck: { type: 'truck', label: '화물차', brakes: true, s: 435, x: 6.25, up: 8.33, flat: 8.33, down: 8.33, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
     oncoming: [
       // 2차로의 느린 차들 (시속 70km, 띄엄띄엄). 앞차가 느려지면 따라 느려진다
-      ...[-60, 30, 120].map(s => ({ label: '2차로 차', fwd: true, follow: true, s, v: 19.4, x: 5.25 })),
+      ...[-60, 30, 120].map(s => ({ label: '2차로 차', fwd: true, follow: true, s, v: 19.4, x: 6.25 })),
       // 터널 출구 밖 서행 정체: 두 차로 모두 시속 30km, 차 간격 18m. 내가 출구를 나설 즈음 서행 줄 끝이 출구 약 90m 앞
       // (보면 멈출 수 있는 거리. 눈부심 1.5초 동안 못 봐서 사고가 난다)
-      ...Array.from({ length: 15 }, (_, k) => ({ label: '서행 차량', fwd: true, jam: true, s: 400 + k * 18, v: 8.33, x: 1.75 })),
-      ...[396, 414, ...Array.from({ length: 12 }, (_, k) => 450 + k * 18)].map(s => ({ label: '서행 차량', fwd: true, jam: true, s, v: 8.33, x: 5.25 })),
+      ...Array.from({ length: 15 }, (_, k) => ({ label: '서행 차량', fwd: true, jam: true, s: 400 + k * 18, v: 8.33, x: 2.75 })),
+      ...[396, 414, ...Array.from({ length: 12 }, (_, k) => 450 + k * 18)].map(s => ({ label: '서행 차량', fwd: true, jam: true, s, v: 8.33, x: 6.25 })),
     ],
     lessons: [
       '터널을 나오는 순간에는 밝은 빛 때문에 잠깐 앞이 보이지 않습니다.',
@@ -654,7 +654,7 @@ const SCENARIOS = [
       '터널 출구 바로 뒤에 정체가 있을 수 있다고 생각하고 달립니다.',
       '긴 터널을 빠져나오면 긴장이 풀려 오히려 속도를 올리기 쉽습니다. 눈이 부신 그 순간이 가장 위험합니다.',
     ],
-    thumb: { s: 330, x: 1.75, lead: 435 },
+    thumb: { s: 330, x: 2.75, lead: 435 },
     hint: '누르고 있는 동안 왼쪽·오른쪽으로 움직이고, 떼면 그 자리를 유지합니다.',
     replay: 'plan',
     truckBody: '터널 출구 밖에서 차들이 서행하고 있었습니다. 눈이 부신 동안에는 앞차를 볼 수 없습니다.',
@@ -1010,17 +1010,17 @@ const SCENARIOS = [
     // 07과 같은 편도 2차로 고속도로 (터널 없음, 중앙분리대, 포장된 갓길). 나는 1차로 시속 90km로 출발.
     // 2차로의 트레일러(시속 80km)가 앞에서 왼쪽 깜빡이를 켜고 1차로(내 앞)로 들어온다. 2차로 앞에 사고로 서 있는 차를 피한 것이다.
     // 느린 트레일러를 피해 2차로로 옮기면, 트레일러에 가려 보이지 않던 사고 차(비상등)가 바로 앞에 나타난다
-    road: { type: 'city4', half: 7.0, flat: 10.5, xMin: 0.9, xMax: 6.3, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
+    road: { type: 'city4', half: 8.0, flat: 11.5, xMin: 1.9, xMax: 7.3, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
       zoneStart: -1e4, zoneEnd: 1e4, goal: 700, median: true, noWalk: true, guardrail: true },
-    player: { s: 0, v: 25, x: 1.75 },   // 시속 90km로 출발
+    player: { s: 0, v: 25, x: 2.75 },   // 시속 90km로 출발
     // 트레일러: 2차로 시속 90km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
-    truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 5.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
-      lane: { blinkS: 290, delay: 1.0, toX: 1.75, latV: 1.4 } },
+    truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 6.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
+      lane: { blinkS: 290, delay: 1.0, toX: 2.75, latV: 1.4 } },
     oncoming: [
       // 2차로에 사고로 서 있는 차: 비상등, 앞이 찌그러졌고 조금 비스듬히 서 있다. 운전자는 대피해 차 안에 없다
-      { label: '사고 차', fwd: true, parked: true, wreck: { yaw: 0.18 }, s: 420, x: 5.4, v: 0, color: 0x2a2d33 },
+      { label: '사고 차', fwd: true, parked: true, wreck: { yaw: 0.18 }, s: 420, x: 6.4, v: 0, color: 0x2a2d33 },
       // 맞은편 차로 (중앙분리대 너머)
-      ...[150, 330, 520, 760].map((s, k) => ({ label: '맞은편 차', s, x: k % 2 ? -5.25 : -1.75, v: 27 })),
+      ...[150, 330, 520, 760].map((s, k) => ({ label: '맞은편 차', s, x: k % 2 ? -6.25 : -2.75, v: 27 })),
     ],
     lessons: [
       '앞차가 갑자기 차로를 바꾸면, 그 앞에 피한 이유가 있을 수 있습니다.',
@@ -1028,7 +1028,7 @@ const SCENARIOS = [
       '느린 차를 오른쪽 차로로 앞지르는 것은 금지된 우측 앞지르기입니다.',
       '고속도로에서 사고가 나면 비상등을 켜고, 차 뒤 100m(밤 200m)에 안전삼각대를 세운 뒤 사람은 가드레일 밖으로 피합니다.',
     ],
-    thumb: { s: 60, x: 1.75, lead: 150 },
+    thumb: { s: 60, x: 2.75, lead: 150 },
     hint: '누르고 있는 동안 왼쪽·오른쪽으로 움직이고, 떼면 그 자리를 유지합니다.',
     replay: 'plan',
     truckBody: '앞 트레일러가 차로를 바꾼 것은 앞에 사고 차가 서 있었기 때문입니다.',
@@ -1824,10 +1824,11 @@ function buildRoad() {
       [[-0.24, -0.1], [0.1, 0.24]].forEach(([a, b]) => { ribbon(yellow, -320, ix ? ix - HW - 0.2 : UZ.s0, a, b, 0.02); ribbon(yellow, ix ? Math.max(ix + HW + 0.2, -320) : -320, UZ.s0, a, b, 0.02); ribbon(yellow, UZ.s1, 1720, a, b, 0.02); });
       for (let k = UZ.s0; k < UZ.s1; k += 6) ribbon(white, k, Math.min(k + 3, UZ.s1), -0.08, 0.08, 0.02, 1);
     } else { along(yellow, -0.24, -0.1, 0.02); along(yellow, 0.1, 0.24, 0.02); }
+    if (R.inner) { const a = R.inner; along(yellow, a - 0.2, a - 0.05, 0.02); along(yellow, -a + 0.05, -a + 0.2, 0.02); }   // 07·17: 1차로 왼쪽 노란 실선 (분리대와 1차로 사이 길어깨)
     for (let k = -320; k < 1720; k += 10) {   // 차로 경계 점선 (횡단보도·교차로 부근 제외)
       if (cw && k + 3 > cw - 12 && k < cw + 6) continue;
       if (ix && k + 3 > ix - HW - 12 && k < ix + HW + 12) continue;
-      for (let L = 1; L < (R.lanes || 2); L++) { const lx = 3.5 * L; ribbon(white, k, k + 3, -lx - 0.075, -lx + 0.075, 0.02, 1); if (!(R.laneDrop && k + 3 > R.laneDrop.s0) && !(R.exit && L === 2 && k + 3 > R.exit.solid)) ribbon(white, k, k + 3, lx - 0.075, lx + 0.075, 0.02, 1); }   // 줄어드는 차로: 좁아지는 곳부터 1·2차로 점선 없음   // 편도 2차로면 ±3.5, 3차로면 ±7도
+      for (let L = 1; L < (R.lanes || 2); L++) { const lx = (R.inner || 0) + 3.5 * L; ribbon(white, k, k + 3, -lx - 0.075, -lx + 0.075, 0.02, 1); if (!(R.laneDrop && k + 3 > R.laneDrop.s0) && !(R.exit && L === 2 && k + 3 > R.exit.solid)) ribbon(white, k, k + 3, lx - 0.075, lx + 0.075, 0.02, 1); }   // 줄어드는 차로: 좁아지는 곳부터 1·2차로 점선 없음   // 편도 2차로면 ±3.5, 3차로면 ±7도   // inner: 중앙분리대 쪽 길어깨 폭 (07·17)
     }
     if (cw) {
       for (let x = -HW + 0.4; x < HW - 0.4; x += 1.0) ribbon(white, cw - 2, cw + 2, x, x + 0.5, 0.02, 1);   // 횡단보도 얼룩무늬
@@ -4943,7 +4944,7 @@ function drawPlan(f) {
   if (R.type !== 'alley') {
     pctx.fillStyle = 'rgba(242,183,5,.9)'; pctx.fillRect(0, Y(-0.2), W, Math.max(1.5, 0.4 * vx));            // 중앙선
     pctx.strokeStyle = 'rgba(216,216,208,.45)'; pctx.lineWidth = 1; pctx.setLineDash([6, 8]);
-    (R.lanes === 3 ? [-7, -3.5, 3.5, 7] : [-3.5, 3.5]).forEach(x => { pctx.beginPath(); pctx.moveTo(0, Y(x)); pctx.lineTo(x > 0 && R.laneDrop ? clamp(X(R.laneDrop.s0), 0, W) : x === 7 && R.exit ? clamp(X(R.exit.solid), 0, W) : W, Y(x)); pctx.stroke(); }); pctx.setLineDash([]);
+    (R.lanes === 3 ? [-7, -3.5, 3.5, 7] : [-3.5, 3.5]).map(x => x + Math.sign(x) * (R.inner || 0)).forEach(x => { pctx.beginPath(); pctx.moveTo(0, Y(x)); pctx.lineTo(x > 0 && R.laneDrop ? clamp(X(R.laneDrop.s0), 0, W) : x === 7 && R.exit ? clamp(X(R.exit.solid), 0, W) : W, Y(x)); pctx.stroke(); }); pctx.setLineDash([]);
     if (R.tunnel) {   // 터널 구간: 어두운 띠 + 벽 선
       const T = R.tunnel, xr = tunnelXR(), xa = T.twin ? -xr : 0, a = X(T.s0), b = X(T.s1);
       pctx.fillStyle = 'rgba(0,0,0,.45)'; pctx.fillRect(a, Y(xa), b - a, Y(xr) - Y(xa));
