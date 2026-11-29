@@ -3358,9 +3358,15 @@ function resolveContact(a, b, ds, dx, ps, px, isNew) {
   // 충돌 방향: 앞뒤/옆 중 실제로 서로 다가오는 방향. 둘 다라면 덜 겹친 쪽
   const nS = Math.sign(ds) || 1, nX = Math.sign(dx) || 1;
   const closingS = (b.vs - a.vs) * nS < 0, closingX = (b.vx - a.vx) * nX < 0;
-  const C = G.ch, alongS = closingS && closingX ? ps < px : closingS ? true : closingX ? false : ps < px;
+  const C = G.ch;
+  let alongS = closingS && closingX ? ps < px : closingS ? true : closingX ? false : ps < px;
+  // 한 방향으로 훨씬(1m 넘게) 많이 겹쳤으면 덜 겹친 방향으로 뗀다 (길쭉한 트레일러 옆에 끼인 차가 몇 m씩 앞으로 순간이동하지 않게)
+  if (alongS && ps > px + 1) alongS = false; else if (!alongS && px > ps + 1) alongS = true;
   const n = alongS ? nS : nX;
-  const ima = 1 / a.mass, imb = 1 / b.mass, ea = bodyExt(a), eb = bodyExt(b);
+  let ima = 1 / a.mass, imb = 1 / b.mass;
+  // 분리대·터널 벽에 붙은 차는 벽 쪽으로 밀 수 없다: 옆으로 뗄 때는 벽을 아주 무거운 것으로 보고 상대 차를 민다 (17: 트레일러와 분리대 사이에 끼인 차)
+  if (!alongS) { const pa = a.wallSide && Math.sign(-n) === a.wallSide, pb = b.wallSide && Math.sign(n) === b.wallSide; if (pa && !pb) ima = 0; else if (pb && !pa) imb = 0; }
+  const ea = bodyExt(a), eb = bodyExt(b);
   // 맞닿은 지점: 두 차가 겹친 부분의 가운데
   const cs = (Math.max(a.s - ea.l, b.s - eb.l) + Math.min(a.s + ea.l, b.s + eb.l)) / 2;
   const cx = (Math.max(a.x - ea.w, b.x - eb.w) + Math.min(a.x + ea.w, b.x + eb.w)) / 2;
