@@ -1013,8 +1013,8 @@ const SCENARIOS = [
     road: { type: 'city4', half: 7.0, flat: 10.5, xMin: 0.9, xMax: 6.3, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
       zoneStart: -1e4, zoneEnd: 1e4, goal: 700, median: true, noWalk: true },
     player: { s: 0, v: 27.8, x: 1.75 },
-    // 트레일러: 2차로 시속 80km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
-    truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 5.25, up: 22.2, flat: 22.2, down: 22.2, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
+    // 트레일러: 2차로 시속 90km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
+    truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 5.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
       lane: { blinkS: 290, delay: 1.0, toX: 1.75, latV: 1.4 } },
     oncoming: [
       // 2차로에 사고로 서 있는 차: 비상등, 앞이 찌그러졌고 조금 비스듬히 서 있다. 운전자는 대피해 차 안에 없다
