@@ -3472,8 +3472,10 @@ function resolveContact(a, b, ds, dx, ps, px, isNew) {
   };
   const sideA = faceOf(a, nS0, nX0), sideB = faceOf(b, -nS0, -nX0);
   const rec = { t: G.t, a: a.id, b: b.id, s: cs, x: cx, vs: (a.vs + b.vs) / 2, sideA, sideB, dvA, dvB };
-  a.impacts.push({ t: G.t, other: b.id, dv: dvA, speed: Math.hypot(va0[0], va0[1]), face: sideA });
-  b.impacts.push({ t: G.t, other: a.id, dv: dvB, speed: Math.hypot(vb0[0], vb0[1]), face: sideB });
+  // farCab: 긴 차(트레일러·버스·화물차, 반길이 3m 넘음)에서 부딪힌 곳이 운전석(차 앞끝에서 3m 안)에서 먼가. 그러면 사망 확률에 옆면 곡선을 쓰지 않는다
+  const farCab = o => { if (!(o.hl > 3)) return false; const al = ((cs - o.s) * Math.cos(o.yaw) - (cx - o.x) * Math.sin(o.yaw)) * (o.dir || 1); return al < o.hl - 3; };
+  a.impacts.push({ t: G.t, other: b.id, dv: dvA, speed: Math.hypot(va0[0], va0[1]), face: sideA, farCab: farCab(a) });
+  b.impacts.push({ t: G.t, other: a.id, dv: dvB, speed: Math.hypot(vb0[0], vb0[1]), face: sideB, farCab: farCab(b) });
   if (a.id === 'truck') { a.rockT = G.t; a.rockA = -Math.sign(Ps || 1) * clamp(dvA / 4, 0.01, 0.04); }
   if (b.id === 'truck') { b.rockT = G.t; b.rockA = Math.sign(Ps || 1) * clamp(dvB / 4, 0.01, 0.04); }
   rec.debris = makeDebris(rec, a, b);
@@ -4484,18 +4486,18 @@ function injuryRows() {
   if (isPed) {   // 보행자 사고도 차 대 차처럼: 나(1차 보행자 + 이어진 충돌) / 보행자마다 / 휘말린 다른 운전자. 과실은 각자 자기 몫만
     const peds = G.peds.filter(q => q.hitSpeed), pf = peds.map(q => pedFault(q)), f0 = pf.find(f => f), meB = C.byId.me;
     const meHits = peds.map(q => ({ with: q.label, speed: Math.round(q.hitSpeed * 3.6), dv: Math.max(1, Math.round(q.hitSpeed * 3.6 * 0.03)), side: false }))   // 사람과 부딪힐 때 내 차의 속도 변화는 아주 작다 (약 3%)
-      .concat(meB.impacts.map(x => ({ with: x.wn || thingOf(x.other), speed: Math.round(x.speed * 3.6), dv: Math.round(x.dv * 3.6), side: x.face === 'side' })));
+      .concat(meB.impacts.map(x => ({ with: x.wn || thingOf(x.other), speed: Math.round(x.speed * 3.6), dv: Math.round(x.dv * 3.6), side: x.face === 'side' && !x.farCab })));
     const rows = [{ who: '나', hits: meHits, risk: 1 - meHits.reduce((q, x) => q * (1 - hitRisk(x)), 1), fault: f0 ? faultText({ base: f0.base }, f0.car) : '', faultOn: !!f0 }];
     peds.forEach((q, i) => { const v = Math.round(q.hitSpeed * 3.6), f = pf[i];
       rows.push({ who: q.label, stat: `충돌 속도 ${v}km/h`, risk: pedRisk(v), hits: [], fault: f ? faultText({ base: f.base }, 100 - f.car) : '', faultOn: !!f }); });
     involved.filter(b => b.id !== 'me').forEach(b => {
-      const hits = b.impacts.map(x => ({ with: x.wn || thingOf(x.other), speed: Math.round(x.speed * 3.6), dv: Math.round(x.dv * 3.6), side: x.face === 'side' }));
+      const hits = b.impacts.map(x => ({ with: x.wn || thingOf(x.other), speed: Math.round(x.speed * 3.6), dv: Math.round(x.dv * 3.6), side: x.face === 'side' && !x.farCab }));
       rows.push({ who: nameOf(b), hits, risk: 1 - hits.reduce((q, x) => q * (1 - hitRisk(x)), 1), fault: '1차 충돌에 이어진 충돌', faultOn: false });
     });
     return rows;
   }
   return involved.map(b => {
-    const hits = b.impacts.map(x => ({ with: x.wn || thingOf(x.other), speed: Math.round(x.speed * 3.6), dv: Math.round(x.dv * 3.6), side: x.face === 'side' }));
+    const hits = b.impacts.map(x => ({ with: x.wn || thingOf(x.other), speed: Math.round(x.speed * 3.6), dv: Math.round(x.dv * 3.6), side: x.face === 'side' && !x.farCab }));
     const risk = 1 - hits.reduce((q, x) => q * (1 - hitRisk(x)), 1);
     const inFirst = r0 && (r0.a === b.id || r0.b === b.id);
     const fault = FAULT && FAULT[b.id] ? faultText(FAULT[b.id], FAULT[b.id].pct) : !inFirst && r0 && r0.b !== 'wall' ? '1차 충돌에 이어진 충돌' : '';
