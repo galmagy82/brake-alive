@@ -1012,7 +1012,7 @@ const SCENARIOS = [
     // 느린 트레일러를 피해 2차로로 옮기면, 트레일러에 가려 보이지 않던 사고 차(비상등)가 바로 앞에 나타난다
     road: { type: 'city4', half: 8.0, flat: 11.5, xMin: 1.9, xMax: 7.3, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
       zoneStart: -1e4, zoneEnd: 1e4, goal: 700, median: true, noWalk: true, guardrail: true },
-    player: { s: 0, v: 25, x: 2.75 },   // 시속 90km로 출발
+    player: { s: -100, v: 25, x: 2.75 },   // 시속 90km로 출발. 출발점을 100m 뒤로 (s 0 → -100)
     // 트레일러: 2차로 시속 90km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
     truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 6.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
       lane: { blinkS: 290, delay: 1.0, toX: 2.75, latV: 1.4 } },
