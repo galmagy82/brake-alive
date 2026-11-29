@@ -1046,7 +1046,7 @@ const SCENARIOS = [
     player: { s: 0, v: 25, x: 2.75 },   // 시속 90km로 출발
     // 트레일러: 2차로 시속 90km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
     truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 6.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
-      lane: { blinkS: 290, delay: 1.0, toX: 2.75, latV: 1.4, back: { clear: 15, delay: 1.0, toX: 6.25 } } },   // back: 느린 차를 앞지르고 (트레일러 뒤끝이 느린 차 앞 15m를 지나면) 오른쪽 깜빡이, 1초 뒤 2차로로
+      lane: { blinkS: 315, delay: 1.0, toX: 2.75, latV: 1.4, back: { clear: 15, delay: 1.0, toX: 6.25 } } },   // back: 느린 차를 앞지르고 (트레일러 뒤끝이 느린 차 앞 15m를 지나면) 오른쪽 깜빡이, 1초 뒤 2차로로
     oncoming: [
       // 2차로의 느린 차 (시속 50km로 일정하게). 트레일러가 깜빡이를 켤 때(약 7.8초) 트레일러 약 90m 앞에 있도록 출발 위치를 정했다
       { label: '느린 차', fwd: true, slowCar: true, s: 272, x: 6.25, v: 13.9, color: 0x6b6f2a },
