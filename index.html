@@ -1856,7 +1856,10 @@ function buildRoad() {
     if (UZ) {
       [[-0.24, -0.1], [0.1, 0.24]].forEach(([a, b]) => { ribbon(yellow, -320, ix ? ix - HW - 0.2 : UZ.s0, a, b, 0.02); ribbon(yellow, ix ? Math.max(ix + HW + 0.2, -320) : -320, UZ.s0, a, b, 0.02); ribbon(yellow, UZ.s1, 1720, a, b, 0.02); });
       for (let k = UZ.s0; k < UZ.s1; k += 6) ribbon(white, k, Math.min(k + 3, UZ.s1), -0.08, 0.08, 0.02, 1);
-    } else if (!R.median) { along(yellow, -0.24, -0.1, 0.02); along(yellow, 0.1, 0.24, 0.02); }   // 중앙분리대가 있으면 중앙선을 그리지 않는다 (분리대 밑으로 비치지 않게)
+    } else if (!R.median) {   // 중앙분리대가 있으면 중앙선을 그리지 않는다. 쌍굴 터널 안도 터널 벽이 가운데 있으니 그리지 않는다 (08: 벽 아래로 비치지 않게)
+      const TT = R.tunnel && R.tunnel.twin ? R.tunnel : null;
+      [[-0.24, -0.1], [0.1, 0.24]].forEach(([a0, b0]) => { if (TT) { ribbon(yellow, -320, TT.s0, a0, b0, 0.02); ribbon(yellow, TT.s1, 1720, a0, b0, 0.02); } else along(yellow, a0, b0, 0.02); });
+    }   // 중앙분리대가 있으면 중앙선을 그리지 않는다 (분리대 밑으로 비치지 않게)
     if (R.inner) { const a = R.inner; along(yellow, a - 0.2, a - 0.05, 0.02); along(yellow, -a + 0.05, -a + 0.2, 0.02); }   // 07·17: 1차로 왼쪽 노란 실선 (분리대와 1차로 사이 길어깨)
     for (let k = -320; k < 1720; k += 10) {   // 차로 경계 점선 (횡단보도·교차로 부근 제외)
       if (cw && k + 3 > cw - 12 && k < cw + 6) continue;
