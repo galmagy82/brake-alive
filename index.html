@@ -1334,9 +1334,9 @@ function buildTunnel() {
     const blk = (x0, x1, ya, yb, m, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, yb - ya, 1.2), m); b.position.set((x0 + x1) / 2, yi + (ya + yb) / 2, -(T.s0 + (z || 0))); tunnelGrp.add(b); };   // 리플레이에서는 함께 숨긴다
     // 입구 콘크리트 면: 터널 안과 같은 아치(벽 4.5m + 반타원 천장 7.5m) 모양으로 뚫린 벽. 양옆으로 터널 폭의 1.5배씩
     const centers = TW ? [xr / 2, -SEP - xr / 2] : [xr / 2], FX0 = (TW && !SEP ? -xr : 0) - xr * 1.5, FX1 = xr + xr * 1.5, RIM = top + 1.2;
-    const archPath = (P, cx) => { P.moveTo(cx + xr / 2, 0); P.lineTo(cx + xr / 2, wallH); P.absellipse(cx, wallH, xr / 2, top - wallH, 0, Math.PI, false); P.lineTo(cx - xr / 2, 0); P.lineTo(cx + xr / 2, 0); };
-    const faceAt = (fx0, fx1, cs, sAt) => { const sh = new THREE.Shape(); sh.moveTo(fx0, 0); sh.lineTo(fx1, 0); sh.lineTo(fx1, RIM); sh.lineTo(fx0, RIM); sh.lineTo(fx0, 0);
-      cs.forEach(cx => { const hole = new THREE.Path(); archPath(hole, cx); sh.holes.push(hole); });
+    const archPath = (P, cx, y0a = 0) => { P.moveTo(cx + xr / 2, y0a); P.lineTo(cx + xr / 2, wallH); P.absellipse(cx, wallH, xr / 2, top - wallH, 0, Math.PI, false); P.lineTo(cx - xr / 2, y0a); P.lineTo(cx + xr / 2, y0a); };
+    const faceAt = (fx0, fx1, cs, sAt) => { const sh = new THREE.Shape(); sh.moveTo(fx0, -1.5); sh.lineTo(fx1, -1.5); sh.lineTo(fx1, RIM); sh.lineTo(fx0, RIM); sh.lineTo(fx0, -1.5);   // 바깥 테두리를 땅 아래로 내려 아치 구멍이 테두리에 닿지 않게 (닿으면 면이 군데군데 빠진다)
+      cs.forEach(cx => { const hole = new THREE.Path(); archPath(hole, cx, -1.0); sh.holes.push(hole); });
       const face = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false, curveSegments: 16 }), concM); face.position.set(0, yi, -sAt - 0.6); tunnelGrp.add(face); };
     if (SEP) { faceAt(-xr * 0.8, xr * 1.8, [xr / 2], T.s0); faceAt(-SEP - xr * 1.8, -SEP + xr * 0.8, [-SEP - xr / 2], T.s0 + ST); }   // 08: 따로 떨어진 두 입구
     else faceAt(FX0, FX1, centers, T.s0);
@@ -1977,6 +1977,7 @@ function buildTrees() {
     const s = r() * 1900 - 260, side = r() < 0.5 ? -1 : 1, x = side * ((R.flat || 6) + 3 + r() * r() * 140) - (R.sep && side < 0 ? R.sep : 0);
     if (s > R.goal - 20 && s < R.goal + 120 && Math.abs(x) < 50) continue;
     if (R.intersection && Math.abs(s - R.intersection) < R.half + 6) continue;   // 가로 도로 위
+    if (R.tunnel && R.tunnel.portal && s > R.tunnel.s0 - 50 && s < R.tunnel.s0 + 430) continue;   // 08: 터널 입구 산 자리 (산·입구와 겹치지 않게)
     if (R.merge && x > 0 && x < R.half + 80 && s > R.merge.s0 - R.merge.len - 30 && s < R.merge.s1 + R.merge.taper + 20) continue;   // 진입로 위
     if (R.exit && x > 0 && s > R.exit.s0 - 30 && x < 8.75 + exitOff(s) + 12) continue;   // 14: 출구 차로 위
     if (R.sideRoad && x > 0 && Math.abs(s - R.sideRoad.s) < 20 && x < R.half + R.sideRoad.len + 4) continue;   // 15: 골목·건물 자리
@@ -2007,6 +2008,7 @@ function buildTreesOld() {   // 예전 나무 (?look=old)
     const s = r() * 1900 - 260, side = r() < 0.5 ? -1 : 1, x = side * ((R.flat || 6) + 3 + r() * r() * 140) - (R.sep && side < 0 ? R.sep : 0);
     if (s > R.goal - 20 && s < R.goal + 120 && Math.abs(x) < 50) continue;
     if (R.intersection && Math.abs(s - R.intersection) < R.half + 6) continue;   // 가로 도로 위
+    if (R.tunnel && R.tunnel.portal && s > R.tunnel.s0 - 50 && s < R.tunnel.s0 + 430) continue;   // 08: 터널 입구 산 자리 (산·입구와 겹치지 않게)
     if (R.merge && x > 0 && x < R.half + 80 && s > R.merge.s0 - R.merge.len - 30 && s < R.merge.s1 + R.merge.taper + 20) continue;   // 진입로 위
     if (R.exit && x > 0 && s > R.exit.s0 - 30 && x < 8.75 + exitOff(s) + 12) continue;   // 14: 출구 차로 위
     if (R.sideRoad && x > 0 && Math.abs(s - R.sideRoad.s) < 20 && x < R.half + R.sideRoad.len + 4) continue;   // 15: 골목·건물 자리
