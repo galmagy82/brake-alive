@@ -669,9 +669,9 @@ const SCENARIOS = [
     daylight: 'noon',   // 한낮: 바깥이 밝을수록 터널 입구 안이 더 까맣게 보인다
     // 편도 2차로 고속도로. 400m 앞 터널 입구. 바깥에서는 터널 안이 새까맣게 보이고,
     // 들어가는 순간 약 2초 동안 눈이 어둠에 적응하지 못해 앞이 거의 안 보인다 (그 뒤 1.5초에 걸쳐 회복)
-    // 중앙분리대가 있다 (07·17·18처럼). 맞은편 방향도 터널(쌍굴)
+    // 상행·하행이 20m 풀밭(sep)으로 떨어져 있다 (중앙분리대 없음). 터널도 따로 뚫려 있고, 맞은편 터널 입구는 25m 뒤로 어긋나 있다 (stagger)
     road: { type: 'city4', half: 8.0, flat: 11.5, xMin: 1.9, xMax: 7.3, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 490, tunnel: { s0: 400, s1: 1700, portal: true, twin: true }, median: true, noWalk: true, guardrail: true },
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 490, tunnel: { s0: 400, s1: 1700, portal: true, twin: true, stagger: 25 }, sep: 20, noWalk: true, guardrail: true },
     // 나: 1차로, 시속 100km로 출발 (입구 300m 전)
     player: { s: 100, v: 27.8, x: 2.75 },
     // 정체 줄 2차로 안의 화물차 (시속 10km)
@@ -682,8 +682,8 @@ const SCENARIOS = [
       // 터널 입구 안 약 30m부터 시작되는 정체: 두 차로 모두 시속 10km로 기어간다 (차 중심 간격 6.5m, 차 사이 약 2m)
       ...Array.from({ length: 23 }, (_, k) => ({ label: '정체 차량', fwd: true, jam: true, s: 430 + k * 6.5, v: 2.78, x: 2.75 })),
       ...[426, 432.5, 439, ...Array.from({ length: 18 }, (_, k) => 458 + k * 6.5)].map(s => ({ label: '정체 차량', fwd: true, jam: true, s, v: 2.78, x: 6.25 })),
-      // 맞은편 차로 (중앙분리대 너머): 맞은편 터널에서 나오는 차 (시속 100km). 80m마다 한 대씩, 1차로·2차로를 번갈아
-      ...Array.from({ length: 12 }, (_, k) => ({ label: '맞은편 차', s: 380 + k * 80, v: 27.8, x: k % 2 ? -6.25 : -2.75 })),
+      // 맞은편 차로 (풀밭 너머): 맞은편 터널에서 나오는 차 (시속 100km). 80m마다 한 대씩, 1차로·2차로를 번갈아
+      ...Array.from({ length: 12 }, (_, k) => ({ label: '맞은편 차', s: 380 + k * 80, v: 27.8, x: k % 2 ? -26.25 : -22.75 })),   // 맞은편 도로는 20m 왼쪽 (sep)
     ],
     lessons: [
       '밝은 곳에서 터널에 들어가는 순간에는 눈이 어둠에 적응하는 동안 앞이 잘 보이지 않습니다.',
@@ -1235,13 +1235,14 @@ function buildGuardrail() {
   const gx = guardX(), spans = guardSpans(), steel = lambert(0xb4b8bd), dark = lambert(0x7e8388);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1);
   const postPts = [], reflPts = [];
-  spans.forEach(([a, b]) => [-1, 1].forEach(sg => {
-    const x = sg * (gx + 0.12);
-    for (let ss = a; ss <= b; ss += 2) postPts.push([ss, x]);
-    for (let ss = a + 4; ss <= b; ss += 8) reflPts.push([ss, sg * (gx - 0.05)]);
+  // 레일 [위치, 바깥 방향(도로 반대쪽)]. 08(sep)은 두 도로 양쪽 끝 모두 (풀밭 쪽 포함)
+  const rails = R.sep ? [[gx, 1], [-0.4, -1], [-R.sep + 0.4, 1], [-R.sep - gx, -1]] : [[gx, 1], [-gx, -1]];
+  spans.forEach(([a, b]) => rails.forEach(([rx, sg]) => {
+    for (let ss = a; ss <= b; ss += 2) postPts.push([ss, rx + sg * 0.12]);
+    for (let ss = a + 4; ss <= b; ss += 8) reflPts.push([ss, rx - sg * 0.05]);
     const len = b - a, mid = (a + b) / 2;
-    world.add(box(0.08, 0.32, len, steel, sg * gx, 0.7, -mid));          // W자 철판 (위아래 골)
-    world.add(box(0.1, 0.07, len, dark, sg * (gx - 0.02), 0.7, -mid));   // 가운데 골
+    world.add(box(0.08, 0.32, len, steel, rx, 0.7, -mid));               // W자 철판 (위아래 골)
+    world.add(box(0.1, 0.07, len, dark, rx - sg * 0.02, 0.7, -mid));     // 가운데 골
   }));
   const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.95, 0.12), dark, postPts.length);
   postPts.forEach(([ss, x], i) => { p.set(x, 0.475, -ss); m.compose(p, q, sc); posts.setMatrixAt(i, m); });
@@ -1298,7 +1299,8 @@ function buildTunnel() {
   const ex = 0.45, ey = wallH + (top - wallH) * Math.sqrt(1 - Math.pow((xr / 2 - ex) / (xr / 2), 2)) - 0.15;
   const LX = TW ? [ex, xr - ex, -ex, -xr + ex] : [ex, xr - ex];
   const n = Math.floor(L / 6), lampG = new THREE.BoxGeometry(0.28, 0.12, 1.4), lamps = new THREE.InstancedMesh(lampG, basic(0xffa64d), n * LX.length), mtx = new THREE.Matrix4();
-  for (let i = 0; i < n; i++) LX.forEach((x, j) => { mtx.makeTranslation(x, y0 + ey, -(T.s0 + 3 + i * 6)); lamps.setMatrixAt(i * LX.length + j, mtx); });
+  const SEP = R.sep && TW ? R.sep : 0, ST = SEP ? (T.stagger || 0) : 0;   // 08: 맞은편 터널은 sep m 왼쪽, 입구가 ST m 뒤
+  for (let i = 0; i < n; i++) LX.forEach((x, j) => { const ss = T.s0 + 3 + i * 6; mtx.makeTranslation(x < 0 ? x - SEP : x, y0 + ey - (x < 0 && ss < T.s0 + ST ? 100 : 0), -ss); lamps.setMatrixAt(i * LX.length + j, mtx); });
   tunnelGrp.add(lamps);
   // 비상 대피 통로(피난연결통로): 가운데 벽에 250m마다 문과 녹색 '비상구' 표시등 (쌍굴이면 맞은편 터널 쪽에도)
   {
@@ -1316,35 +1318,47 @@ function buildTunnel() {
       const gl = halo(1.8, 0.5); gl.material.color.setHex(0x22dd66); gl.position.set(x + sg * 0.25, y0 + 2.85, z); tunnelGrp.add(gl);
     });
   }
+  if (SEP) {   // 08: 맞은편 터널(x < 0에 만든 것)을 sep m 왼쪽으로 옮기고, 입구를 ST m 뒤로 (길이 줄임). 가운데 벽은 맞은편 터널 오른쪽 벽으로 하나 더
+    const L2 = L - ST, mid2 = -(T.s0 + ST + T.s1) / 2;
+    [tunnelGrp, tunnelFoot].forEach(G0 => G0.children.slice().forEach(m => {
+      if (m.isInstancedMesh) return;
+      const full = Math.abs(m.position.z - mid) < 1e-3;
+      if (Math.abs(m.position.x) < 0.01 && full) { const c = m.clone(); c.position.x = -SEP; c.scale.z *= L2 / L; c.position.z = mid2; G0.add(c); return; }
+      if (m.position.x < -0.01) { m.position.x -= SEP; if (full) { m.scale.z *= L2 / L; m.position.z = mid2; } }
+    }));
+  }
   // 출구: 터널 안에서 보면 바깥이 하얗게 날아가 보인다
   // 입구(portal): 바깥에서 보이는 산비탈 외벽 + 새까맣게 보이는 입구 안쪽
   if (T.portal) {
     const yi = h(T.s0), concM = lambert(0x8d8a82), hillM = lambert(0x4a6a35), W = 140, HT = top + 16;
     const blk = (x0, x1, ya, yb, m, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, yb - ya, 1.2), m); b.position.set((x0 + x1) / 2, yi + (ya + yb) / 2, -(T.s0 + (z || 0))); tunnelGrp.add(b); };   // 리플레이에서는 함께 숨긴다
     // 입구 콘크리트 면: 터널 안과 같은 아치(벽 4.5m + 반타원 천장 7.5m) 모양으로 뚫린 벽. 양옆으로 터널 폭의 1.5배씩
-    const centers = TW ? [xr / 2, -xr / 2] : [xr / 2], FX0 = (TW ? -xr : 0) - xr * 1.5, FX1 = xr + xr * 1.5, RIM = top + 1.2;
+    const centers = TW ? [xr / 2, -SEP - xr / 2] : [xr / 2], FX0 = (TW && !SEP ? -xr : 0) - xr * 1.5, FX1 = xr + xr * 1.5, RIM = top + 1.2;
     const archPath = (P, cx) => { P.moveTo(cx + xr / 2, 0); P.lineTo(cx + xr / 2, wallH); P.absellipse(cx, wallH, xr / 2, top - wallH, 0, Math.PI, false); P.lineTo(cx - xr / 2, 0); P.lineTo(cx + xr / 2, 0); };
-    { const sh = new THREE.Shape(); sh.moveTo(FX0, 0); sh.lineTo(FX1, 0); sh.lineTo(FX1, RIM); sh.lineTo(FX0, RIM); sh.lineTo(FX0, 0);
-      centers.forEach(cx => { const hole = new THREE.Path(); archPath(hole, cx); sh.holes.push(hole); });
-      const face = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false, curveSegments: 16 }), concM); face.position.set(0, yi, -T.s0 - 0.6); tunnelGrp.add(face); }
+    const faceAt = (fx0, fx1, cs, sAt) => { const sh = new THREE.Shape(); sh.moveTo(fx0, 0); sh.lineTo(fx1, 0); sh.lineTo(fx1, RIM); sh.lineTo(fx0, RIM); sh.lineTo(fx0, 0);
+      cs.forEach(cx => { const hole = new THREE.Path(); archPath(hole, cx); sh.holes.push(hole); });
+      const face = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false, curveSegments: 16 }), concM); face.position.set(0, yi, -sAt - 0.6); tunnelGrp.add(face); };
+    if (SEP) { faceAt(-xr * 0.8, xr * 1.8, [xr / 2], T.s0); faceAt(-SEP - xr * 1.8, -SEP + xr * 0.8, [-SEP - xr / 2], T.s0 + ST); }   // 08: 따로 떨어진 두 입구
+    else faceAt(FX0, FX1, centers, T.s0);
     // 산: 입구 위에서 뒤로 완만히 솟고(60m에 걸쳐), 좌우로 넓게(가운데 높이 약 34m, 폭 수백 m) 퍼진다. 입구 앞 양옆은 40m에 걸쳐 땅으로 내려온다 (도로 위는 비운다)
-    { const xs = [], ds = []; for (let x = -280; x <= 280 + xr; x += 10) xs.push(x); for (let d = -40; d <= 420; d += 10) ds.push(d);
-      const Hm = x => RIM + 26 * Math.exp(-Math.pow((x - xr / 2) / 130, 2)), ss = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
-      const roadHalf = (TW ? xr : xr / 2) + 3, roadC = TW ? 0 : xr / 2;
+    { const xs = [], ds = []; for (let x = -280 - SEP; x <= 280 + xr; x += 10) xs.push(x); for (let d = -40; d <= 420; d += 10) ds.push(d);
+      const hc = SEP ? -SEP / 2 : xr / 2, Hm = x => RIM + 26 * Math.exp(-Math.pow((x - hc) / 130, 2)), ss = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+      const roadHalf = (TW && !SEP ? xr : xr / 2) + 3, roadC = TW && !SEP ? 0 : xr / 2;
+      const strips = SEP ? [[roadC, roadHalf, 0], [-SEP - xr / 2, xr / 2 + 3, ST]] : [[roadC, roadHalf, 0]];   // [가운데, 반폭, 이 깊이(d)까지 비움]: 도로 위
       const hy = (x, d) => { if (d >= 0) return (RIM + (Hm(x) - RIM) * ss(d / 60)) * (d > 330 ? Math.max(0, 1 - (d - 330) / 90) : 1);
-        const c = ss((Math.abs(x - roadC) - roadHalf) / 18); return RIM * c * Math.pow(Math.max(0, 1 + d / 40), 1.5); };
+        const c = Math.min(...strips.map(([c0, h0]) => ss((Math.abs(x - c0) - h0) / 18))); return RIM * c * Math.pow(Math.max(0, 1 + d / 40), 1.5); };
       const pos = [], idx = [];
       ds.forEach(d => xs.forEach(x => pos.push(x, yi + hy(x, d) - 0.3, -(T.s0 + d))));
-      const onRoad = i => Math.min(Math.abs(xs[i] - roadC), Math.abs(xs[i + 1] - roadC)) < roadHalf || (xs[i] - roadC) * (xs[i + 1] - roadC) < 0;   // 이 칸이 도로 위에 걸치나
+      const onStrip = (i, c0, h0) => Math.min(Math.abs(xs[i] - c0), Math.abs(xs[i + 1] - c0)) < h0 || (xs[i] - c0) * (xs[i + 1] - c0) < 0;   // 이 칸이 도로 위에 걸치나
       for (let j = 0; j + 1 < ds.length; j++) for (let i = 0; i + 1 < xs.length; i++) {
-        if (ds[j] < 0 && onRoad(i)) continue;   // 입구 앞 도로 위는 비운다 (입구를 덮는 비탈이 생기지 않게)
+        if (strips.some(([c0, h0, d0]) => ds[j] < d0 && onStrip(i, c0, h0))) continue;   // 입구 앞 도로 위는 비운다 (입구를 덮는 비탈이 생기지 않게)
         const a = j * xs.length + i, b = a + 1, c = a + xs.length, e = c + 1; idx.push(a, c, b, b, c, e); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
       tunnelGrp.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x4a6a35, side: THREE.DoubleSide }))); }
     // 바깥(밝은 곳)에서 보면 입구 안이 거의 새까맣게 보인다
     tunnelMouth = new THREE.Group(); world.add(tunnelMouth);
     const mouthM = new THREE.MeshBasicMaterial({ color: 0x050403, fog: false, transparent: true, opacity: 0.9, depthWrite: false });
-    centers.forEach(cx => { const sh = new THREE.Shape(); archPath(sh, cx); const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 16), mouthM); m.position.set(0, yi, -(T.s0 + 0.7)); tunnelMouth.add(m); });   // 아치 모양 입구 안쪽
+    centers.forEach(cx => { const sh = new THREE.Shape(); archPath(sh, cx); const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 16), mouthM); m.position.set(0, yi, -(T.s0 + (cx < 0 ? ST : 0) + 0.7)); tunnelMouth.add(m); });   // 아치 모양 입구 안쪽
   }
   // 출구: 바깥이 보이되 밝은 빛에 뿌옇게 날아가 보인다 (더하기 합성: 바깥 모습 위에 흰 빛을 얹는다)
   tunnelExit = new THREE.Group(); world.add(tunnelExit);
@@ -1390,6 +1404,7 @@ function bank(s, x) {
     const kc = curvNear(s), ax = Math.abs(x), F0 = R.flat || 6;
     if (kc && x * kc > 0 && ax > F0) { const u = clamp((ax - F0) / 8, 0, 1), w = Math.min(1, Math.abs(kc) * 170); var hillIn = R.cutHill * w * u * u * (3 - 2 * u); }
   }
+  if (R.sep && x < 0) { if (x > -R.sep) return 0; x += R.sep; }   // 08: 두 방향 사이 풀밭은 평평하게, 맞은편 바깥은 맞은편 도로 기준으로
   const F = R.flat || 6, ax = Math.abs(x); if (ax <= F) return 0; const d = ax - F;
   let fI = R.intersection ? clamp((Math.abs(s - R.intersection) - R.half - 4) / 40, 0, 1) : 1;   // 가로 도로 옆은 평평하게
   if (R.merge && x > 0) { const M = R.merge, a = M.s0 - M.len * Math.cos(M.ang) - 30, b = M.s1 + M.taper + 20; fI *= clamp(Math.max(a - s, s - b, 0) / 40, 0, 1); }   // 합류 진입로 옆도
@@ -1443,6 +1458,10 @@ function buildGroundMesh() {
 
 /* 도로와 차선 */
 function ribbon(arr, s0, s1, x0, x1, yoff, step = 2) {
+  if (R.sep && x0 < 0) {   // 08: 맞은편 도로(x < 0)는 sep m 왼쪽에 따로 있다. 가운데를 걸치는 띠는 둘로 나눈다
+    if (x1 > 0) { ribbon(arr, s0, s1, x0, 0, yoff, step); ribbon(arr, s0, s1, 0, x1, yoff, step); return; }
+    x0 -= R.sep; x1 -= R.sep;
+  }
   for (let s = s0; s < s1 - 1e-6; s += step) {
     const sa = s, sb = Math.min(s + step, s1), ya = h(sa) + yoff, yb = h(sb) + yoff;
     if (!CURVE) { arr.push(x0, ya, -sa, x1, ya, -sa, x1, yb, -sb, x0, ya, -sa, x1, yb, -sb, x0, yb, -sb); continue; }
@@ -1868,7 +1887,7 @@ function buildRoad() {
     if (UZ) {
       [[-0.24, -0.1], [0.1, 0.24]].forEach(([a, b]) => { ribbon(yellow, -320, ix ? ix - HW - 0.2 : UZ.s0, a, b, 0.02); ribbon(yellow, ix ? Math.max(ix + HW + 0.2, -320) : -320, UZ.s0, a, b, 0.02); ribbon(yellow, UZ.s1, 1720, a, b, 0.02); });
       for (let k = UZ.s0; k < UZ.s1; k += 6) ribbon(white, k, Math.min(k + 3, UZ.s1), -0.08, 0.08, 0.02, 1);
-    } else if (!R.median) {   // 중앙분리대가 있으면 중앙선을 그리지 않는다. 쌍굴 터널 안도 터널 벽이 가운데 있으니 그리지 않는다 (08: 벽 아래로 비치지 않게)
+    } else if (!R.median && !R.sep) {   // 08처럼 두 방향이 떨어져 있어도 그리지 않는다. 중앙분리대가 있으면 중앙선을 그리지 않는다. 쌍굴 터널 안도 터널 벽이 가운데 있으니 그리지 않는다 (08: 벽 아래로 비치지 않게)
       const TT = R.tunnel && R.tunnel.twin ? R.tunnel : null;
       [[-0.24, -0.1], [0.1, 0.24]].forEach(([a0, b0]) => { if (TT) { ribbon(yellow, -320, TT.s0, a0, b0, 0.02); ribbon(yellow, TT.s1, 1720, a0, b0, 0.02); } else along(yellow, a0, b0, 0.02); });
     }   // 중앙분리대가 있으면 중앙선을 그리지 않는다 (분리대 밑으로 비치지 않게)
@@ -1955,7 +1974,7 @@ function buildTrees() {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(), e = new THREE.Euler();
   let k = 0, nc = 0, nd = 0;
   while (k < N) {
-    const s = r() * 1900 - 260, side = r() < 0.5 ? -1 : 1, x = side * ((R.flat || 6) + 3 + r() * r() * 140);
+    const s = r() * 1900 - 260, side = r() < 0.5 ? -1 : 1, x = side * ((R.flat || 6) + 3 + r() * r() * 140) - (R.sep && side < 0 ? R.sep : 0);
     if (s > R.goal - 20 && s < R.goal + 120 && Math.abs(x) < 50) continue;
     if (R.intersection && Math.abs(s - R.intersection) < R.half + 6) continue;   // 가로 도로 위
     if (R.merge && x > 0 && x < R.half + 80 && s > R.merge.s0 - R.merge.len - 30 && s < R.merge.s1 + R.merge.taper + 20) continue;   // 진입로 위
@@ -1985,7 +2004,7 @@ function buildTreesOld() {   // 예전 나무 (?look=old)
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
   let k = 0;
   while (k < N) {
-    const s = r() * 1900 - 260, side = r() < 0.5 ? -1 : 1, x = side * ((R.flat || 6) + 3 + r() * r() * 140);
+    const s = r() * 1900 - 260, side = r() < 0.5 ? -1 : 1, x = side * ((R.flat || 6) + 3 + r() * r() * 140) - (R.sep && side < 0 ? R.sep : 0);
     if (s > R.goal - 20 && s < R.goal + 120 && Math.abs(x) < 50) continue;
     if (R.intersection && Math.abs(s - R.intersection) < R.half + 6) continue;   // 가로 도로 위
     if (R.merge && x > 0 && x < R.half + 80 && s > R.merge.s0 - R.merge.len - 30 && s < R.merge.s1 + R.merge.taper + 20) continue;   // 진입로 위
@@ -3392,12 +3411,15 @@ function roadWalls() {
     // 왼쪽: 중앙분리대(폭 0.5m) 또는 터널 왼쪽 벽(두께 0.3m). 오른쪽: 터널 안에서만 벽
     const xr = tunnelXR(), walls = [];
     if (b.side0 === undefined) b.side0 = b.x < 0 ? -1 : 1;   // 사고가 시작될 때 분리대의 어느 쪽에 있었나 (그쪽 면에서 막힌다. 반대쪽으로 순간이동하지 않게)
-    if (inT && T.twin && b.side0 < 0) {   // 맞은편 터널 안
-      walls.push({ sg: 1, lim: -0.15 - e.w, name: '터널 벽' }, { sg: -1, lim: -xr + 0.15 + e.w, name: '터널 벽' });
+    if (inT && T.twin && b.side0 < 0) {   // 맞은편 터널 안 (08: sep만큼 왼쪽)
+      const o = R.sep || 0; walls.push({ sg: 1, lim: -o - 0.15 - e.w, name: '터널 벽', x: -o }, { sg: -1, lim: -o - xr + 0.15 + e.w, name: '터널 벽', x: -o - xr });
     } else if (inT) {
       walls.push({ sg: -1, lim: 0.15 + e.w, name: '터널 벽' }, { sg: 1, lim: xr - 0.15 - e.w, name: '터널 벽' });
     } else if (R.median) walls.push(b.side0 > 0 ? { sg: -1, lim: 0.25 + e.w, name: '중앙분리대' } : { sg: 1, lim: -0.25 - e.w, name: '중앙분리대' });   // 맞은편 차는 분리대 왼쪽 면에서 막힌다
-    if (R.guardrail && !R.curves && !inT) { const gx = guardX(); walls.push({ sg: 1, lim: gx - e.w, name: '가드레일', x: gx }, { sg: -1, lim: -gx + e.w, name: '가드레일', x: -gx }); }   // 07·08·17: 양쪽 바깥 가드레일 (뚫고 나가지 않는다)
+    if (R.guardrail && !R.curves && !inT) { const gx = guardX();
+      if (R.sep) { if (b.side0 > 0) walls.push({ sg: 1, lim: gx - e.w, name: '가드레일', x: gx }, { sg: -1, lim: -0.4 + e.w, name: '가드레일', x: -0.4 });   // 08: 내 도로 양쪽 / 맞은편 도로 양쪽
+        else walls.push({ sg: 1, lim: -R.sep + 0.4 - e.w, name: '가드레일', x: -R.sep + 0.4 }, { sg: -1, lim: -R.sep - gx + e.w, name: '가드레일', x: -R.sep - gx }); }
+      else walls.push({ sg: 1, lim: gx - e.w, name: '가드레일', x: gx }, { sg: -1, lim: -gx + e.w, name: '가드레일', x: -gx }); }   // 07·08·17: 양쪽 바깥 가드레일 (뚫고 나가지 않는다)
     for (const W of walls) {
       const sg = W.sg, over = sg < 0 ? b.x < W.lim : b.x > W.lim;
       if (!over) { if (b.wallSide === sg) b.wallSide = 0; continue; }
