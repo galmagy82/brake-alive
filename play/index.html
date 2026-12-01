@@ -357,6 +357,7 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
       <h1 class="title-logo"><span class="key">BRAKE</span><span>ALIVE</span></h1>
       <p class="title-tag"><strong>All you need is brake</strong><span>사고 나기 딱 좋은 순간, 여기서 먼저 겪어 보세요.</span></p>
       <button class="btn" id="titleStart">시작</button>
+      <button class="btn ghost small" id="langBtn" type="button">English</button>
     </div>
   </section>
 
@@ -436,6 +437,38 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
+
+// ---------- 언어 (한국어 / 영어) ----------
+// LANG: 주소의 ?lang= → 저장해 둔 선택 → 브라우저 언어(한국어가 아니면 영어). L('한국어 문장', 값...)은 영어일 때 EN 표에서 찾아 {0} {1}…을 채운다 (없으면 한국어 그대로)
+const LANG = (() => { try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'ko' || q === 'en') localStorage.setItem('lang', q); return localStorage.getItem('lang') || (/^ko/i.test(navigator.language || '') ? 'ko' : 'en'); } catch (e) { return 'ko'; } })();
+const EN = {
+  '사고 예측 시뮬레이터': 'Crash Prediction Simulator', '남은 시간': 'Time left', '속도': 'Speed', '화물차를 추월해 40초 안에 도착하라': 'Pass the truck and arrive within 40 s',
+  '화면을 가로로 돌려주세요': 'Please turn your screen sideways', '가로로 돌린 뒤 화면을 터치하면 전체화면으로 돌아갑니다': 'After turning it, tap the screen to go back to full screen',
+  '미션': 'Mission', '직진': 'Straight', '브레이크': 'Brake', '건너뛰기': 'Skip', '옆에서 본 도로 · 운전석 시야선': "Road from the side · driver's line of sight", '높이 4배 과장': 'Height exaggerated ×4',
+  '사고 나기 딱 좋은 순간, 여기서 먼저 겪어 보세요.': 'The perfect moment for a crash. Live through it here first.', '시작': 'Start', '← 처음': '← Home', '시나리오 선택': 'Choose a scenario', '← 목록': '← List',
+  '브레이크. 밟지 않으면 차는 계속 빨라집니다. 최고 시속 180km.': "Brake. If you don't press it, the car keeps speeding up. Top speed 180 km/h.", '휴대폰에서는 화면의 버튼으로 조작합니다.': 'On a phone, use the on-screen buttons.',
+  '출발': 'Go', '충돌': 'Crash', '무슨 일이 있었는지 보기': 'See what happened', '도착': 'Arrived', '무사히 도착했습니다': 'You arrived safely', '그 장면 다시 보기': 'Watch it again',
+  '다시 도전': 'Try again', '리플레이 다시 보기': 'Watch the replay again', '다음 시나리오': 'Next scenario', '목록': 'List', '왼쪽으로': 'Left', '오른쪽으로': 'Right',
+  '이 시나리오 {0}판 · 클리어 {1} · 시간 초과 {2} · 사고 {3}': 'This scenario: {0} plays · {1} cleared · {2} late · {3} crashes', ' · 최고 기록 {0}초': ' · best {0} s',
+  '{0}개 중 {1}개 클리어 · 사고 {2}회': '{1} of {0} cleared · {2} crashes', '지각': 'Late', '목적지': 'Destination', '교차로에서 우회전': 'Turn right at the intersection', '교차로에서 직진': 'Straight through the intersection', '▲ 고개': '▲ Crest',
+  'GOAL까지': 'Reach the GOAL', '{0}초 안에': 'within {0} s', ' 도착하라': '', 'GOAL까지 ': 'Reach the GOAL ', ' 도착하세요.': '.', 'GOAL까지 {0}초 안에 도착하라': 'Reach the GOAL within {0} s', '시나리오 {0} · {1}': 'Scenario {0} · {1}',
+  '안전운전': 'Safe driver', '방어운전': 'Defensive driver', '모범운전': 'Model driver', '초보운전': 'Beginner', '준비 중': 'Coming soon',
+  '나': 'Me', ' 운전자': ' driver', '맞은편 운전자': 'Oncoming driver', '내 차': 'my car', '건물': 'building', '기본 과실 {0}%': 'Base fault {0}% (KR std.)', '과실 {0}%': 'Fault {0}% (KR std.)', '급진로변경': 'sudden lane change',
+  '1차 충돌에 이어진 충돌': 'Follow-on collision', '충돌 속도 {0}km/h': 'Impact speed {0} km/h', '1% 미만': 'under 1%', '사망 확률': 'Death risk', '옆면 ': 'side ', '주행 {0}km/h · {1}충격 {2}km/h': 'Moving {0} km/h · {1}impact {2} km/h',
+  '{0}차 {1} · {2} · {3}충격 {4}km/h': 'Hit {0}: {1} · {2} · {3}impact {4} km/h', '주행 {0}km/h': 'moving {0} km/h', '정지 상태에서': 'from a standstill',
+  '위에서 본 도로(실제 모양) · 어두운 곳: 운전석에서 안 보이는 곳': 'Road from above (true shape) · dark: hidden from the driver', '위에서 본 도로': 'Road from above', '위에서 본 도로 · 운전석 시야': "Road from above · driver's view",
+  '운전석에서 보이지 않는 구역': 'Hidden from the driver', '마주 오는 차': 'Oncoming car',
+  '사고': 'Crash', '클리어': 'Clear', '시간 초과': 'Too late', '미션 성공': 'Mission complete', '미션 실패': 'Mission failed', '{0}초 만에 도착했습니다.': 'Arrived in {0} s.', ' 최고 기록입니다.': ' New best!', ' 최고 기록은 {0}초입니다.': ' Best: {0} s.',
+  '{0}초 만에 도착했습니다. 제한시간보다 {1}초 늦었습니다.': 'Arrived in {0} s, {1} s over the limit.', '▶ 비슷한 실제 사고 · 한문철TV #{0}': '▶ A similar real crash · Han Moon-chul TV #{0} (Korean)',
+  'English': 'English',
+};
+const L = (ko, ...a) => { const t = LANG === 'en' ? (EN[ko] ?? ko) : ko; return a.length ? t.replace(/\{(\d)\}/g, (_, i) => a[+i]) : t; };
+if (LANG === 'en') {   // 정적 글: 문서의 글 조각과 aria-label을 EN 표로 바꾼다 (공백은 그대로 두고 가운데 글만)
+  document.documentElement.lang = 'en';
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let nd;
+  while ((nd = tw.nextNode())) { const k = nd.nodeValue.replace(/\s+/g, ' ').trim(); if (k && EN[k] !== undefined) nd.nodeValue = nd.nodeValue.replace(nd.nodeValue.trim(), EN[k]); }
+  document.querySelectorAll('[aria-label]').forEach(el => { const k = el.getAttribute('aria-label'); if (EN[k]) el.setAttribute('aria-label', EN[k]); });
+}
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------- 시나리오 데이터 ----------
@@ -1145,14 +1178,14 @@ function rec(id) { id = id || SC.id; return records[id] || (records[id] = { play
 function saveStats() { try { localStorage.setItem('fcs.records', JSON.stringify(records)); } catch (e) {} }
 function recordText() {
   const r = rec(); if (!r.plays) return '';
-  return `이 시나리오 ${r.plays}판 · 클리어 ${r.clear} · 시간 초과 ${r.fail} · 사고 ${r.crashes}` + (r.best ? ` · 최고 기록 ${r.best.toFixed(1)}초` : '');
+  return L('이 시나리오 {0}판 · 클리어 {1} · 시간 초과 {2} · 사고 {3}', r.plays, r.clear, r.fail, r.crashes) + (r.best ? L(' · 최고 기록 {0}초', r.best.toFixed(1)) : '');
 }
 function totalText() {
   const ready = SCENARIOS.filter(x => x.ready), played = ready.filter(x => records[x.id] && records[x.id].plays);
   if (!played.length) return '';
   const cleared = ready.filter(x => records[x.id] && records[x.id].best).length;
   const crashes = played.reduce((a, x) => a + records[x.id].crashes, 0);
-  return `${ready.length}개 중 ${cleared}개 클리어 · 사고 ${crashes}회`;
+  return L('{0}개 중 {1}개 클리어 · 사고 {2}회', ready.length, cleared, crashes);
 }
 
 /* ---------- 렌더러와 장면 ---------- */
@@ -4385,8 +4418,8 @@ function updateHUD() {
   const p = G.p, left = MISSION_T - G.t;
   $('speed').textContent = Math.round(p.v * 3.6);
   const tm = $('timer');
-  if (left >= 0) { tm.textContent = left.toFixed(1); $('timerLabel').textContent = '남은 시간'; tm.className = 'hud-big' + (left < 10 ? ' low' : ''); }
-  else { tm.textContent = '+' + (-left).toFixed(1); $('timerLabel').textContent = '지각'; tm.className = 'hud-big late'; }
+  if (left >= 0) { tm.textContent = left.toFixed(1); $('timerLabel').textContent = L('남은 시간'); tm.className = 'hud-big' + (left < 10 ? ' low' : ''); }
+  else { tm.textContent = '+' + (-left).toFixed(1); $('timerLabel').textContent = L('지각'); tm.className = 'hud-big late'; }
 }
 // 내비게이션 지도: 위가 진행 방향, 내 차는 아래쪽. 도로 폭은 실제보다 넓게(RW) 그리고, 도로 밖·교차로 너머는 세로와 같은 비율(k)
 // 정해진 경로(09 우회전) 중에는 내 차가 향한 쪽이 위가 되도록 지도 전체를 돌린다 → 도는 동안 지도도 부드럽게 돈다
@@ -4414,7 +4447,7 @@ function drawNav(ps, px) {
     const ax = cx + px / R.half * RW / 2; g.beginPath(); g.moveTo(ax, myY - 8); g.lineTo(ax + 6, myY + 6); g.lineTo(ax, myY + 3); g.lineTo(ax - 6, myY + 6); g.closePath();
     g.fillStyle = '#fff'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#1f5fc4'; g.stroke();
     const tEl = document.querySelector('.nav-turn'); if (tEl.textContent !== '↑') tEl.textContent = '↑';
-    $('navDist').textContent = Math.max(0, Math.round(R.goal - ps)) + 'm'; $('navText').textContent = '목적지'; return;
+    $('navDist').textContent = Math.max(0, Math.round(R.goal - ps)) + 'm'; $('navText').textContent = L('목적지'); return;
   }
   const P = G.p && G.p.path, turning = !!(P && !P.done), yaw = turning ? (G.p.yaw || 0) : 0;
   // 지도 돌리기: 내 위치(mx)를 축으로 yaw만큼. 축의 화면 위치는 다가올 때 가운데 → 다 돌면 평소 자리로 서서히
@@ -4455,7 +4488,7 @@ function drawNav(ps, px) {
   else if (R.type !== 'alley') g.fillRect(cx - 0.75, E0, 1.5, EW);
   g.font = '600 10px "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif'; g.textBaseline = 'middle';
   if (R.crosswalk) { const y = Y(R.crosswalk); g.fillStyle = 'rgba(235,235,230,.85)'; for (let x = cx - RW / 2 + 2; x < cx + RW / 2 - 2; x += 4) g.fillRect(x, y - 3, 2, 6); }
-  if (R.type === 'hill2') { const y = Y(R.crest); if (y > 8 && y < H - 8) { g.fillStyle = '#9aa6b2'; g.textAlign = 'left'; g.fillText('▲ 고개', cx + RW / 2 + 5, y); } }
+  if (R.type === 'hill2') { const y = Y(R.crest); if (y > 8 && y < H - 8) { g.fillStyle = '#9aa6b2'; g.textAlign = 'left'; g.fillText(L('▲ 고개'), cx + RW / 2 + 5, y); } }
   if (yg > -10 - EW && yg < H + 10 + EW) {   // 목적지 깃발과 체크무늬 선
     for (let x = cx + 2, i = 0; x < cx + RW / 2 - 2; x += 3, i++) { g.fillStyle = i % 2 ? '#fff' : '#111'; g.fillRect(x, yg - 1.5, 3, 3); }
     const fx = cx + RW / 2 + 6; g.fillStyle = '#e9edf2'; g.fillRect(fx, yg - 14, 1.5, 14); g.fillStyle = '#ff5a4e'; g.beginPath(); g.moveTo(fx + 1.5, yg - 14); g.lineTo(fx + 11, yg - 10.5); g.lineTo(fx + 1.5, yg - 7); g.fill();
@@ -4466,11 +4499,11 @@ function drawNav(ps, px) {
   g.fillStyle = '#fff'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#1f5fc4'; g.stroke();
   // 안내 문구: 우회전 경로 중이면 교차로까지 + 우회전, 앞에 교차로가 있으면 교차로까지, 아니면 목적지까지
   const toI = ix ? ix - HW - ps : -1, turnEl = document.querySelector('.nav-turn');
-  if (turning && P.goalU && G.p.u > P.approach) { turnEl.textContent = '↑'; $('navDist').textContent = Math.max(0, Math.round(P.goalU - G.p.u)) + 'm'; $('navText').textContent = '목적지'; return; }   // 16: 골목에 들어선 뒤
-  if (turning) { turnEl.textContent = '↱'; $('navDist').textContent = Math.max(0, Math.round(P.approach - G.p.u)) + 'm'; $('navText').textContent = '교차로에서 우회전'; return; }
+  if (turning && P.goalU && G.p.u > P.approach) { turnEl.textContent = '↑'; $('navDist').textContent = Math.max(0, Math.round(P.goalU - G.p.u)) + 'm'; $('navText').textContent = L('목적지'); return; }   // 16: 골목에 들어선 뒤
+  if (turning) { turnEl.textContent = '↱'; $('navDist').textContent = Math.max(0, Math.round(P.approach - G.p.u)) + 'm'; $('navText').textContent = L('교차로에서 우회전'); return; }
   if (turnEl.textContent !== '↑') turnEl.textContent = '↑';
-  if (toI > 0) { $('navDist').textContent = Math.round(toI) + 'm'; $('navText').textContent = '교차로에서 직진'; }
-  else { $('navDist').textContent = Math.max(0, Math.round(R.goal - ps)) + 'm'; $('navText').textContent = '목적지'; }
+  if (toI > 0) { $('navDist').textContent = Math.round(toI) + 'm'; $('navText').textContent = L('교차로에서 직진'); }
+  else { $('navDist').textContent = Math.max(0, Math.round(R.goal - ps)) + 'm'; $('navText').textContent = L('목적지'); }
 }
 let hintTimer = 0;
 function showHint(text) { const el = $('hint'); el.textContent = text; el.hidden = false; clearTimeout(hintTimer); hintTimer = setTimeout(() => el.hidden = true, 3200); }
@@ -4492,8 +4525,8 @@ function startRound() {
   canvas.classList.remove('dead');
   hood.visible = true; keys.up = keys.down = keys.left = keys.right = false; updateHUD();
   // 출발 전에 미션을 먼저 보여 주고 3초 카운트다운. 이 동안 시간은 흐르지 않는다.
-  { const mt = $('mcText'), b = document.createElement('b'); b.textContent = `${MISSION_T}초 안에`;
-    mt.textContent = ''; mt.append('GOAL까지', document.createElement('br'), b, ' 도착하라'); }
+  { const mt = $('mcText'), b = document.createElement('b'); b.textContent = L('{0}초 안에', MISSION_T);
+    mt.textContent = ''; mt.append(L('GOAL까지'), document.createElement('br'), b, L(' 도착하라')); }
   $('mcCount').textContent = '3';
   G.cd = 3; show('mcard', true); state = 'countdown';
 }
@@ -4556,6 +4589,8 @@ function latStart(get) {   // 충돌 직전 FAULT_WIN초의 옆 움직임: 마�
   }
   return start;
 }
+const PM_NOTE_EN = ' Fault for the e-scooter follows the <a href="https://news.tf.co.kr/read/economy/1870181.htm" target="_blank" rel="noopener">Korea General Insurance Association PM crash fault standard (2021, pre-announced)</a>.';
+const FAULT_NOTE_EN = ' Fault shares are the chart values of the <a href="https://accident.knia.or.kr/" target="_blank" rel="noopener">Korea General Insurance Association fault-ratio standard</a> (Korean insurance standard, for reference only). A "base" share is the chart default and is adjusted case by case in practice.';
 const PM_NOTE = ' 전동킥보드 과실은 <a href="https://news.tf.co.kr/read/economy/1870181.htm" target="_blank" rel="noopener">손해보험협회 PM 사고 과실비율 기준(2021, 인정기준 반영 전)</a>을 따릅니다.';
 const FAULT_NOTE = ' 과실은 <a href="https://accident.knia.or.kr/" target="_blank" rel="noopener">손해보험협회 「자동차사고 과실비율 인정기준」</a>의 해당 도표 값입니다. \'기본 과실\'은 기준표의 기본값으로, 실제로는 상황에 따라 가감됩니다. 참고용입니다.';
 function carFault() {   // { me: {pct, chart, base}, [상대 id]: {...} } 또는 null
@@ -4616,26 +4651,26 @@ function pedFault(q) {   // 보행자 한 사람: { car: 차 과실 %, chart, ba
   if (R.type === 'alley') return q.walkS ? { car: 100, chart: '보27-1', base: false } : { car: 90, chart: '보23', base: true };   // 골목: 길 따라 걷던 사람 / 뛰어나온 아이 (급진입+5 주택가−5 구분없음−5 어린이−5)
   return null;
 }
-const faultText = (f, mine) => `${f.base && !f.label ? '기본 ' : ''}과실 ${mine}%` + (f.label ? ` (${f.label})` : '');   // 도표 번호는 보이지 않는다 (사용자 결정)
+const faultText = (f, mine) => (f.base && !f.label ? L('기본 과실 {0}%', mine) : L('과실 {0}%', mine)) + (f.label ? ` (${L(f.label)})` : '');   // 도표 번호는 보이지 않는다 (사용자 결정)
 function injuryRows() {
   const isPed = G.end.type === 'ped';
   const FAULT = isPed ? null : carFault(), r0 = G.ch.impacts[0];
   const C = G.ch, involved = C.bodies.filter(b => b.impacts.length && !(b.car && b.car.parked) && !(b.id === 'truck' && SC.truck.parked));   // 빈 주차 차는 사람이 없다
   const onc = involved.filter(b => b.car);
   const plain = onc.filter(b => !b.car.label);   // 이름이 따로 없는 맞은편 차만 번호를 붙인다
-  const nameOf = b => b.id === 'me' ? '나' : b.id === 'truck' ? SC.truck.label + ' 운전자' : b.id === 'bait' ? SC.bait.label + ' 운전자' : b.car.label ? b.car.label + ' 운전자' : '맞은편 운전자' + (plain.length > 1 ? ' ' + (plain.indexOf(b) + 1) : '');   // 번호는 사고에 휘말린 차들 사이의 순서
-  const thingOf = id => { if (id === 'me') return '내 차'; if (id === 'wall') return '건물'; if (id === 'truck') return SC.truck.label; if (id === 'bait') return SC.bait.label; const c = G.cars[+id.slice(1)]; return c && c.label ? c.label : '맞은편 차' + (plain.length > 1 ? ' ' + (plain.findIndex(b => b.id === id) + 1) : ''); };
+  const nameOf = b => b.id === 'me' ? L('나') : b.id === 'truck' ? L(SC.truck.label) + L(' 운전자') : b.id === 'bait' ? L(SC.bait.label) + L(' 운전자') : b.car.label ? L(b.car.label) + L(' 운전자') : L('맞은편 운전자') + (plain.length > 1 ? ' ' + (plain.indexOf(b) + 1) : '');   // 번호는 사고에 휘말린 차들 사이의 순서
+  const thingOf = id => { if (id === 'me') return L('내 차'); if (id === 'wall') return L('건물'); if (id === 'truck') return L(SC.truck.label); if (id === 'bait') return L(SC.bait.label); const c = G.cars[+id.slice(1)]; return c && c.label ? c.label : '맞은편 차' + (plain.length > 1 ? ' ' + (plain.findIndex(b => b.id === id) + 1) : ''); };
   involved.sort((a, b) => (a.id === 'me' ? -1 : b.id === 'me' ? 1 : a.impacts[0].t - b.impacts[0].t));
   if (isPed) {   // 보행자 사고도 차 대 차처럼: 나(1차 보행자 + 이어진 충돌) / 보행자마다 / 휘말린 다른 운전자. 과실은 각자 자기 몫만
     const peds = G.peds.filter(q => q.hitSpeed), pf = peds.map(q => pedFault(q)), f0 = pf.find(f => f), meB = C.byId.me;
     const meHits = peds.map(q => ({ with: q.label, speed: Math.round(q.hitSpeed * 3.6), dv: Math.max(1, Math.round(q.hitSpeed * 3.6 * 0.03)), side: false }))   // 사람과 부딪힐 때 내 차의 속도 변화는 아주 작다 (약 3%)
       .concat(meB.impacts.map(x => ({ with: x.wn || thingOf(x.other), speed: Math.round(x.speed * 3.6), dv: Math.round(x.dv * 3.6), side: x.face === 'side' && !x.farCab })));
-    const rows = [{ who: '나', hits: meHits, risk: 1 - meHits.reduce((q, x) => q * (1 - hitRisk(x)), 1), fault: f0 ? faultText({ base: f0.base }, f0.car) : '', faultOn: !!f0 }];
+    const rows = [{ who: L('나'), hits: meHits, risk: 1 - meHits.reduce((q, x) => q * (1 - hitRisk(x)), 1), fault: f0 ? faultText({ base: f0.base }, f0.car) : '', faultOn: !!f0 }];
     peds.forEach((q, i) => { const v = Math.round(q.hitSpeed * 3.6), f = pf[i];
-      rows.push({ who: q.label, stat: `충돌 속도 ${v}km/h`, risk: pedRisk(v), hits: [], fault: f ? faultText({ base: f.base }, 100 - f.car) : '', faultOn: !!f }); });
+      rows.push({ who: L(q.label), stat: L('충돌 속도 {0}km/h', v), risk: pedRisk(v), hits: [], fault: f ? faultText({ base: f.base }, 100 - f.car) : '', faultOn: !!f }); });
     involved.filter(b => b.id !== 'me').forEach(b => {
       const hits = b.impacts.map(x => ({ with: x.wn || thingOf(x.other), speed: Math.round(x.speed * 3.6), dv: Math.round(x.dv * 3.6), side: x.face === 'side' && !x.farCab }));
-      rows.push({ who: nameOf(b), hits, risk: 1 - hits.reduce((q, x) => q * (1 - hitRisk(x)), 1), fault: '1차 충돌에 이어진 충돌', faultOn: false });
+      rows.push({ who: nameOf(b), hits, risk: 1 - hits.reduce((q, x) => q * (1 - hitRisk(x)), 1), fault: L('1차 충돌에 이어진 충돌'), faultOn: false });
     });
     return rows;
   }
@@ -4643,7 +4678,7 @@ function injuryRows() {
     const hits = b.impacts.map(x => ({ with: x.wn || thingOf(x.other), speed: Math.round(x.speed * 3.6), dv: Math.round(x.dv * 3.6), side: x.face === 'side' && !x.farCab }));
     const risk = 1 - hits.reduce((q, x) => q * (1 - hitRisk(x)), 1);
     const inFirst = r0 && (r0.a === b.id || r0.b === b.id);
-    const fault = FAULT && FAULT[b.id] ? faultText(FAULT[b.id], FAULT[b.id].pct) : !inFirst && r0 && r0.b !== 'wall' ? '1차 충돌에 이어진 충돌' : '';
+    const fault = FAULT && FAULT[b.id] ? faultText(FAULT[b.id], FAULT[b.id].pct) : !inFirst && r0 && r0.b !== 'wall' ? L('1차 충돌에 이어진 충돌') : '';
     return { who: nameOf(b), hits, risk, fault, faultOn: !!(FAULT && FAULT[b.id]) };
   });
 }
@@ -4652,14 +4687,14 @@ function renderInjury(el, animate) {
   (G.end.injury || []).forEach((x, i) => {
     const d = document.createElement('div'); d.className = 'inj-row' + (animate ? ' reveal' : '');
     if (animate) d.style.animationDelay = (0.5 + i * 0.9) + 's';
-    const pct = x.risk < 0.01 ? '1% 미만' : Math.round(x.risk * 100) + '%';
+    const pct = x.risk < 0.01 ? L('1% 미만') : Math.round(x.risk * 100) + '%';
     const who = document.createElement('span'); who.className = 'inj-who'; who.textContent = x.who;
     const st = document.createElement('span'); st.className = 'inj-stat';
-    st.textContent = x.stat ? x.stat : x.hits.length === 1 ? `주행 ${x.hits[0].speed}km/h · ${x.hits[0].side ? '옆면 ' : ''}충격 ${x.hits[0].dv}km/h`
-      : x.hits.map((hh, k) => `${k + 1}차 ${hh.with} · ${hh.speed >= 1 ? `주행 ${hh.speed}km/h` : '정지 상태에서'} · ${hh.side ? '옆면 ' : ''}충격 ${hh.dv}km/h`).join('\n');
+    st.textContent = x.stat ? x.stat : x.hits.length === 1 ? L('주행 {0}km/h · {1}충격 {2}km/h', x.hits[0].speed, x.hits[0].side ? L('옆면 ') : '', x.hits[0].dv)
+      : x.hits.map((hh, k) => L('{0}차 {1} · {2} · {3}충격 {4}km/h', k + 1, L(hh.with), hh.speed >= 1 ? L('주행 {0}km/h', hh.speed) : L('정지 상태에서'), hh.side ? L('옆면 ') : '', hh.dv)).join('\n');
 
     const out = document.createElement('span'); out.className = 'inj-out' + (x.risk >= 0.1 ? ' high' : '');
-    const lab = document.createElement('small'); lab.textContent = '사망 확률';
+    const lab = document.createElement('small'); lab.textContent = L('사망 확률');
     out.append(lab, document.createTextNode(pct));
     d.append(who, st, out);
     if (x.fault) { const fl = document.createElement('span'); fl.className = 'inj-fault' + (x.faultOn || x.stat ? '' : ' chain'); fl.textContent = x.fault; d.appendChild(fl); }   // 과실비율: 따로 눈에 띄는 칸 (첫 충돌만)
@@ -4682,6 +4717,12 @@ function crashUpdate(dt) {
     renderInjury($('injury'), true);
     $('injAfter').textContent = '';   // 덧붙이는 문장 없음 ('맞은편 운전자는…', '보행자는 횡단보도를…' 모두 사용자 결정으로 뺐다)
     $('injAfter').style.animationDelay = (0.5 + G.end.injury.length * 0.9) + 's'; $('injAfter').className = 'inj-after reveal';
+    if (LANG === 'en') { const fN = (G.end.injury.some(x => x.faultOn) ? FAULT_NOTE_EN : '') + (G.peds.some(q => q.kick && q.hitSpeed) ? PM_NOTE_EN : '');
+      $('injNote').innerHTML = (G.end.type === 'ped'
+        ? 'Pedestrian death risk is the average risk for a pedestrian hit by a car, from the impact-speed estimates of <a href="https://doi.org/10.1016/j.aap.2012.07.022" target="_blank" rel="noopener">Tefft (2013), Accident Analysis &amp; Prevention</a>. Older people face a higher risk at the same speed. Driver risk is estimated from the change in velocity (Δv) at impact.'
+        : 'Impact is the change in velocity (Δv) the body goes through at the moment of the crash. Death risk is an estimate for a belted driver, following the passenger-car frontal crash analysis of <a href="https://doi.org/10.1080/15389588.2026.2717647" target="_blank" rel="noopener">Ayuningtyas et al. (2026), Traffic Injury Prevention</a>; for large impacts, where data are scarce, the higher value from the rule of thumb of <a href="https://swov.nl/en/publicatie/velocity-change-and-fatality-risk-crash-rule-thumb" target="_blank" rel="noopener">Joksch (1993)</a> (risk = (Δv ÷ 114 km/h)⁴) is used.'
+          + (G.end.injury.some(x => x.hits.length > 1) ? ' With several hits, the risks of each hit are combined.' : '') + ' Real outcomes depend on the vehicle, age and impact angle.') + fN;
+    } else
     $('injNote').innerHTML = G.end.type === 'ped'
       ? '사망 확률은 차에 치인 보행자의 평균 위험으로, <a href="https://doi.org/10.1016/j.aap.2012.07.022" target="_blank" rel="noopener">Tefft(2013), Accident Analysis &amp; Prevention</a>의 충돌 속도별 추정을 따릅니다. 나이가 많을수록 같은 속도에서도 위험이 더 큽니다.'
         + ' 운전자 사망 확률은 충돌 순간 몸이 겪은 속도 변화(Δv)에 따른 추정치입니다.'
@@ -4897,8 +4938,8 @@ function startReplay() {
   RP = { t: tStart, start: tStart, end: tEnd, events: list, pause: 0, after: 0, cam: null };
   ['crash', 'arrive', 'result'].forEach(id => show(id, false));
   show('replayUI', true); show('caption', false); show('cockpit', false); canvas.classList.remove('dead');
-  $('capL').textContent = SC.replay === 'plan' ? (R.cutHill && R.curves ? '위에서 본 도로(실제 모양) · 어두운 곳: 운전석에서 안 보이는 곳' : SC.sightLines === false ? '위에서 본 도로' : '위에서 본 도로 · 운전석 시야') : '옆에서 본 도로 · 운전석 시야선';
-  $('capR').textContent = SC.replay === 'plan' ? '' : '높이 4배 과장';
+  $('capL').textContent = L(SC.replay === 'plan' ? (R.cutHill && R.curves ? '위에서 본 도로(실제 모양) · 어두운 곳: 운전석에서 안 보이는 곳' : SC.sightLines === false ? '위에서 본 도로' : '위에서 본 도로 · 운전석 시야') : '옆에서 본 도로 · 운전석 시야선');
+  $('capR').textContent = SC.replay === 'plan' ? '' : L('높이 4배 과장');
   show('cracks', false); hood.visible = false; state = 'replay'; resizeProfile();
 }
 function replayUpdate(dt) {
@@ -4931,7 +4972,7 @@ function replayUpdate(dt) {
   const k = Math.min(1, dt * (inCrash ? 2.2 : 3));
   if (!RP.cam) { RP.cam = want.clone(); RP.tgt = target.clone(); } else { RP.cam.lerp(want, k); RP.tgt.lerp(target, k); }
   camera.position.copy(RP.cam); camera.lookAt(RP.tgt);
-  { const q = wpos(f.ps, f.px, h(f.ps) + 2.2, _cv); tag('p', '나', 'me', q.x, q.y, q.z); }
+  { const q = wpos(f.ps, f.px, h(f.ps) + 2.2, _cv); tag('p', L('나'), 'me', q.x, q.y, q.z); }
   // 리플레이 이름표: '나'만 표시 (다른 차량·보행자는 표시하지 않음)
   (SC.replay === 'plan' ? drawPlan : drawProfile)(f);
 }
@@ -4969,7 +5010,7 @@ function drawProfile(f) {
   pctx.font = '600 11px "IBM Plex Sans KR", sans-serif'; pctx.textBaseline = 'bottom';
   if (hidden) {
     const sl = Math.min(bs + 60, s0 + span - 60); pctx.fillStyle = '#ff8a80';
-    pctx.fillText('운전석에서 보이지 않는 구역', X(sl) - 20, Y(ey + best * (sl - f.ps)) - 4);
+    pctx.fillText(L('운전석에서 보이지 않는 구역'), X(sl) - 20, Y(ey + best * (sl - f.ps)) - 4);
   }
   // 차량
   const veh = (s, len, ht, color, label, up) => {
@@ -4978,8 +5019,8 @@ function drawProfile(f) {
   };
   veh(f.ts, SC.truck.hl * 2, SC.truck.height, '#d5d0c4', SC.truck.label, 0);
   if (SC.bait && f.bs !== undefined && f.bs > s0 && f.bs < s0 + span) veh(f.bs, SC.bait.hl * 2, SC.bait.height, '#d5d0c4', SC.bait.label, 0);
-  G.cars.forEach((c, i) => { const s = f.cs[i]; if (isFinite(s) && s > s0 && s < s0 + span) veh(s, 4.3, 1.5, c.isHazard ? '#ff5a4e' : '#c0c4c8', c.isHazard ? '마주 오는 차' : '', 0); });
-  veh(f.ps, 4.3, 1.5, '#4c8dff', '나', 14);
+  G.cars.forEach((c, i) => { const s = f.cs[i]; if (isFinite(s) && s > s0 && s < s0 + span) veh(s, 4.3, 1.5, c.isHazard ? '#ff5a4e' : '#c0c4c8', c.isHazard ? L('마주 오는 차') : '', 0); });
+  veh(f.ps, 4.3, 1.5, '#4c8dff', L('나'), 14);
 }
 
 /* 위에서 본 평면도: 앞차 뒤로 생기는 '운전석에서 보이지 않는 구역'을 보여 준다 */
@@ -5093,8 +5134,8 @@ function drawPlanCurve(f) {
   };
   const L = SC.truck; car(f.ts, f.tx ?? L.x, L.hl, L.hw, '#d5d0c4', '');
   G.cars.forEach((c, i) => { const cs = f.cs[i]; if (isFinite(cs)) car(cs, f.cx ? f.cx[i] : c.x, CAR_HL, CAR_HW, c.isHazard ? '#ff5a4e' : '#8a929c', '', f.cy ? f.cy[i] : 0); });
-  car(f.ps, f.px, CAR_HL, CAR_HW, '#4c8dff', '나', f.py || 0);
-  if (anyHidden) { pctx.fillStyle = '#ff8a80'; pctx.textAlign = 'right'; pctx.textBaseline = 'top'; pctx.fillText('운전석에서 보이지 않는 구역', W - 6, 4); pctx.textAlign = 'start'; }
+  car(f.ps, f.px, CAR_HL, CAR_HW, '#4c8dff', L('나'), f.py || 0);
+  if (anyHidden) { pctx.fillStyle = '#ff8a80'; pctx.textAlign = 'right'; pctx.textBaseline = 'top'; pctx.fillText(L('운전석에서 보이지 않는 구역'), W - 6, 4); pctx.textAlign = 'start'; }
 }
 function drawPlan(f) {
   if (CURVE && R.cutHill) return drawPlanCurve(f);   // 굽은 국도: 실제 모양 그대로
@@ -5159,7 +5200,7 @@ function drawPlan(f) {
     [ea, eb].forEach(e => { pctx.beginPath(); pctx.moveTo(X(es), Y(ex)); pctx.lineTo(X(e[0]), Y(e[1])); pctx.stroke(); }); pctx.setLineDash([]);
     if (X(ts - L.hl) < W) {   // 앞차(가리는 구역의 시작)이 평면도 안에 들어왔을 때만 글자를 보인다
       pctx.fillStyle = '#ff8a80'; pctx.textAlign = 'right';
-      pctx.fillText('운전석에서 보이지 않는 구역', W - 6, Y(-HW) + 14); pctx.textAlign = 'start';
+      pctx.fillText(L('운전석에서 보이지 않는 구역'), W - 6, Y(-HW) + 14); pctx.textAlign = 'start';
     }
   }
   const car = (s, x, hl, hw, color, label, below, yaw) => {
@@ -5174,7 +5215,7 @@ function drawPlan(f) {
   car(ts, tx, L.hl, L.hw, '#d5d0c4', '');
   G.cars.forEach((c, i) => { const cs = f.cs[i]; if (isFinite(cs)) car(cs, f.cx ? f.cx[i] : c.x, CAR_HL, CAR_HW, c.isHazard ? '#ff5a4e' : '#8a929c', '', false, f.cy ? f.cy[i] : 0); });
   // 브레이크등은 평면도에 그리지 않는다 (간단한 지도라 복잡해지고, 빨간 위험 차와 헷갈린다. 3D 화면에는 보인다)
-  car(f.ps, f.px, CAR_HL, CAR_HW, '#4c8dff', '나', true);
+  car(f.ps, f.px, CAR_HL, CAR_HW, '#4c8dff', L('나'), true);
   G.peds.forEach((q, i) => {
     if (!f.pd || f.pd.length < (i + 1) * 6) return;
     const qs = f.pd[i * 6], qx = f.pd[i * 6 + 1];
@@ -5187,7 +5228,7 @@ function showResult() {
   const e = G.end;
   let verdict, vcls, title, sub, body;
   if (e.kind === 'crash') {
-    verdict = '사고'; vcls = 'bad';
+    verdict = L('사고'); vcls = 'bad';
     if (e.type === 'ped') {
       const tq = G.peds.find(q => q.hitSpeed);
       title = (tq && tq.title) || SC.pedTitle || '횡단보도 보행자 사고'; sub = '';
@@ -5252,12 +5293,12 @@ function showResult() {
     }
     body = '';   // 사고 결과는 제목(처음 부딪힌 상대) + 교훈만 보여 준다. 설명 문장은 길어서 읽히지 않는다 (사용자 결정). 연쇄 충돌이어도 제목은 첫 충돌 기준
   } else if (e.kind === 'clear') {
-    verdict = '클리어'; vcls = 'good'; title = '미션 성공';
-    sub = `${e.t.toFixed(1)}초 만에 도착했습니다.` + (e.newBest ? ' 최고 기록입니다.' : (rec().best ? ` 최고 기록은 ${rec().best.toFixed(1)}초입니다.` : ''));
+    verdict = L('클리어'); vcls = 'good'; title = L('미션 성공');
+    sub = L('{0}초 만에 도착했습니다.', e.t.toFixed(1)) + (e.newBest ? L(' 최고 기록입니다.') : (rec().best ? L(' 최고 기록은 {0}초입니다.', rec().best.toFixed(1)) : ''));
     body = '';
   } else {
-    verdict = '시간 초과'; vcls = 'warn'; title = '미션 실패';
-    sub = `${e.t.toFixed(1)}초 만에 도착했습니다. 제한시간보다 ${e.late.toFixed(1)}초 늦었습니다.`;
+    verdict = L('시간 초과'); vcls = 'warn'; title = L('미션 실패');
+    sub = L('{0}초 만에 도착했습니다. 제한시간보다 {1}초 늦었습니다.', e.t.toFixed(1), e.late.toFixed(1));
     body = '';
   }
   $('rVerdict').textContent = verdict; $('rVerdict').className = 'verdict ' + vcls;
@@ -5267,7 +5308,7 @@ function showResult() {
     const V = SC.video, hs = e.kind === 'crash' && e.type === 'ped' ? G.peds.filter(q => q.hitSpeed).sort((a, b) => (a.hitAt ?? 0) - (b.hitAt ?? 0)) : [];
     const first = e.kind !== 'crash' ? null : e.type === 'ped' ? (hs[0] && hs[0].label) : e.car ? e.car.label : e.type === 'truck' ? SC.truck.label : e.type === 'bait' && SC.bait ? SC.bait.label : null;
     const on = !!(V && first && first === V.on);
-    show('rVideo', on); if (on) { const a = $('rVideoA'); a.href = V.url; a.textContent = `▶ 비슷한 실제 사고 · 한문철TV #${V.no}`; }
+    show('rVideo', on); if (on) { const a = $('rVideoA'); a.href = V.url; a.textContent = L('▶ 비슷한 실제 사고 · 한문철TV #{0}', V.no); }
   }
   $('rInjury').textContent = '';   // 사망 확률 표는 사고 직후 화면에서만 보여 준다 (결과 화면에서는 반복하지 않음)
   show('rewatchBtn', e.kind === 'crash'); show('nextBtn', !!nextScenario());
@@ -5296,6 +5337,8 @@ function hold(id, key) {
 hold('tBrake', 'down'); hold('tLeft', 'left'); hold('tRight', 'right');
 $('startBtn').addEventListener('click', startRound);
 $('retryBtn').addEventListener('click', startRound);
+$('langBtn').textContent = LANG === 'en' ? '한국어' : 'English';
+$('langBtn').addEventListener('click', () => { try { localStorage.setItem('lang', LANG === 'en' ? 'ko' : 'en'); } catch (e) {} location.reload(); });
 $('rVideoA').addEventListener('click', () => track('video_click', { video_no: SC.video && SC.video.no }));
 $('whyBtn').addEventListener('click', startReplay);
 $('arriveBtn').addEventListener('click', startReplay);
@@ -5349,11 +5392,11 @@ function applyScenario(sc) {
   if (SC !== sc || !world) setScenario(sc);
   $('bHint').textContent = sc.hint;
   newRound();
-  $('bInfo').textContent = `시나리오 ${sc.id} · ${sc.info}`;
+  $('bInfo').textContent = L('시나리오 {0} · {1}', sc.id, L(sc.info));
   $('bTitle').textContent = sc.title;
-  { const el = $('bMission'), st = document.createElement('strong'); st.textContent = `${sc.mission.time}초 안에`;
-    el.textContent = ''; el.append('GOAL까지 ', st, ' 도착하세요.'); }
-  $('mission').textContent = `GOAL까지 ${sc.mission.time}초 안에 도착하라`;
+  { const el = $('bMission'), st = document.createElement('strong'); st.textContent = L('{0}초 안에', sc.mission.time);
+    el.textContent = ''; el.append(L('GOAL까지 '), st, L(' 도착하세요.')); }
+  $('mission').textContent = L('GOAL까지 {0}초 안에 도착하라', sc.mission.time);
   const ul = $('lessons'); ul.textContent = '';
   sc.lessons.forEach(t => { const li = document.createElement('li'), d = document.createElement('div'); d.textContent = t; li.appendChild(d); ul.appendChild(li); });
 }
@@ -5383,17 +5426,17 @@ function renderGrid() {
   SCENARIOS.forEach(sc => {
     const card = document.createElement(sc.ready ? 'button' : 'div'); card.className = 'card' + (sc.ready ? '' : ' soon');
     const th = document.createElement('div'); th.className = 'thumb';
-    if (sc.ready && thumbs[sc.id]) th.style.backgroundImage = `url(${thumbs[sc.id]})`; else if (!sc.ready) th.textContent = '준비 중';
+    if (sc.ready && thumbs[sc.id]) th.style.backgroundImage = `url(${thumbs[sc.id]})`; else if (!sc.ready) th.textContent = L('준비 중');
     const meta = document.createElement('div'); meta.className = 'meta';
     const num = document.createElement('span'); num.className = 'num'; num.textContent = sc.id;
     const ttl = document.createElement('span'); ttl.className = 'ttl'; const tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = sc.ready ? sc.title : '\u00a0'; ttl.appendChild(tt);   // 준비 중인 시나리오는 가제목을 보이지 않는다 (칸 높이만 유지)
     const st = document.createElement('span'); st.className = 'st';
     const r = records[sc.id];
-    if (!sc.ready) st.textContent = '준비 중';
+    if (!sc.ready) st.textContent = L('준비 중');
     else {   // 호칭 배지는 제목 오른쪽에 (없으면 안 붙인다). 제목 아래 줄: 지금 단계의 통과 횟수 막대 (10칸). 40번이면 금색 MASTER + 막대 가득
       const n = r ? r.clear : 0, tier = Math.min(Math.floor(n / MASTER_N), RANKS.length + 1), inT = n % MASTER_N;
       st.classList.add('prog');
-      { const b = document.createElement('b'); b.className = 'rank' + (tier > RANKS.length ? ' master' : tier ? '' : ' none'); b.textContent = tier > RANKS.length ? 'MASTER' : tier ? RANKS[tier - 1] : '초보운전'; st.appendChild(b); }   // 막대 왼쪽 같은 줄. 호칭 전에는 흐린 '초보운전'
+      { const b = document.createElement('b'); b.className = 'rank' + (tier > RANKS.length ? ' master' : tier ? '' : ' none'); b.textContent = tier > RANKS.length ? 'MASTER' : tier ? L(RANKS[tier - 1]) : L('초보운전'); st.appendChild(b); }   // 막대 왼쪽 같은 줄. 호칭 전에는 흐린 '초보운전'
       const bar = document.createElement('span'); bar.className = 'bar'; const fill = tier > RANKS.length ? MASTER_N : inT;   // 마스터: 10칸 모두 녹색
       for (let k = 0; k < MASTER_N; k++) { const c = document.createElement('i'); if (k < fill) c.className = 'on'; bar.appendChild(c); }
       st.appendChild(bar);
