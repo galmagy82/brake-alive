@@ -2292,7 +2292,7 @@ function buildExitProps() {
   const E = R.exit, HW = R.half, xc = q => 8.75 + XI() + exitOff(q);
   E.signs.forEach(q => {
     const grp = new THREE.Group(), postM = lambert(0x9aa0a6);
-    [-1.3, 1.3].forEach(dx => { const pst = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.2, 6), postM); pst.position.set(dx, 2.1, 0); grp.add(pst); });
+    [-1.3, 1.3].forEach(dx => { const pst = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.2, 6), postM); pst.position.set(dx, 2.1, -0.14); grp.add(pst); });   // 기둥은 판 뒤에 (판을 뚫고 나와 보이지 않게)
     const plate = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7), new THREE.MeshBasicMaterial({ map: texFrom(320, 160, g => {
       g.fillStyle = '#0f6b3d'; g.fillRect(0, 0, 320, 160); g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeRect(6, 6, 308, 148);
       g.fillStyle = '#fff'; g.font = 'bold 54px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif'; g.textBaseline = 'middle'; g.fillText('출구', 30, 62);
@@ -2301,7 +2301,7 @@ function buildExitProps() {
       g.beginPath(); g.moveTo(282, 28); g.lineTo(246, 34); g.lineTo(276, 64); g.closePath(); g.fillStyle = '#fff'; g.fill();
     }) }));
     plate.position.y = 4.4; grp.add(plate);
-    placeOnRoad(grp, q, HW + 2.0, h(q), 0); world.add(grp);
+    placeOnRoad(grp, q, R.guardrail ? guardX() + 1.7 : HW + 2.0, h(q), 0); world.add(grp);   // 가드레일이 있으면 그 뒤에 선다
   });
   // 노면 화살표: 3차로 가운데, 앞으로 가다가 오른쪽으로 꺾인다
   const arrowM = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, map: texFrom(128, 512, g => {
