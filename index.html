@@ -557,7 +557,7 @@ const SCENARIOS = [
     mission: { time: 20 },
     // 도시고속도로 (중앙분리대, 포장 갓길, 분리대 쪽 1m 길어깨, 가드레일). 260m 지점에서 오른쪽 진입로가 들어와 가속 차로(70m)로 이어지고, 30m에 걸쳐 2차로로 좁아진다
     road: { type: 'city4', half: 8.0, flat: 11.5, xMin: 1.9, xMax: 7.3, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 480, merge: { s0: 260, s1: 330, taper: 30, ang: 0.21, len: 220 }, median: true, noWalk: true, guardrail: true },
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 480, merge: { s0: 260, s1: 330, taper: 30, ang: 0.21, len: 320 }, median: true, noWalk: true, guardrail: true },
     // 나: 2차로, 시속 60km로 출발
     player: { s: 0, v: 16.7, x: 6.25 },
     // 1차로 차들: 시속 약 79km(21.99m/s)로 32m 간격으로 줄지어 달린다 (사이에 화물차 한 대)
@@ -566,7 +566,7 @@ const SCENARIOS = [
     oncoming: [
       // 합류 차: 처음부터 진입로에 보이고, 깜빡이 없이 가속 차로를 달리다가 정해진 시각에 갑자기 속도를 올리며 끼어든다
       // (브레이크를 전혀 밟지 않으면 내 차 약 30m 앞에서 끼어들도록 맞췄다)
-      { label: '합류하는 차', hazard: true, merge: true, color: 0x8a6d1f, v: 14, u0: 124, cutAt: 10.2, cutV: 22, cutA: 5 },
+      { label: '합류하는 차', hazard: true, merge: true, color: 0x8a6d1f, v: 14, u0: 224, cutAt: 10.2, cutV: 22, cutA: 5 },
       ...Array.from({ length: 35 }, (_, k) => -40 + k * 32).filter(s => Math.abs(s - 140) > 12).map(s => ({ label: '1차로 차', fwd: true, s, v: 21.99, x: 2.75 })),
       ...Array.from({ length: 6 }, (_, k) => ({ s: 95 + k * 120, v: k % 2 ? 13.5 : 15, x: k % 2 ? -6.25 : -2.75 })),   // 맞은편 (중앙분리대 너머): 120m마다 한 대, 두 차로를 번갈아 (예전 16대 → 6대)
     ],
