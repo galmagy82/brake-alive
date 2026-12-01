@@ -357,7 +357,6 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
       <h1 class="title-logo"><span class="key">BRAKE</span><span>ALIVE</span></h1>
       <p class="title-tag"><strong>All you need is brake</strong><span>사고 나기 딱 좋은 순간, 여기서 먼저 겪어 보세요.</span></p>
       <button class="btn" id="titleStart">시작</button>
-      <button class="btn ghost small" id="langBtn" type="button">English</button>
     </div>
   </section>
 
@@ -5342,8 +5341,6 @@ function hold(id, key) {
 hold('tBrake', 'down'); hold('tLeft', 'left'); hold('tRight', 'right');
 $('startBtn').addEventListener('click', startRound);
 $('retryBtn').addEventListener('click', startRound);
-$('langBtn').textContent = LANG === 'en' ? '한국어' : 'English';
-$('langBtn').addEventListener('click', () => { try { localStorage.setItem('lang', LANG === 'en' ? 'ko' : 'en'); } catch (e) {} location.reload(); });
 $('rVideoA').addEventListener('click', () => track('video_click', { video_no: SC.video && SC.video.no }));
 $('whyBtn').addEventListener('click', startReplay);
 $('arriveBtn').addEventListener('click', startReplay);
