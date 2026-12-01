@@ -1338,7 +1338,7 @@ function buildTunnel() {
     const faceAt = (fx0, fx1, cs, sAt) => { const sh = new THREE.Shape(); sh.moveTo(fx0, -1.5); sh.lineTo(fx1, -1.5); sh.lineTo(fx1, RIM); sh.lineTo(fx0, RIM); sh.lineTo(fx0, -1.5);   // 바깥 테두리를 땅 아래로 내려 아치 구멍이 테두리에 닿지 않게 (닿으면 면이 군데군데 빠진다)
       cs.forEach(cx => { const hole = new THREE.Path(); archPath(hole, cx, -1.0); sh.holes.push(hole); });
       const face = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false, curveSegments: 16 }), concM); face.position.set(0, yi, -sAt - 0.6); tunnelGrp.add(face); };
-    if (SEP) { faceAt(-xr * 0.8, xr * 1.8, [xr / 2], T.s0); faceAt(-SEP - xr * 1.8, -SEP + xr * 0.8, [-SEP - xr / 2], T.s0 + ST); }   // 08: 따로 떨어진 두 입구
+    if (SEP) faceAt(-SEP - xr - 21, xr + 21, centers, T.s0);   // 08: 두 입구를 한 면에 (사이와 양끝이 비지 않게, 양끝은 산비탈이 땅에 닿는 곳까지)
     else faceAt(FX0, FX1, centers, T.s0);
     // 산: 입구 위에서 뒤로 완만히 솟고(60m에 걸쳐), 좌우로 넓게(가운데 높이 약 34m, 폭 수백 m) 퍼진다. 입구 앞 양옆은 40m에 걸쳐 땅으로 내려온다 (도로 위는 비운다)
     { const xs = [], ds = []; for (let x = -280 - SEP; x <= 280 + xr; x += 10) xs.push(x); for (let d = -40; d <= 420; d += 10) ds.push(d);
