@@ -899,28 +899,28 @@ const SCENARIOS = [
     // 편도 3차로 도시고속도로 (중앙분리대). 나는 2차로, 1차로에는 나와 같은 속도로 달리는 차들이 줄지어 있어 들어갈 수 없다.
     // 3차로는 300m에서 오른쪽 출구로 갈라진다 (300m 앞까지 2·3차로 사이는 흰 실선, 갈라지는 삼각형은 갈매기 무늬, 끝에 충격흡수시설).
     // 3차로를 달리던 차가 길을 잘못 든 것을 알고 분기점 직전에 급히 속도를 줄인 뒤, 깜빡이 없이 갈매기 무늬를 가로질러 2차로로 끼어든다
-    road: { type: 'city4', lanes: 3, half: 10.5, flat: 14, xMin: 0.9, xMax: 9.6, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
+    road: { type: 'city4', lanes: 3, half: 11.5, flat: 15, xMin: 1.9, xMax: 10.6, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
       zoneStart: -1e4, zoneEnd: 1e4, goal: 480, median: true, noWalk: true,
       exit: { s0: 300, ang: 0.1, curve: 60, nose: 360, solid: 180, signs: [100, 220], guide: 120 } },
-    player: { s: 0, v: 22.2, x: 5.25 },   // 시속 80km로 출발 (속도 제한 없음)
-    truck: { type: 'truck', label: '화물차', parked: true, s: 5000, x: 40, up: 0, flat: 0, down: 0, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
+    player: { s: 0, v: 22.2, x: 6.25 },   // 시속 80km로 출발 (속도 제한 없음)
+    truck: { type: 'truck', label: '화물차', parked: true, s: 5000, x: 41, up: 0, flat: 0, down: 0, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
     oncoming: [
       // 끼어드는 차: 3차로 200m에서 시속 65km. decS부터 dec로 vSlow까지 줄이고, cutS에서 깜빡이 없이 갈매기 무늬를 가로질러 2차로로 (옆 latV m/s)
-      { label: '출구에서 돌아온 차', hazard: true, color: 0xd0b04a, s: 200, x: 8.75, v: 18, exitCut: { decS: 270, dec: 3, vSlow: 8, cutS: 322, latV: 2.0, v2: 28, a2: 2.6 } },
+      { label: '출구에서 돌아온 차', hazard: true, color: 0xd0b04a, s: 200, x: 9.75, v: 18, exitCut: { decS: 270, dec: 3, vSlow: 8, cutS: 322, latV: 2.0, v2: 28, a2: 2.6 } },
       // 3차로 출구로 가는 차 1대: 내 앞 75m에서 나와 같은 속도로 출발해 나처럼 가속하며 3차로를 막고(pace),
       // 분기점이 가까워지면 dec m/s²로 줄여 stopS에서 차례로 멈춘다 (출구에서 돌아온 차가 꺾을 때는 아직 한참 뒤라 가리지 않는다)
-      ...[[75, 320, 0x2f5fa0]].map(([s0, stopS, color]) => ({ label: '3차로 차', color, fwd: true, s: s0, x: 8.75, v: 22.2, exitQ: { stopS, dec: 5, pace: 0.75 } })),
+      ...[[75, 320, 0x2f5fa0]].map(([s0, stopS, color]) => ({ label: '3차로 차', color, fwd: true, s: s0, x: 9.75, v: 22.2, exitQ: { stopS, dec: 5, pace: 0.75 } })),
       // 1차로: 나와 같은 속도로 출발해 나처럼 가속하는 차들 (14m 간격). 내가 브레이크를 밟지 않으면 1차로에 들어갈 틈이 없다
-      ...Array.from({ length: 13 }, (_, k) => ({ label: '1차로 차', color: CAR_COLORS[(k * 3) % CAR_COLORS.length], fwd: true, pace: 0.9, s: -30 + k * 40, v: 22.2, x: 1.75 })),   // 10m, 50m, … 앞과 30m 뒤에서 출발   // 40m 간격 (시속 80km에서 약 1.8초)
+      ...Array.from({ length: 13 }, (_, k) => ({ label: '1차로 차', color: CAR_COLORS[(k * 3) % CAR_COLORS.length], fwd: true, pace: 0.9, s: -30 + k * 40, v: 22.2, x: 2.75 })),   // 10m, 50m, … 앞과 30m 뒤에서 출발   // 40m 간격 (시속 80km에서 약 1.8초)
       // 맞은편 (중앙분리대 너머) 세 차로
-      ...Array.from({ length: 8 }, (_, k) => [{ s: 120 + k * 80, v: 22, x: -1.75 }, { s: 150 + k * 80, v: 20, x: -5.25 }, { s: 180 + k * 80, v: 18, x: -8.75 }]).flat(),
+      ...Array.from({ length: 8 }, (_, k) => [{ s: 120 + k * 80, v: 22, x: -2.75 }, { s: 150 + k * 80, v: 20, x: -6.25 }, { s: 180 + k * 80, v: 18, x: -9.75 }]).flat(),
     ],
     lessons: [
       '분기점 앞에서는 길을 잘못 든 차가 갑자기 차로를 바꿀 수 있습니다. 옆 차로 차가 갑자기 느려지면 대비하세요.',
       '갈매기 무늬(안전지대)는 들어가면 안 되는 곳이지만, 그 위로 가로질러 오는 차도 있습니다.',
       '옆 차로가 막혀 피할 곳이 없을 때는 속도를 줄여 앞 공간을 남겨 두는 수밖에 없습니다.',
     ],
-    thumb: { s: 200, x: 5.25, lead: 5000 },
+    thumb: { s: 200, x: 6.25, lead: 5000 },
     hint: '누르고 있는 동안 왼쪽·오른쪽으로 움직이고, 떼면 그 자리를 유지합니다.',
     replay: 'plan', sightLines: false,
   },
@@ -1804,23 +1804,23 @@ function buildRoad() {
       }
     }   // 16: 골목 입구 횡단보도 (보도가 이어지는 자리)
     if (E) {
-      const xc = q => 8.75 + exitOff(q);
+      const xc = q => 8.75 + XI() + exitOff(q);
       const strip = (arr, sA, sB, fL, fR, y, step) => { for (let q = sA; q < sB - 1e-6; q += step) { const q2 = Math.min(q + step, sB);
         const a0 = wpos(q, fL(q), h(q) + y), a1 = wpos(q, fR(q), h(q) + y), b1 = wpos(q2, fR(q2), h(q2) + y), b0 = wpos(q2, fL(q2), h(q2) + y);
         arr.push(a0.x, a0.y, a0.z, a1.x, a1.y, a1.z, b1.x, b1.y, b1.z, a0.x, a0.y, a0.z, b1.x, b1.y, b1.z, b0.x, b0.y, b0.z); } };
-      strip(asphalt, E.s0, 1720, q => 7.0, q => xc(q) + 1.95, 0, 2);                              // 갈라지는 출구 차로 (+갓길)와 삼각형 자리
+      strip(asphalt, E.s0, 1720, q => 7.0 + XI(), q => xc(q) + 1.95, 0, 2);                              // 갈라지는 출구 차로 (+갓길)와 삼각형 자리
       strip(white, E.s0, 1720, q => xc(q) - 1.75, q => xc(q) - 1.6, 0.021, 2);                   // 출구 차로 왼쪽 가장자리 실선
       strip(white, E.s0, 1720, q => xc(q) + 1.6, q => xc(q) + 1.75, 0.021, 2);                   // 출구 차로 오른쪽 가장자리 실선
-      ribbon(white, E.solid, 1720, 6.925, 7.075, 0.021, 2);                                       // 2·3차로 사이 흰 실선 → 갈라진 뒤 본선 오른쪽 가장자리
+      ribbon(white, E.solid, 1720, 6.925 + XI(), 7.075 + XI(), 0.021, 2);                                       // 2·3차로 사이 흰 실선 → 갈라진 뒤 본선 오른쪽 가장자리
       // 갈매기 무늬: 삼각형 안에 꼭짓점이 다가오는 쪽(-s)을 향한 V자 줄 (3m마다)
       const segS = (arr, s1, x1, s2, x2, w, y) => { const ds = s2 - s1, dx = x2 - x1, n = Math.hypot(ds, dx), ns = -dx / n * w / 2, nx = ds / n * w / 2;
         const P = (q, x) => { const v = wpos(q, x, h(q) + y); return [v.x, v.y, v.z]; };
         arr.push(...P(s1 - ns, x1 - nx), ...P(s1 + ns, x1 + nx), ...P(s2 + ns, x2 + nx), ...P(s1 - ns, x1 - nx), ...P(s2 + ns, x2 + nx), ...P(s2 - ns, x2 - nx)); };
       for (let q = E.s0 + 6; q < E.nose - 1; q += 3) {
-        const xl = xc(q + 2) - 1.85, mid = (7.1 + xl) / 2; if (xl - 7.1 < 0.5) continue;
+        const xl = xc(q + 2) - 1.85, mid = (7.1 + XI() + xl) / 2; if (xl - 7.1 - XI() < 0.5) continue;
         // V자 하나를 한 덩어리로: 꼭짓점 쪽을 비스듬히 맞물린(뾰족한) 띠. 두 막대를 겹쳐 그리면 꼭짓점이 울퉁불퉁해진다
         const tk = 0.45, P = (qq, x) => { const v = wpos(qq, x, h(qq) + 0.02); return [v.x, v.y, v.z]; };
-        const p1 = P(q + 2, 7.15), p2 = P(q, mid), p3 = P(q + 2, xl), p4 = P(q + 2 + tk, xl), p5 = P(q + tk, mid), p6 = P(q + 2 + tk, 7.15);
+        const p1 = P(q + 2, 7.15 + XI()), p2 = P(q, mid), p3 = P(q + 2, xl), p4 = P(q + 2 + tk, xl), p5 = P(q + tk, mid), p6 = P(q + 2 + tk, 7.15 + XI());
         white.push(...p1, ...p5, ...p6, ...p1, ...p2, ...p5, ...p2, ...p4, ...p5, ...p2, ...p3, ...p4);   // 위를 보는 면 (반시계)
       }
       // 노면색깔유도선 (출구 쪽은 분홍): 3차로 가운데를 따라 출구 차로로 이어지는 넓고 빛바랜 띠 + 안에 흰 ∧ 화살표 (12m마다)
@@ -1833,7 +1833,7 @@ function buildRoad() {
       }
       ribbonMesh(gArr, new THREE.MeshLambertMaterial({ color: 0xe6e4dc, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }));
       // 갈라진 뒤 삼각형 끝(nose) 너머: 본선과 출구 사이 풀밭 띠
-      const gL = q => 7.4, gR = q => Math.max(7.5, xc(q) - 2.1), CH = 0.13;   // 잔디밭은 연석 높이(13cm)만큼 올라와 있다
+      const gL = q => 7.4 + XI(), gR = q => Math.max(7.5 + XI(), xc(q) - 2.1), CH = 0.13;   // 잔디밭은 연석 높이(13cm)만큼 올라와 있다
       const gr = []; strip(gr, E.nose, 1720, gL, gR, CH - 0.01, 2);
       ribbonMesh(gr, LOOK_OLD ? lambert(0x4a6b3a) : new THREE.MeshLambertMaterial({ color: 0x5f8a46, map: GROUND_TEX }));
       if (!LOOK_OLD) {   // 낮은 회색 연석: 윗면 띠 + 아스팔트 쪽 옆면 (삼각형 끝은 둥글게 대신 가로로 막는다)
@@ -1979,7 +1979,7 @@ function buildTrees() {
     if (R.intersection && Math.abs(s - R.intersection) < R.half + 6) continue;   // 가로 도로 위
     if (R.tunnel && R.tunnel.portal && s > R.tunnel.s0 - 50 && s < R.tunnel.s0 + 430) continue;   // 08: 터널 입구 산 자리 (산·입구와 겹치지 않게)
     if (R.merge && x > 0 && x < R.half + 80 && s > R.merge.s0 - R.merge.len - 30 && s < R.merge.s1 + R.merge.taper + 20) continue;   // 진입로 위
-    if (R.exit && x > 0 && s > R.exit.s0 - 30 && x < 8.75 + exitOff(s) + 12) continue;   // 14: 출구 차로 위
+    if (R.exit && x > 0 && s > R.exit.s0 - 30 && x < 8.75 + XI() + exitOff(s) + 12) continue;   // 14: 출구 차로 위
     if (R.sideRoad && x > 0 && Math.abs(s - R.sideRoad.s) < 20 && x < R.half + R.sideRoad.len + 4) continue;   // 15: 골목·건물 자리
     const y = groundY(s, x), H = 5 + r() * 7, rad = 1.3 + r() * 1.5, leafy = r() < 0.4;
     e.set(0, r() * Math.PI * 2, 0); q.setFromEuler(e);   // 나무마다 조금씩 돌려 같은 모양이 반복돼 보이지 않게
@@ -2010,7 +2010,7 @@ function buildTreesOld() {   // 예전 나무 (?look=old)
     if (R.intersection && Math.abs(s - R.intersection) < R.half + 6) continue;   // 가로 도로 위
     if (R.tunnel && R.tunnel.portal && s > R.tunnel.s0 - 50 && s < R.tunnel.s0 + 430) continue;   // 08: 터널 입구 산 자리 (산·입구와 겹치지 않게)
     if (R.merge && x > 0 && x < R.half + 80 && s > R.merge.s0 - R.merge.len - 30 && s < R.merge.s1 + R.merge.taper + 20) continue;   // 진입로 위
-    if (R.exit && x > 0 && s > R.exit.s0 - 30 && x < 8.75 + exitOff(s) + 12) continue;   // 14: 출구 차로 위
+    if (R.exit && x > 0 && s > R.exit.s0 - 30 && x < 8.75 + XI() + exitOff(s) + 12) continue;   // 14: 출구 차로 위
     if (R.sideRoad && x > 0 && Math.abs(s - R.sideRoad.s) < 20 && x < R.half + R.sideRoad.len + 4) continue;   // 15: 골목·건물 자리
     const y = groundY(s, x), H = 5 + r() * 7, rad = 1.3 + r() * 1.5;
     wpos(s, x, y + 0.9, p); sc.set(1, 1.8, 1); m.compose(p, q, sc); trunk.setMatrixAt(k, m);
@@ -2267,7 +2267,7 @@ function buildSideRoadProps() {
 }
 // 14: 출구 안내 표지(녹색, 길가 두 기둥), 3차로 노면 오른쪽 유도 화살표, 갈라지는 삼각형 끝의 충격흡수시설(노랑·검정 줄무늬)
 function buildExitProps() {
-  const E = R.exit, HW = R.half, xc = q => 8.75 + exitOff(q);
+  const E = R.exit, HW = R.half, xc = q => 8.75 + XI() + exitOff(q);
   E.signs.forEach(q => {
     const grp = new THREE.Group(), postM = lambert(0x9aa0a6);
     [-1.3, 1.3].forEach(dx => { const pst = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.2, 6), postM); pst.position.set(dx, 2.1, 0); grp.add(pst); });
@@ -2287,9 +2287,9 @@ function buildExitProps() {
     g.beginPath(); g.moveTo(52, 250); g.lineTo(76, 250); g.lineTo(106, 120); g.lineTo(82, 120); g.closePath(); g.fill();
     g.beginPath(); g.moveTo(112, 42); g.lineTo(123, 127); g.lineTo(65, 113); g.closePath(); g.fill();
   }) });
-  [E.s0 - 150, E.s0 - 80].forEach(q => { const a = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 5.2), arrowM); a.rotation.x = -Math.PI / 2; const o = new THREE.Group(); o.add(a); placeOnRoad(o, q, 8.75, h(q) + 0.023, 0); world.add(o); });
+  [E.s0 - 150, E.s0 - 80].forEach(q => { const a = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 5.2), arrowM); a.rotation.x = -Math.PI / 2; const o = new THREE.Group(); o.add(a); placeOnRoad(o, q, 8.75 + XI(), h(q) + 0.023, 0); world.add(o); });
   // 충격흡수시설: 삼각형 끝(nose)에 노랑·검정 줄무늬 통
-  const ns = E.nose + 1.2, nx = (7.0 + xc(ns) - 1.75) / 2;
+  const ns = E.nose + 1.2, nx = (7.0 + XI() + xc(ns) - 1.75) / 2;
   const stripe = new THREE.MeshLambertMaterial({ map: texFrom(64, 64, g => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#111' : '#f2c200'; g.beginPath(); g.moveTo(i * 16 - 64, 64); g.lineTo(i * 16 - 48, 64); g.lineTo(i * 16, 0); g.lineTo(i * 16 - 16, 0); g.closePath(); g.fill(); } }) });
   const cush = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 2.4), stripe); cush.position.y = 0.45;
   const cg = new THREE.Group(); cg.add(cush); placeOnRoad(cg, ns, nx, h(ns), 0); world.add(cg);
@@ -2377,7 +2377,7 @@ function buildGoal() {
     const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), lambert(r() < 0.5 ? 0x8d8a86 : 0x6f7a84));
     const bs = s + 25 + Math.floor(i / 2) * 32;
     let bx = side * (14 + bw / 2 + r() * 10);
-    if (R.exit && side > 0) bx = Math.max(bx, 8.75 + exitOff(bs) + 6 + bw / 2);   // 14: 출구 차로 바깥으로 비켜 세운다
+    if (R.exit && side > 0) bx = Math.max(bx, 8.75 + XI() + exitOff(bs) + 6 + bw / 2);   // 14: 출구 차로 바깥으로 비켜 세운다
     placeOnRoad(b, bs, bx, h(bs) + bh / 2, 0); world.add(b);
   }
 }
@@ -3445,13 +3445,15 @@ function roadWalls() {
   }
 }
 // 14: 출구 차로가 본선에서 벌어진 거리 (s0부터). 처음 curve m는 완만한 곡선(포물선)으로 벌어지기 시작해 기울기 tan(ang)에 이르고, 그 뒤는 직선
+// 14: 분리대 쪽 길어깨(R.inner)만큼 내 쪽 차로가 바깥으로 옮겨졌다. 출구 모양의 x 숫자(3차로 가운데 8.75, 2·3차로 경계 7 등)에 더한다
+const XI = () => R.inner || 0;
 function exitOff(s) {
   const E = R.exit; if (!E) return 0; const d = s - E.s0; if (d <= 0) return 0;
   const k = Math.tan(E.ang), L = E.curve || 0;
   return d < L ? k * d * d / (2 * L) : k * L / 2 + k * (d - L);
 }
 // 14: 출구 삼각형 끝(nose) 뒤, 본선과 출구 사이 잔디밭인가 (연석 바깥쪽 포함)
-function goreGrass(s, x) { const E = R.exit; return !!E && s >= E.nose && x > 7.2 && x < 8.75 + exitOff(s) - 1.9; }
+function goreGrass(s, x) { const E = R.exit; return !!E && s >= E.nose && x > 7.2 + XI() && x < 8.75 + XI() + exitOff(s) - 1.9; }
 // 도로 밖(잔디)인가: 국도는 갓길 밖, 도심은 보도 밖. 교차로 가로 도로·합류 진입로와 가속 차로는 도로로 본다
 function offRoad(s, x) {
   const ax = Math.abs(x);
@@ -3460,7 +3462,7 @@ function offRoad(s, x) {
   if (ax <= R.half + 3) return false;
   if (R.intersection && Math.abs(s - R.intersection) < R.half + 3) return false;
   if (goreGrass(s, x)) return true;   // 14: 삼각형 끝 뒤 잔디밭은 풀밭 (도로의 2배로 감속)
-  if (R.exit && x > 0 && s >= R.exit.s0 && x < 8.75 + exitOff(s) + 2) return false;   // 14: 출구 차로
+  if (R.exit && x > 0 && s >= R.exit.s0 && x < 8.75 + XI() + exitOff(s) + 2) return false;   // 14: 출구 차로
   const M = R.merge;
   if (M && x > 0) {
     if (s >= M.s0 && s <= M.s1 + M.taper && x < R.half + 3.8) return false;
@@ -3860,7 +3862,7 @@ function newRound() {
     if (o.alleyCut) Object.assign(c, { fwd: true, alleyCut: o.alleyCut, yaw: Math.PI / 2, v: 0, laneTo: 1.75 });   // 15: 골목에서 머리를 내민 차 (큰길 쪽 -x를 보고 서 있다)
     if (o.laneStop) Object.assign(c, { laneStop: o.laneStop, vp: o.v });   // 나처럼 가속하다 정해진 곳에 서는 차
     if (o.pace) c.pace = o.pace;   // 14: 나처럼 계속 가속한다 (내가 브레이크를 밟지 않으면 나란히)
-    if (o.exitCut) Object.assign(c, { fwd: true, exitCut: o.exitCut, yaw: 0, laneTo: 5.25 });
+    if (o.exitCut) Object.assign(c, { fwd: true, exitCut: o.exitCut, yaw: 0, laneTo: 5.25 + XI() });
     if (o.exitQ) Object.assign(c, { fwd: true, exitQ: o.exitQ, vT: o.v, vp: o.v, yaw: 0 });   // 14: 출구로 가다 멈추는 3차로 차   // 14: 분기점에서 갈매기 무늬를 가로질러 끼어드는 차 (깜빡이 없음)
     if (o.drop) { Object.assign(c, { fwd: true, drop: o.drop, vT: o.v, v: 0, yaw: 0, laneTo: 1.75 }); addBlinker(carMeshes[c.idx]); }   // 13: 줄어드는 차로에서 끼어드는 옆 차
   });   // 처음부터 정해진 위치에서 달린다
@@ -3914,11 +3916,11 @@ function exitCutMove(c, dt) {
   const X = c.exitCut, E = R.exit;
   if (!c.slowing && c.s >= X.decS) { c.slowing = true; ev('exitSlow', { idx: c.idx }); }
   if (!c.cutting && c.s >= X.cutS) { c.cutting = true; ev('exitCut', { idx: c.idx }); }
-  if (c.cutting && c.x <= 5.3) c.v = Math.min(X.v2, c.v + X.a2 * dt);
+  if (c.cutting && c.x <= 5.3 + XI()) c.v = Math.min(X.v2, c.v + X.a2 * dt);
   else if (c.slowing) c.v = Math.max(X.vSlow, c.v - X.dec * dt);
   const x0 = c.x;
-  if (!c.cutting) c.x = 8.75 + exitOff(c.s);   // 3차로 → 출구 차로를 따라간다
-  else { c.latv = Math.min(X.latV, (c.latv || 0) + 3 * dt, (c.x - 5.25) * 1.5 + 0.05); c.x = Math.max(5.25, c.x - c.latv * dt); }   // 급히 왼쪽으로
+  if (!c.cutting) c.x = 8.75 + XI() + exitOff(c.s);   // 3차로 → 출구 차로를 따라간다
+  else { c.latv = Math.min(X.latV, (c.latv || 0) + 3 * dt, (c.x - 5.25 - XI()) * 1.5 + 0.05); c.x = Math.max(5.25 + XI(), c.x - c.latv * dt); }   // 급히 왼쪽으로
   c.s += c.v * dt;
   const vx = (c.x - x0) / dt; c.yaw = Math.abs(vx) > 1e-3 ? Math.atan2(-vx, c.v) : 0;
 }
@@ -4061,7 +4063,7 @@ function step(dt) {
   }
   if (!onPath) p.v = clamp(p.v, 0, SC.player.vmax || V_MAX);   // vmax: 시나리오별 최고속도 (m/s)
   if (SC.launch && !onPath && p.v <= 0) p.stopped = true;
-  if (R.exit) X_MAX = p.s > R.exit.s0 ? Math.max(6.3, R.xMax - (p.s - R.exit.s0) * 0.12) : R.xMax;   // 14: 출구가 갈라지면 본선은 2차로까지 (3차로에 있으면 서서히 밀려난다)
+  if (R.exit) X_MAX = p.s > R.exit.s0 ? Math.max(6.3 + XI(), R.xMax - (p.s - R.exit.s0) * 0.12) : R.xMax;   // 14: 출구가 갈라지면 본선은 2차로까지 (3차로에 있으면 서서히 밀려난다)
   const held = SC.signal && t < SC.signal.greenAt;   // 빨간불: 자동으로 브레이크가 걸려 서 있다
   if (held) p.v = 0;
   if (SC.signal && t - dt < SC.signal.greenAt && t >= SC.signal.greenAt) ev('green');
@@ -4121,7 +4123,7 @@ function step(dt) {
           const gap = o.s - c.s; cap = Math.min(cap, Math.max(0, o.v + (gap - 8) * 0.8));
           if (Q.caution) cap = Math.min(cap, 5 + Math.max(0, gap - 8) * 0.25);   // 머리를 내민 차에 다가가며 미리 감속 (70m 앞 시속 약 74km → 20m 앞 시속 약 29km)
         } c.v += clamp(cap - c.v, -7 * dt, 4 * dt); }
-      else c.v = cap; c.s += c.v * dt; } else if (c.exitQ) { const Q = c.exitQ; c.vp = Q.pace ? Math.min(V_MAX, c.vp + 4.2 * (1 - c.vp / (V_MAX * 1.08)) * Q.pace * dt) : c.vT; const vb = Math.sqrt(2 * Q.dec * Math.max(0, Q.stopS - c.s)); c.v = Math.min(c.vp, vb); c.brk = vb < c.vp - 0.05; c.s += c.v * dt; c.x = 8.75 + exitOff(c.s); } else if (c.fwd) { if (c.go0 !== undefined) c.v = G.t < c.go0 ? 0 : Math.min(c.vT, c.v + c.acc * dt); if (c.pace) c.v = Math.min(V_MAX, c.v + 4.2 * (1 - c.v / (V_MAX * 1.08)) * (c.pace === true ? 1 : c.pace) * dt); if (c.follow) followMove(c, dt); c.s += c.v * dt; }
+      else c.v = cap; c.s += c.v * dt; } else if (c.exitQ) { const Q = c.exitQ; c.vp = Q.pace ? Math.min(V_MAX, c.vp + 4.2 * (1 - c.vp / (V_MAX * 1.08)) * Q.pace * dt) : c.vT; const vb = Math.sqrt(2 * Q.dec * Math.max(0, Q.stopS - c.s)); c.v = Math.min(c.vp, vb); c.brk = vb < c.vp - 0.05; c.s += c.v * dt; c.x = 8.75 + XI() + exitOff(c.s); } else if (c.fwd) { if (c.go0 !== undefined) c.v = G.t < c.go0 ? 0 : Math.min(c.vT, c.v + c.acc * dt); if (c.pace) c.v = Math.min(V_MAX, c.v + 4.2 * (1 - c.v / (V_MAX * 1.08)) * (c.pace === true ? 1 : c.pace) * dt); if (c.follow) followMove(c, dt); c.s += c.v * dt; }
     else if (c.queue) {   // 녹색불이 켜지고, 가로질러 달려오는 차가 모두 지나간 뒤 출발한다
       if (!c.go && G.t >= SC.signal.greenAt && !G.cars.some(r => r.cross && r.active && r.x > -9)) c.go = true;
       if (c.go) { c.v = Math.min(c.vT, c.v + c.queue.acc * dt); c.s -= c.v * dt; }
@@ -5032,16 +5034,16 @@ function drawPlan(f) {
   sideAlleys().forEach(a => { pctx.fillStyle = '#2a313c'; a.side < 0 ? pctx.fillRect(X(a.s - a.w / 2), 0, a.w * k, Y(-HW)) : pctx.fillRect(X(a.s - a.w / 2), Y(HW), a.w * k, H - Y(HW)); });   // 갈림 골목들
   if (R.sideRoad) { const SR = R.sideRoad; pctx.fillStyle = '#2a313c'; pctx.fillRect(X(SR.s - SR.w / 2), Y(HW), SR.w * k, H - Y(HW)); }   // 15: 오른쪽 골목
   if (R.exit) {   // 14: 오른쪽으로 갈라지는 출구 차로 + 갈매기 무늬 삼각형 + 충격흡수시설
-    const E = R.exit, xc = q => 8.75 + exitOff(q), a = X(E.s0), sEnd = s0 + span + 5;
-    pctx.fillStyle = '#2a313c'; pctx.beginPath(); pctx.moveTo(a, Y(7)); pctx.lineTo(X(sEnd), Y(7)); pctx.lineTo(X(sEnd), Y(xc(sEnd) + 1.75)); pctx.lineTo(a, Y(HW)); pctx.closePath(); pctx.fill();
+    const E = R.exit, xc = q => 8.75 + XI() + exitOff(q), a = X(E.s0), sEnd = s0 + span + 5;
+    pctx.fillStyle = '#2a313c'; pctx.beginPath(); pctx.moveTo(a, Y(7 + XI())); pctx.lineTo(X(sEnd), Y(7 + XI())); pctx.lineTo(X(sEnd), Y(xc(sEnd) + 1.75)); pctx.lineTo(a, Y(HW)); pctx.closePath(); pctx.fill();
     pctx.fillStyle = '#3a3f46'; pctx.fillRect(Math.max(0, a), Y(HW), W, H - Y(HW));   // 출구 바깥은 길이 아니다
-    pctx.fillStyle = '#2a313c'; pctx.beginPath(); pctx.moveTo(a, Y(HW)); pctx.lineTo(X(sEnd), Y(xc(sEnd) + 1.75)); pctx.lineTo(X(sEnd), Y(7)); pctx.closePath(); pctx.fill();
-    pctx.save(); pctx.beginPath(); pctx.moveTo(a, Y(7)); pctx.lineTo(X(E.nose), Y(7)); pctx.lineTo(X(E.nose), Y(xc(E.nose) - 1.75)); pctx.closePath(); pctx.clip();   // 갈매기 무늬
-    pctx.strokeStyle = 'rgba(216,216,208,.5)'; pctx.lineWidth = 1.5; for (let q = E.s0; q < E.nose; q += 3) { pctx.beginPath(); pctx.moveTo(X(q + 2), Y(7)); pctx.lineTo(X(q), Y(8.5)); pctx.lineTo(X(q + 2), Y(10)); pctx.stroke(); }
+    pctx.fillStyle = '#2a313c'; pctx.beginPath(); pctx.moveTo(a, Y(HW)); pctx.lineTo(X(sEnd), Y(xc(sEnd) + 1.75)); pctx.lineTo(X(sEnd), Y(7 + XI())); pctx.closePath(); pctx.fill();
+    pctx.save(); pctx.beginPath(); pctx.moveTo(a, Y(7 + XI())); pctx.lineTo(X(E.nose), Y(7 + XI())); pctx.lineTo(X(E.nose), Y(xc(E.nose) - 1.75)); pctx.closePath(); pctx.clip();   // 갈매기 무늬
+    pctx.strokeStyle = 'rgba(216,216,208,.5)'; pctx.lineWidth = 1.5; for (let q = E.s0; q < E.nose; q += 3) { pctx.beginPath(); pctx.moveTo(X(q + 2), Y(7 + XI())); pctx.lineTo(X(q), Y(8.5 + XI())); pctx.lineTo(X(q + 2), Y(10 + XI())); pctx.stroke(); }
     pctx.restore();
-    pctx.fillStyle = '#4a6b3a'; pctx.beginPath(); pctx.moveTo(X(E.nose), Y(7.3)); pctx.lineTo(X(sEnd), Y(7.3)); pctx.lineTo(X(sEnd), Y(xc(sEnd) - 2)); pctx.lineTo(X(E.nose), Y(xc(E.nose) - 2)); pctx.closePath(); pctx.fill();
-    pctx.strokeStyle = 'rgba(216,216,208,.8)'; pctx.lineWidth = 1.5; pctx.beginPath(); pctx.moveTo(X(E.solid), Y(7)); pctx.lineTo(X(sEnd), Y(7)); pctx.moveTo(a, Y(xc(E.s0) - 1.75)); pctx.lineTo(X(sEnd), Y(xc(sEnd) - 1.75)); pctx.stroke();
-    pctx.fillStyle = '#f2c200'; pctx.fillRect(X(E.nose) , Y((7 + xc(E.nose) - 1.75) / 2) - 3, 2.4 * k, 6);   // 충격흡수시설
+    pctx.fillStyle = '#4a6b3a'; pctx.beginPath(); pctx.moveTo(X(E.nose), Y(7.3 + XI())); pctx.lineTo(X(sEnd), Y(7.3 + XI())); pctx.lineTo(X(sEnd), Y(xc(sEnd) - 2)); pctx.lineTo(X(E.nose), Y(xc(E.nose) - 2)); pctx.closePath(); pctx.fill();
+    pctx.strokeStyle = 'rgba(216,216,208,.8)'; pctx.lineWidth = 1.5; pctx.beginPath(); pctx.moveTo(X(E.solid), Y(7 + XI())); pctx.lineTo(X(sEnd), Y(7 + XI())); pctx.moveTo(a, Y(xc(E.s0) - 1.75)); pctx.lineTo(X(sEnd), Y(xc(sEnd) - 1.75)); pctx.stroke();
+    pctx.fillStyle = '#f2c200'; pctx.fillRect(X(E.nose) , Y((7 + XI() + xc(E.nose) - 1.75) / 2) - 3, 2.4 * k, 6);   // 충격흡수시설
   }
   if (R.laneDrop) {   // 13: 끝나는 2차로 (사선 + 빗금 구역)
     const LD = R.laneDrop, a = X(LD.s0), b = X(LD.s0 + LD.taper);
@@ -5055,7 +5057,7 @@ function drawPlan(f) {
   if (R.type !== 'alley') {
     pctx.fillStyle = 'rgba(242,183,5,.9)'; pctx.fillRect(0, Y(-0.2), W, Math.max(1.5, 0.4 * vx));            // 중앙선
     pctx.strokeStyle = 'rgba(216,216,208,.45)'; pctx.lineWidth = 1; pctx.setLineDash([6, 8]);
-    (R.lanes === 3 ? [-7, -3.5, 3.5, 7] : [-3.5, 3.5]).map(x => x + Math.sign(x) * (R.inner || 0)).forEach(x => { pctx.beginPath(); pctx.moveTo(0, Y(x)); pctx.lineTo(x > 0 && R.laneDrop ? clamp(X(R.laneDrop.s0), 0, W) : x === 7 && R.exit ? clamp(X(R.exit.solid), 0, W) : W, Y(x)); pctx.stroke(); }); pctx.setLineDash([]);
+    (R.lanes === 3 ? [-7, -3.5, 3.5, 7] : [-3.5, 3.5]).map(x => x + Math.sign(x) * (R.inner || 0)).forEach(x => { pctx.beginPath(); pctx.moveTo(0, Y(x)); pctx.lineTo(x > 0 && R.laneDrop ? clamp(X(R.laneDrop.s0), 0, W) : x === 7 + XI() && R.exit ? clamp(X(R.exit.solid), 0, W) : W, Y(x)); pctx.stroke(); }); pctx.setLineDash([]);
     if (R.tunnel) {   // 터널 구간: 어두운 띠 + 벽 선
       const T = R.tunnel, xr = tunnelXR(), xa = T.twin ? -xr : 0, a = X(T.s0), b = X(T.s1);
       pctx.fillStyle = 'rgba(0,0,0,.45)'; pctx.fillRect(a, Y(xa), b - a, Y(xr) - Y(xa));
