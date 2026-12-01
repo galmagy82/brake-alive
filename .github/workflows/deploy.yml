@@ -24,6 +24,8 @@ jobs:
       - if: github.repository == 'galmagy82/fatal-crash'
         run: |
           printf 'User-agent: *\nDisallow: /\n' > robots.txt
+      # Work-in-progress backups stay in the repo but are not published
+      - run: rm -rf backups
       - uses: actions/upload-pages-artifact@v5
         with:
           path: '.'
