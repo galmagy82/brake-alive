@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+  // Google Analytics (GA4): 정식 사이트(brakealive.com)에서만 수집한다
+  (function () {
+    if (!/(^|\.)brakealive\.com$/.test(location.hostname)) return;
+    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-X3CSHSS512'; document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', 'G-X3CSHSS512');
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12161c">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<title>Brake Alive - Crash Prediction Simulator</title>
+<meta name="description" content="Drive through real-life crash situations in 3D: tunnel exits, intersections, crosswalks and highway merges. See the replay, death risk and fault after every crash.">
+<link rel="canonical" href="https://brakealive.com/en/">
+<link rel="alternate" hreflang="ko" href="https://brakealive.com/">
+<link rel="alternate" hreflang="en" href="https://brakealive.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://brakealive.com/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brake Alive">
+<meta property="og:title" content="Brake Alive - Crash Prediction Simulator">
+<meta property="og:description" content="The perfect moment for a crash. Live through it here first. A 3D road-safety simulator built on real crash situations.">
+<meta property="og:url" content="https://brakealive.com/en/">
+<meta property="og:image" content="https://brakealive.com/icon-512.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<!-- 게임을 미리 받아 둔다 (시작하기를 누르면 빨리 뜨게) -->
+<link rel="prefetch" href="/play/?lang=en">
+<link rel="prefetch" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+<link rel="prefetch" href="/assets/ped.glb">
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; background: #12161c; color: #e8e6e1; font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 40px; }
+  .hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+  .hero svg { border-radius: 20px; box-shadow: 0 0 0 1px rgba(255,255,255,.06); margin-bottom: 8px; }
+  .hero h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: .02em; }
+  .hero .sub { margin: 0; font-size: 15px; color: #9aa0a8; }
+  .lead { margin: 22px 0 0; font-size: 16px; line-height: 1.75; color: #d5dbe1; text-align: center; }
+  .start { display: inline-block; margin-top: 26px; padding: 14px 40px; border-radius: 8px; background: #f2b705; color: #12161c; font-size: 18px; font-weight: 700; text-decoration: none; }
+  .start:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  h2 { margin: 48px 0 14px; font-size: 19px; font-weight: 600; }
+  ul.feat { margin: 0; padding-left: 20px; line-height: 1.8; color: #d5dbe1; }
+  ol.sc { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  ol.sc li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 12px 14px; border-radius: 8px; background: #1c222b; }
+  ol.sc .no { font-family: ui-monospace, Menlo, monospace; color: #f2b705; font-size: 14px; padding-top: 2px; }
+  ol.sc b { display: block; font-size: 15px; font-weight: 600; }
+  ol.sc span { display: block; margin-top: 3px; font-size: 14px; color: #c3cad1; line-height: 1.55; }
+  ol.sc small { display: block; margin-top: 3px; font-size: 12px; color: #8b949e; }
+  #splash { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #12161c; color: #e8e6e1; }
+  #splash svg { border-radius: 20px; margin-bottom: 8px; box-shadow: 0 0 0 1px rgba(255,255,255,.06); }
+  #splash b { font-size: 22px; font-weight: 600; letter-spacing: .02em; }
+  #splash small { font-size: 14px; color: #9aa0a8; }
+  #splash[hidden] { display: none; }
+  footer { margin-top: 44px; font-size: 12px; color: #8b949e; line-height: 1.7; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true"><rect width="100" height="100" fill="#12161c"/><path d="M46 28H54L106 100H-6Z" fill="#2a313c"/><path d="M49.4 28H49.7L46 100H43.2ZM50.3 28H50.6L56.8 100H54Z" fill="#f2b705"/></svg>
+    <h1>Brake Alive</h1>
+    <p class="sub">Crash Prediction Simulator</p>
+    <p class="lead">The perfect moment for a crash. Live through it here first.<br>A 3D road-safety game where you drive through crash situations that really happen all the time.</p>
+    <a class="start" href="/play/?lang=en">Start</a>
+  </section>
+
+  <h2>How it works</h2>
+  <ul class="feat">
+    <li>Get to the goal using only the brake and left/right moves, avoiding the dangerous moment on the way.</li>
+    <li>After a crash, a replay shows why it happened and what you couldn't see from the driver's seat.</li>
+    <li>It shows the death risk for the impact speed, based on published research.</li>
+    <li>It shows the fault shares under the Korean insurance fault-ratio standard (for reference).</li>
+    <li>No install: play right in the browser on PC or phone.</li>
+  </ul>
+
+  <h2>Scenarios</h2>
+  <ol class="sc">
+    <li><span class="no">01</span><div><b>Overtaking on a crest</b><span>Overtaking the car ahead on a blind crest</span><small>National road, 2 lanes</small></div></li>
+    <li><span class="no">02</span><div><b>Crosswalk in front of a stopped van</b><span>A pedestrian steps out in front of a stopped van</span><small>City road, 4 lanes</small></div></li>
+    <li><span class="no">03</span><div><b>Unprotected left turn</b><span>An oncoming car goes straight while you turn left on green</span><small>City road, 4 lanes</small></div></li>
+    <li><span class="no">04</span><div><b>Green-light intersection</b><span>A car runs the red light into the intersection on your green</span><small>City road, 4 lanes</small></div></li>
+    <li><span class="no">05</span><div><b>Merging lane</b><span>A car from the on-ramp suddenly cuts in</span><small>Urban expressway, 2 lanes each way</small></div></li>
+    <li><span class="no">06</span><div><b>Residential alley</b><span>People and children step out into a narrow alley</span><small>One-way residential alley</small></div></li>
+    <li><span class="no">07</span><div><b>Tunnel exit</b><span>Glare at the tunnel exit hides the queue ahead</span><small>Expressway tunnel, 2 lanes each way</small></div></li>
+    <li><span class="no">08</span><div><b>Tunnel entrance</b><span>Darkness at the tunnel entrance hides the queue inside</span><small>Expressway tunnel, 2 lanes each way</small></div></li>
+    <li><span class="no">09</span><div><b>Right turn at an intersection</b><span>Turning right onto the main road</span><small>City intersection, 4 lanes</small></div></li>
+    <li><span class="no">10</span><div><b>Series of bends</b><span>You can't see around the bends on a country road</span><small>National road, 2 lanes</small></div></li>
+    <li><span class="no">11</span><div><b>Waiting at the light</b><span>Someone runs in front of the bus right after the light turns green</span><small>City road, 6 lanes · signalised crosswalk</small></div></li>
+    <li><span class="no">12</span><div><b>Overtaking on a bend</b><span>Overtaking the car ahead on a bend</span><small>National road, 2 lanes</small></div></li>
+    <li><span class="no">13</span><div><b>Disappearing lane</b><span>Where a lane ends, the car beside you cuts into your lane</span><small>City road, 4 lanes</small></div></li>
+    <li><span class="no">14</span><div><b>Junction</b><span>A car that missed the exit cuts across the chevrons</span><small>Urban expressway, 3 lanes each way</small></div></li>
+    <li><span class="no">15</span><div><b>Car pulling out of an alley</b><span>A car from an alley cuts across the lanes</span><small>City road, 6 lanes</small></div></li>
+    <li><span class="no">16</span><div><b>Crosswalk after a right turn</b><span>An e-scooter rides up the pavement onto the crosswalk right after your turn</span><small>City road, 6 lanes → side street</small></div></li>
+    <li><span class="no">17</span><div><b>Trailer changing lanes</b><span>A wrecked car stands where the trailer ahead moved away from</span><small>Expressway, 2 lanes each way</small></div></li>
+    <li><span class="no">18</span><div><b>Slow car ahead of the trailer</b><span>Passing a slow car, a trailer moves in without seeing you in its blind spot</span><small>Expressway, 2 lanes each way</small></div></li>
+  </ol>
+
+  <p style="text-align:center"><a class="start" href="/play/?lang=en">Start</a></p>
+
+  <footer>
+    <a href="/" style="color:#9aa0a8">한국어</a><br>
+    This site uses Google Analytics for visit statistics.<br>
+    © Brake Alive
+  </footer>
+</main>
+<!-- 시작하기를 누르면 바로 게임과 같은 스플래시를 띄운 뒤 게임으로 넘어간다 (게임 페이지가 뜨기까지 소개 페이지가 멈춰 보이지 않게) -->
+<div id="splash" hidden><svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true"><rect width="100" height="100" fill="#12161c"/><path d="M46 28H54L106 100H-6Z" fill="#2a313c"/><path d="M49.4 28H49.7L46 100H43.2ZM50.3 28H50.6L56.8 100H54Z" fill="#f2b705"/></svg><b>Brake Alive</b><small>Crash Prediction Simulator</small></div>
+<script>
+  document.querySelectorAll('a.start').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // 새 탭으로 열기는 그대로
+      e.preventDefault(); document.documentElement.style.overflow = 'hidden'; document.getElementById('splash').hidden = false;   // 스크롤바를 숨겨 게임 페이지 스플래시와 같은 가운데에 그린다
+      requestAnimationFrame(function () { requestAnimationFrame(function () { location.href = a.href; }); });   // 스플래시를 한 번 그린 뒤 이동
+    });
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { document.getElementById('splash').hidden = true; document.documentElement.style.overflow = ''; } });   // 뒤로 가기로 돌아오면 다시 소개 페이지
+</script>
+</body>
+</html>
