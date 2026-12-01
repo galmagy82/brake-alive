@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <script>
+  // 브라우저 언어가 한국어가 아니면 영어 소개 페이지로 보낸다. 영어 페이지에서 '한국어'를 고른 사람(?lang=ko, 기억)과 검색 로봇은 그대로 둔다
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search).get('lang');
+      if (q === 'ko') { localStorage.setItem('lang', 'ko'); return; }
+      if (/bot|crawl|spider|slurp|yeti|daum|bing|google|naver/i.test(navigator.userAgent)) return;
+      if (localStorage.getItem('lang') === 'ko') return;
+      if (!/^ko/i.test(navigator.language || '')) location.replace('/en/');
+    } catch (e) {}
+  })();
+</script>
+<script>
   // Google Analytics (GA4): 정식 사이트(brakealive.com)에서만 수집한다
   (function () {
     if (!/(^|\.)brakealive\.com$/.test(location.hostname)) return;
@@ -107,7 +119,7 @@
   <p style="text-align:center"><a class="start" href="/play/?lang=ko">시작하기</a></p>
 
   <footer>
-    <a href="/en/" style="color:#9aa0a8">English</a><br>
+    <a href="/en/" style="color:#9aa0a8" onclick="try{localStorage.setItem('lang','en')}catch(e){}">English</a><br>
     이 사이트는 방문 통계를 위해 Google Analytics를 사용합니다.<br>
     © Brake Alive
   </footer>
