@@ -553,32 +553,31 @@ const SCENARIOS = [
   },
   {
     id: '05', title: '합류 구간', ready: true,
-    info: '도심 왕복 4차로 · 오후 5시 30분',
+    info: '도시고속도로 · 편도 2차로 · 오후 5시 30분',
     mission: { time: 20 },
-    // 260m 지점에서 오른쪽 진입로가 들어와 가속 차로(70m)로 이어지고, 30m에 걸쳐 2차로로 좁아진다
-    road: { type: 'city4', half: 7.0, flat: 10.5, xMin: -6.3, xMax: 6.3, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 480, merge: { s0: 260, s1: 330, taper: 30, ang: 0.21, len: 220 } },
+    // 도시고속도로 (중앙분리대, 포장 갓길, 분리대 쪽 1m 길어깨, 가드레일). 260m 지점에서 오른쪽 진입로가 들어와 가속 차로(70m)로 이어지고, 30m에 걸쳐 2차로로 좁아진다
+    road: { type: 'city4', half: 8.0, flat: 11.5, xMin: 1.9, xMax: 7.3, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 480, merge: { s0: 260, s1: 330, taper: 30, ang: 0.21, len: 220 }, median: true, noWalk: true, guardrail: true },
     // 나: 2차로, 시속 60km로 출발
-    player: { s: 0, v: 16.7, x: 5.25 },
+    player: { s: 0, v: 16.7, x: 6.25 },
     // 1차로 차들: 시속 약 79km(21.99m/s)로 32m 간격으로 줄지어 달린다 (사이에 화물차 한 대)
     // brakes: 사고가 나면 다른 1차로 차들처럼 1.5초 뒤 급제동한다 (01의 화물차는 급제동하지 않는다)
-    truck: { type: 'truck', label: '화물차', brakes: true, s: 140, x: 1.75, up: 21.99, flat: 21.99, down: 21.99, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
+    truck: { type: 'truck', label: '화물차', brakes: true, s: 140, x: 2.75, up: 21.99, flat: 21.99, down: 21.99, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
     oncoming: [
       // 합류 차: 처음부터 진입로에 보이고, 깜빡이 없이 가속 차로를 달리다가 정해진 시각에 갑자기 속도를 올리며 끼어든다
       // (브레이크를 전혀 밟지 않으면 내 차 약 30m 앞에서 끼어들도록 맞췄다)
       { label: '합류하는 차', hazard: true, merge: true, color: 0x8a6d1f, v: 14, u0: 124, cutAt: 10.2, cutV: 22, cutA: 5 },
-      ...Array.from({ length: 35 }, (_, k) => -40 + k * 32).filter(s => Math.abs(s - 140) > 12).map(s => ({ label: '1차로 차', fwd: true, s, v: 21.99, x: 1.75 })),
-      ...Array.from({ length: 8 }, (_, k) => [{ s: 95 + k * 90, v: 15, x: -1.75 }, { s: 117 + k * 90 + (k % 3) * 6, v: 13.5, x: -5.25 }]).flat(),
+      ...Array.from({ length: 35 }, (_, k) => -40 + k * 32).filter(s => Math.abs(s - 140) > 12).map(s => ({ label: '1차로 차', fwd: true, s, v: 21.99, x: 2.75 })),
+      ...Array.from({ length: 6 }, (_, k) => ({ s: 95 + k * 120, v: k % 2 ? 13.5 : 15, x: k % 2 ? -6.25 : -2.75 })),   // 맞은편 (중앙분리대 너머): 120m마다 한 대, 두 차로를 번갈아 (예전 16대 → 6대)
     ],
     lessons: [
       '합류 지점이 보이면, 합류하는 차가 내 차로로 들어올 수 있다고 생각합니다.',
       '옆으로 피할 곳이 없을 때는 속도를 줄여 앞 공간을 남겨 두는 것밖에 없습니다.',
       '끼어드는 차와 다투지 말고 먼저 보내 주세요. 몇 초 늦어도 됩니다.',
     ],
-    thumb: { s: 200, x: 5.25, lead: 230 },
+    thumb: { s: 200, x: 6.25, lead: 230 },
     hint: '누르고 있는 동안 왼쪽·오른쪽으로 움직이고, 떼면 그 자리를 유지합니다.',
     replay: 'plan',
-    headOnBody: '중앙선을 넘어 피할 곳은 없었습니다.',
     chainBody: '한 대의 무리한 끼어들기가 여러 차를 사고에 휘말리게 했습니다.',
     sightLines: false,   // 리플레이 평면도에 운전석 시야선·보이지 않는 구역을 그리지 않는다 (가림이 핵심이 아님)
   },
@@ -1205,7 +1204,7 @@ function buildWorld() {
     if (R.crosswalk && SC.xsig) buildSignalCrosswalk();   // 신호 있는 횡단보도 (차량 신호등 + 보행자 신호등)
     else if (R.crosswalk) { addCrosswalkSign(R.crosswalk - 4, R.half + 1.2); addCrosswalkSign(R.crosswalk + 4, -R.half - 1.2, true); }
     if (R.intersection) buildIntersectionProps();
-    if (R.merge) addMergeSign(R.merge.s0 - 45, R.half + 2.4);
+    if (R.merge) addMergeSign(R.merge.s0 - 45, R.guardrail ? guardX() + 1.2 : R.half + 2.4);
     if (R.laneDrop) buildLaneDropProps();
     if (R.exit) buildExitProps();
     if (R.sideRoad) buildSideRoadProps();
@@ -1230,6 +1229,13 @@ const exitRailOut = s => Math.max(guardX(), 8.75 + XI() + exitOff(s) + 2.25);   
 const exitRailMain = () => 7.6 + XI();                                           // 삼각형 끝 뒤: 본선 오른쪽 레일
 const exitRailIn = s => 8.75 + XI() + exitOff(s) - 2.25;                         // 삼각형 끝 뒤: 출구 차로 왼쪽 레일
 const exitV0 = () => R.exit.nose + 2.6;                                          // V자가 시작되는 곳 (충격흡수시설 바로 뒤)
+// 05 합류 가드레일: 진입로 가운데 x, 진입로가 시작되는 곳, 본선·진입로 사이 V자 끝(진입로 왼쪽 가장자리가 본선 레일에서 1m 떨어지는 곳), 바깥 레일
+const mergeRampC = s => R.half + 1.95 + (R.merge.s0 - s) * Math.tan(R.merge.ang);
+const mergeS0 = () => R.merge.s0 - R.merge.len * Math.cos(R.merge.ang);
+const mergeV = () => R.merge.s0 - (guardX() + 1.0 - (R.half + 0.2)) / Math.tan(R.merge.ang);
+const mergeRampIn = s => mergeRampC(s) - 2.05;
+const mergeRailOut = s => { const M = R.merge, gx = guardX(); if (s < M.s0) return mergeRampC(s) + 2.1; if (s <= M.s1) return R.half + 4.1;
+  return Math.max(gx, R.half + 3.8 - 3.8 * Math.min(1, (s - M.s1) / M.taper) + 0.3); };
 function guardSpans() {   // 가드레일이 있는 s 구간들 (터널 안은 벽이 대신한다)
   const T = R.tunnel, out = [];
   if (!T) out.push([-320, 1720]); else { if (T.s0 > -320) out.push([-320, T.s0 - 2]); if (T.s1 < 1720) out.push([T.s1 + 2, 1720]); }
@@ -1242,6 +1248,25 @@ function buildGuardrail() {
   const postPts = [], reflPts = [];
   // 레일 [위치, 바깥 방향(도로 반대쪽)]. 08(sep)은 두 도로 양쪽 끝 모두 (풀밭 쪽 포함)
   const rails = R.sep ? [[gx, 1], [-0.4, -1], [-R.sep + 0.4, 1], [-R.sep - gx, -1]] : [[gx, 1], [-gx, -1]];
+  if (R.merge) {   // 05: 오른쪽은 V자 끝까지 본선 갓길을 따라 곧게, 진입로 왼쪽(V자 안쪽), 진입로 바깥 → 가속 차로 바깥 → 좁아짐 → 다시 본선 갓길
+    const M = R.merge, segs = [], vS = mergeV(), rs = mergeS0(), sEnd = M.s1 + M.taper + 400;
+    const line = (sA, sB, fx, sg) => { const pts = []; for (let q = sA; q <= sB + 1e-6; q += 2) pts.push([q, fx(q)]); segs.push([pts, sg]); };
+    line(rs, vS, mergeRampIn, -1); line(rs, sEnd, mergeRailOut, 1);
+    const n = segs.reduce((t, [p]) => t + p.length - 1, 0) + 1, beam = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.32, 1), steel, n), groove = new THREE.InstancedMesh(new THREE.BoxGeometry(0.1, 0.07, 1), dark, n);
+    const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), pv = new THREE.Vector3(), sv = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0); let k = 0;
+    const put = (sa, xa, sb, xb, off) => { const dx = xb - xa, dz = -(sb - sa), len = Math.hypot(dx, dz); qq.setFromAxisAngle(UP, Math.atan2(dx, dz)); sv.set(1, 1, len + 0.02);
+      pv.set((xa + xb) / 2 + off, 0.7, -(sa + sb) / 2); m4.compose(pv, qq, sv); return m4; };
+    segs.forEach(([pts, sg]) => {
+      for (let i = 0; i + 1 < pts.length; i++) { const [sa, xa] = pts[i], [sb, xb] = pts[i + 1]; beam.setMatrixAt(k, put(sa, xa, sb, xb, 0)); groove.setMatrixAt(k, put(sa, xa, sb, xb, -sg * 0.02)); k++; }
+      pts.forEach(([q, x]) => postPts.push([q, x + sg * 0.12])); pts.forEach(([q, x], i) => { if (i % 4 === 2) reflPts.push([q, x - sg * 0.05]); });
+    });
+    { const xi = mergeRampIn(vS); beam.setMatrixAt(k, put(vS, gx, vS, xi, 0)); groove.setMatrixAt(k, put(vS, gx, vS, xi, 0)); k++; }   // V자 끝을 가로로 잇는다
+    beam.count = groove.count = k; world.add(beam, groove);
+    rails.length = 0; rails.push([-gx, -1]);
+    spans.forEach(([a, b]) => [[a, Math.min(b, vS)], [Math.max(a, sEnd), b]].forEach(([a2, b2]) => { if (b2 - a2 < 1) return;   // 본선 곧은 레일: V자 끝 전 / 바깥 레일이 끝난 뒤
+      for (let q = a2; q <= b2; q += 2) postPts.push([q, gx + 0.12]); for (let q = a2 + 4; q <= b2; q += 8) reflPts.push([q, gx - 0.05]);
+      world.add(box(0.08, 0.32, b2 - a2, steel, gx, 0.7, -(a2 + b2) / 2), box(0.1, 0.07, b2 - a2, dark, gx - 0.02, 0.7, -(a2 + b2) / 2)); }));
+  }
   if (R.exit) {   // 14: 오른쪽은 분기점 전까지만 곧게. 그 뒤는 휘어지는 레일 (작은 토막을 한꺼번에 그린다)
     const E = R.exit, S1 = E.s0 + 520, segs = [];   // [s, x, 바깥 방향] 줄들
     const line = (sA, sB, fx, sg) => { const pts = []; for (let q = sA; q <= sB + 1e-6; q += 2) pts.push([q, fx(q)]); segs.push([pts, sg]); };
@@ -3443,6 +3468,14 @@ function roadWalls() {
     if (R.guardrail && !R.curves && !inT) { const gx = guardX();
       if (R.sep) { if (b.side0 > 0) walls.push({ sg: 1, lim: gx - e.w, name: '가드레일', x: gx }, { sg: -1, lim: -0.4 + e.w, name: '가드레일', x: -0.4 });   // 08: 내 도로 양쪽 / 맞은편 도로 양쪽
         else walls.push({ sg: 1, lim: -R.sep + 0.4 - e.w, name: '가드레일', x: -R.sep + 0.4 }, { sg: -1, lim: -R.sep - gx + e.w, name: '가드레일', x: -R.sep - gx }); }
+      else if (R.merge && b.side0 > 0) {   // 05: 진입로가 시작되기 전·V자 끝 뒤는 바깥 레일 하나, 그 사이는 본선 쪽인지 진입로 쪽인지에 따라
+        const vS = mergeV(), rs = mergeS0();
+        if (b.s < rs) walls.push({ sg: 1, lim: gx - e.w, name: '가드레일', x: gx });
+        else if (b.s < vS) { const xi = mergeRampIn(b.s), xo = mergeRailOut(b.s);
+          if (b.x < (gx + xi) / 2) walls.push({ sg: 1, lim: gx - e.w, name: '가드레일', x: gx });
+          else walls.push({ sg: -1, lim: xi + e.w, name: '가드레일', x: xi }, { sg: 1, lim: xo - e.w, name: '가드레일', x: xo }); }
+        else { const xo = mergeRailOut(b.s); walls.push({ sg: 1, lim: xo - e.w, name: '가드레일', x: xo }); }
+      }
       else if (R.exit && b.side0 > 0) {   // 14: 분기점 전에는 본선 갓길 끝. 갈라진 뒤에는 바깥 레일, 삼각형 끝 뒤에서는 본선 쪽인지 출구 쪽인지에 따라
         const E = R.exit;
         if (b.s < E.s0) walls.push({ sg: 1, lim: gx - e.w, name: '가드레일', x: gx });
@@ -3888,7 +3921,7 @@ function newRound() {
     if (o.jam) c.jam = true;
     if (o.startAt != null) Object.assign(c, { go0: o.startAt, acc: o.acc || 2.5, vT: o.v, v: 0 });   // 신호 대기: 정해진 시각(녹색불)에 출발                                        // 정체 줄의 차
     if (o.uturn) { Object.assign(c, { uturn: o.uturn, u: 0, x0: c.x, yaw: 0, v1: o.v, turning: false }); addBlinker(carMeshes[c.idx]); }   // 유턴 직전 왼쪽 깜빡이
-    if (o.merge) { Object.assign(c, { fwd: true, merge: true, u: o.u0, cutAt: o.cutAt, cutV: o.cutV, cutA: o.cutA, laneTo: 5.25 }); Object.assign(c, mergePos(c.u)); }
+    if (o.merge) { Object.assign(c, { fwd: true, merge: true, u: o.u0, cutAt: o.cutAt, cutV: o.cutV, cutA: o.cutA, laneTo: 5.25 + XI() }); Object.assign(c, mergePos(c.u)); }
     if (o.alleyCut) Object.assign(c, { fwd: true, alleyCut: o.alleyCut, yaw: Math.PI / 2, v: 0, laneTo: 1.75 });   // 15: 골목에서 머리를 내민 차 (큰길 쪽 -x를 보고 서 있다)
     if (o.laneStop) Object.assign(c, { laneStop: o.laneStop, vp: o.v });   // 나처럼 가속하다 정해진 곳에 서는 차
     if (o.pace) c.pace = o.pace;   // 14: 나처럼 계속 가속한다 (내가 브레이크를 밟지 않으면 나란히)
@@ -3917,7 +3950,7 @@ function mergeMove(c, dt) {   // 정해진 시각(cutAt)까지는 가속 차로�
   if (!c.cutting && G.t >= c.cutAt) { c.cutting = true; ev('mergeCut', { idx: c.idx }); }
   if (!c.cutting) { c.u += c.v * dt; Object.assign(c, mergePos(c.u)); return; }
   c.v = Math.min(c.cutV, c.v + c.cutA * dt);
-  const vx = c.x > 5.25 ? -2.8 : 0; c.x = Math.max(5.25, c.x + vx * dt); c.s += c.v * dt;
+  const vx = c.x > 5.25 + XI() ? -2.8 : 0; c.x = Math.max(5.25 + XI(), c.x + vx * dt); c.s += c.v * dt;
   c.yaw = vx ? Math.atan2(-vx, c.v) : 0;
 }
 // 13: 신호 대기 → 녹색불에 출발. 가속은 boostT초 동안 내 가속 × acc1, 그 뒤 × acc2. blinkS에서 왼쪽 깜빡이, delay초 뒤 1차로(x 1.75)로 들어온다
