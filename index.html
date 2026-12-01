@@ -900,7 +900,7 @@ const SCENARIOS = [
     // 3차로는 300m에서 오른쪽 출구로 갈라진다 (300m 앞까지 2·3차로 사이는 흰 실선, 갈라지는 삼각형은 갈매기 무늬, 끝에 충격흡수시설).
     // 3차로를 달리던 차가 길을 잘못 든 것을 알고 분기점 직전에 급히 속도를 줄인 뒤, 깜빡이 없이 갈매기 무늬를 가로질러 2차로로 끼어든다
     road: { type: 'city4', lanes: 3, half: 11.5, flat: 15, xMin: 1.9, xMax: 10.6, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 480, median: true, noWalk: true,
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 480, median: true, noWalk: true, guardrail: true,
       exit: { s0: 300, ang: 0.1, curve: 60, nose: 360, solid: 180, signs: [100, 220], guide: 120 } },
     player: { s: 0, v: 22.2, x: 6.25 },   // 시속 80km로 출발 (속도 제한 없음)
     truck: { type: 'truck', label: '화물차', parked: true, s: 5000, x: 41, up: 0, flat: 0, down: 0, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
@@ -1225,6 +1225,11 @@ const MEDIAN_TEX = (() => { const c = document.createElement('canvas'); c.width 
   g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; })();
 // 고속도로 가드레일 (07·08·17): 갓길 끝(풀밭이 시작되는 곳) 양쪽에 2m 간격 기둥 + W자 철판 레일 + 8m 간격 노란 반사판. 터널 구간은 뺀다
 const guardX = () => R.half + (R.noWalk ? 2.5 : 3.0) + 0.3;   // 레일 면의 위치 (도로 가운데에서)
+// 14 분기점 가드레일: 바깥 레일은 본선 갓길 끝에서 출구 차로 바깥 갓길을 따라 휘어 나가고, 삼각형 끝(충격흡수시설) 뒤에서 두 줄이 V자로 시작한다
+const exitRailOut = s => Math.max(guardX(), 8.75 + XI() + exitOff(s) + 2.25);   // 바깥 레일 (출구 차로 오른쪽)
+const exitRailMain = () => 7.6 + XI();                                           // 삼각형 끝 뒤: 본선 오른쪽 레일
+const exitRailIn = s => 8.75 + XI() + exitOff(s) - 2.25;                         // 삼각형 끝 뒤: 출구 차로 왼쪽 레일
+const exitV0 = () => R.exit.nose + 2.6;                                          // V자가 시작되는 곳 (충격흡수시설 바로 뒤)
 function guardSpans() {   // 가드레일이 있는 s 구간들 (터널 안은 벽이 대신한다)
   const T = R.tunnel, out = [];
   if (!T) out.push([-320, 1720]); else { if (T.s0 > -320) out.push([-320, T.s0 - 2]); if (T.s1 < 1720) out.push([T.s1 + 2, 1720]); }
@@ -1237,6 +1242,23 @@ function buildGuardrail() {
   const postPts = [], reflPts = [];
   // 레일 [위치, 바깥 방향(도로 반대쪽)]. 08(sep)은 두 도로 양쪽 끝 모두 (풀밭 쪽 포함)
   const rails = R.sep ? [[gx, 1], [-0.4, -1], [-R.sep + 0.4, 1], [-R.sep - gx, -1]] : [[gx, 1], [-gx, -1]];
+  if (R.exit) {   // 14: 오른쪽은 분기점 전까지만 곧게. 그 뒤는 휘어지는 레일 (작은 토막을 한꺼번에 그린다)
+    const E = R.exit, S1 = E.s0 + 520, segs = [];   // [s, x, 바깥 방향] 줄들
+    const line = (sA, sB, fx, sg) => { const pts = []; for (let q = sA; q <= sB + 1e-6; q += 2) pts.push([q, fx(q)]); segs.push([pts, sg]); };
+    line(E.s0, S1, exitRailOut, 1); line(exitV0(), S1, exitRailMain, 1); line(exitV0(), S1, exitRailIn, -1);   // 바깥 방향: 기둥이 도로 반대쪽(풀밭)에 선다
+    const n = segs.reduce((t, [p]) => t + p.length - 1, 0) + 1, beam = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.32, 1), steel, n), groove = new THREE.InstancedMesh(new THREE.BoxGeometry(0.1, 0.07, 1), dark, n);
+    const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), pv = new THREE.Vector3(), sv = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0); let k = 0;
+    const put = (sa, xa, sb, xb, off) => { const dx = xb - xa, dz = -(sb - sa), len = Math.hypot(dx, dz); qq.setFromAxisAngle(UP, Math.atan2(dx, dz)); sv.set(1, 1, len + 0.02);
+      pv.set((xa + xb) / 2 + off, 0.7, -(sa + sb) / 2); m4.compose(pv, qq, sv); return m4; };
+    segs.forEach(([pts, sg]) => {
+      for (let i = 0; i + 1 < pts.length; i++) { const [sa, xa] = pts[i], [sb, xb] = pts[i + 1]; beam.setMatrixAt(k, put(sa, xa, sb, xb, 0)); groove.setMatrixAt(k, put(sa, xa, sb, xb, -sg * 0.02)); k++; }
+      pts.forEach(([q, x]) => postPts.push([q, x + sg * 0.12])); pts.forEach(([q, x], i) => { if (i % 4 === 2) reflPts.push([q, x - sg * 0.05]); });
+    });
+    { const a = exitV0(), xm = exitRailMain(), xi = exitRailIn(a); beam.setMatrixAt(k, put(a, xm, a, xi, 0)); groove.setMatrixAt(k, put(a, xm, a, xi, 0)); k++; }   // V자 끝을 가로로 잇는다
+    beam.count = groove.count = k; world.add(beam, groove);
+    rails.length = 0; rails.push([-gx, -1]); spans.forEach(([a, b]) => { const b2 = Math.min(b, E.s0); for (let q = a; q <= b2; q += 2) postPts.push([q, gx + 0.12]); for (let q = a + 4; q <= b2; q += 8) reflPts.push([q, gx - 0.05]);
+      world.add(box(0.08, 0.32, b2 - a, steel, gx, 0.7, -(a + b2) / 2), box(0.1, 0.07, b2 - a, dark, gx - 0.02, 0.7, -(a + b2) / 2)); });
+  }
   spans.forEach(([a, b]) => rails.forEach(([rx, sg]) => {
     for (let ss = a; ss <= b; ss += 2) postPts.push([ss, rx + sg * 0.12]);
     for (let ss = a + 4; ss <= b; ss += 8) reflPts.push([ss, rx - sg * 0.05]);
@@ -3421,6 +3443,14 @@ function roadWalls() {
     if (R.guardrail && !R.curves && !inT) { const gx = guardX();
       if (R.sep) { if (b.side0 > 0) walls.push({ sg: 1, lim: gx - e.w, name: '가드레일', x: gx }, { sg: -1, lim: -0.4 + e.w, name: '가드레일', x: -0.4 });   // 08: 내 도로 양쪽 / 맞은편 도로 양쪽
         else walls.push({ sg: 1, lim: -R.sep + 0.4 - e.w, name: '가드레일', x: -R.sep + 0.4 }, { sg: -1, lim: -R.sep - gx + e.w, name: '가드레일', x: -R.sep - gx }); }
+      else if (R.exit && b.side0 > 0) {   // 14: 분기점 전에는 본선 갓길 끝. 갈라진 뒤에는 바깥 레일, 삼각형 끝 뒤에서는 본선 쪽인지 출구 쪽인지에 따라
+        const E = R.exit;
+        if (b.s < E.s0) walls.push({ sg: 1, lim: gx - e.w, name: '가드레일', x: gx });
+        else if (b.s < exitV0()) { const xo = exitRailOut(b.s); walls.push({ sg: 1, lim: xo - e.w, name: '가드레일', x: xo }); }
+        else { const xm = exitRailMain(), xi = exitRailIn(b.s), xo = exitRailOut(b.s);
+          if (b.x < (xm + xi) / 2) walls.push({ sg: 1, lim: xm - e.w, name: '가드레일', x: xm });
+          else walls.push({ sg: -1, lim: xi + e.w, name: '가드레일', x: xi }, { sg: 1, lim: xo - e.w, name: '가드레일', x: xo }); }
+      }
       else walls.push({ sg: 1, lim: gx - e.w, name: '가드레일', x: gx }, { sg: -1, lim: -gx + e.w, name: '가드레일', x: -gx }); }   // 07·08·17: 양쪽 바깥 가드레일 (뚫고 나가지 않는다)
     for (const W of walls) {
       const sg = W.sg, over = sg < 0 ? b.x < W.lim : b.x > W.lim;
