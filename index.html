@@ -2,6 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+  // Google Analytics (GA4): 정식 사이트(brakealive.com)에서만 수집한다 (개발사이트·내 컴퓨터 방문은 섞이지 않게)
+  (function () {
+    if (!/(^|\.)brakealive\.com$/.test(location.hostname)) return;
+    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-X3CSHSS512'; document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', 'G-X3CSHSS512');
+  })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12161c">
 <link rel="manifest" href="manifest.json">
@@ -4469,7 +4478,10 @@ function showHint(text) { const el = $('hint'); el.textContent = text; el.hidden
 /* ---------- 화면 전환 ---------- */
 const show = (id, on) => { $(id).hidden = !on; };
 const isTouch = () => window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+// 게임 안 행동 기록 (GA4 이벤트). 정식 사이트가 아니면 아무 일도 하지 않는다
+function track(name, params) { if (window.gtag) gtag('event', name, Object.assign({ scenario: SC && SC.id }, params || {})); }
 function startRound() {
+  track(G && G.end && track.last === SC.id ? 'scenario_retry' : 'scenario_start'); track.last = SC.id;   // 같은 시나리오를 다시 하면 재도전, 아니면 새로 시작
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   // 소리는 항상 켜져 있다 (출발 버튼을 누른 뒤라 브라우저가 막지 않는다)
   initAudio(); if (audio && audio.ac.state === 'suspended') audio.ac.resume();
@@ -4486,6 +4498,7 @@ function startRound() {
   G.cd = 3; show('mcard', true); state = 'countdown';
 }
 function crash(type, car) {
+  track('scenario_crash', { crash_type: type, speed_kmh: Math.round(G.p.v * 3.6) });
   const p = G.p, tr = G.truck;
   const lastF = G.frames[G.frames.length - 1];
   // br: 충돌 순간 브레이크를 밟고 있었나
@@ -4776,6 +4789,7 @@ function finish() {
   state = 'done'; engine(0, false); show('hud', false); show('touch', false); show('nav', false);
   const r = rec(), clear = G.t <= MISSION_T, prevBest = r.best;
   G.end = { kind: clear ? 'clear' : 'fail', t: G.t, late: Math.max(0, G.t - MISSION_T), newBest: clear && (!prevBest || G.t < prevBest) };
+  track(clear ? 'scenario_clear' : 'scenario_late', { time_s: Math.round(G.t * 10) / 10 });
   r.plays++; r.last = clear ? 'clear' : 'fail'; if (clear) { r.clear++; if (G.end.newBest) r.best = G.t; } else r.fail++; saveStats();
   showResult();
 }
@@ -4862,6 +4876,7 @@ function alleyReplayView(on) {   // 리플레이에서는 건물과 배경을 �
   if (curveHill) { if (curveHill.hill) curveHill.hill.visible = !on; if (curveHill.flat) curveHill.flat.visible = on; if (curveHill.foot) curveHill.foot.visible = on; if (curveHill.trees) curveHill.trees.visible = !on; }   // 굽은 국도: 산을 내리고 산 자리만
 }
 function startReplay() {
+  track('replay_view', { result: G.end && G.end.kind });
   alleyReplayView(true);
   const end = G.end, evs = G.events;
   let tStart, tEnd;
@@ -5281,6 +5296,7 @@ function hold(id, key) {
 hold('tBrake', 'down'); hold('tLeft', 'left'); hold('tRight', 'right');
 $('startBtn').addEventListener('click', startRound);
 $('retryBtn').addEventListener('click', startRound);
+$('rVideoA').addEventListener('click', () => track('video_click', { video_no: SC.video && SC.video.no }));
 $('whyBtn').addEventListener('click', startReplay);
 $('arriveBtn').addEventListener('click', startReplay);
 $('rewatchBtn').addEventListener('click', startReplay);
