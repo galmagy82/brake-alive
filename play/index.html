@@ -3729,14 +3729,14 @@ camera.add(hood);
 function los(s0, x0, y0, s1, x1, y1, ts) {
   // 앞차가 가리는지: 시선(선분)과 앞차 바닥면(직사각형)의 정확한 교차 구간을 구하고,
   // 그 구간 어디서든 시선 높이가 차 지붕보다 낮으면 가려진 것 (모서리만 스쳐도 놓치지 않는다)
-  const L = SC.truck, top = h(ts) + L.height;
+  const LT = SC.truck, top = h(ts) + LT.height;
   let t0 = 0, t1 = 1;
   const clip = (p0, d, lo, hi) => {
     if (Math.abs(d) < 1e-9) return p0 > lo && p0 < hi;
     let a = (lo - p0) / d, b = (hi - p0) / d; if (a > b) [a, b] = [b, a];
     t0 = Math.max(t0, a); t1 = Math.min(t1, b); return t0 < t1;
   };
-  if (clip(s0, s1 - s0, ts - L.hl, ts + L.hl) && clip(x0, x1 - x0, L.x - L.hw, L.x + L.hw)) {
+  if (clip(s0, s1 - s0, ts - LT.hl, ts + LT.hl) && clip(x0, x1 - x0, LT.x - LT.hw, LT.x + LT.hw)) {
     if (Math.min(y0 + (y1 - y0) * t0, y0 + (y1 - y0) * t1) < top) return false;
   }
   if (R.type === 'alley') {   // 길가 건물: 갈림 골목(과 필로티) 입구로만 그 안이 보인다
@@ -5107,7 +5107,7 @@ function drawPlanCurve(f) {
   const regions = []; let open = [];
   lines.forEach((L, li) => {
     const next = [];
-    L.iv.forEach(([a, b]) => {
+    LT.iv.forEach(([a, b]) => {
       const r = open.find(r => !r.taken && r.last[0] < b && a < r.last[1]);
       const reg = r || { rows: [] }; if (r) r.taken = true; else regions.push(reg);
       reg.rows.push({ L, a, b }); reg.last = [a, b]; next.push(reg);
@@ -5118,10 +5118,10 @@ function drawPlanCurve(f) {
   regions.forEach(reg => {
     const rows = reg.rows, f0 = rows[0], fn = rows[rows.length - 1], pts = [];
     const along = (x, a, b) => { const out = []; for (let t = a; t < b; t += 2) out.push([t, x]); out.push([b, x]); return out; };
-    along(f0.L.xa, f0.a, f0.b).reverse().forEach(q => pts.push(q));          // 첫 줄 바깥 가장자리 (끝 → 시작)
-    rows.forEach(r => pts.push([r.a, r.L.xc]));                              // 시작 쪽 경계
-    along(fn.L.xb, fn.a, fn.b).forEach(q => pts.push(q));                    // 마지막 줄 바깥 가장자리 (시작 → 끝)
-    for (let i = rows.length - 1; i >= 0; i--) pts.push([rows[i].b, rows[i].L.xc]);   // 끝 쪽 경계
+    along(f0.LT.xa, f0.a, f0.b).reverse().forEach(q => pts.push(q));          // 첫 줄 바깥 가장자리 (끝 → 시작)
+    rows.forEach(r => pts.push([r.a, r.LT.xc]));                              // 시작 쪽 경계
+    along(fn.LT.xb, fn.a, fn.b).forEach(q => pts.push(q));                    // 마지막 줄 바깥 가장자리 (시작 → 끝)
+    for (let i = rows.length - 1; i >= 0; i--) pts.push([rows[i].b, rows[i].LT.xc]);   // 끝 쪽 경계
     anyHidden = true; pctx.beginPath();
     pts.forEach(([t, x], i) => { const p = P(t, x); i ? pctx.lineTo(p[0], p[1]) : pctx.moveTo(p[0], p[1]); });
     pctx.closePath(); pctx.fill();
@@ -5137,7 +5137,7 @@ function drawPlanCurve(f) {
     pctx.closePath(); pctx.fill();
     if (label) { const p = P(s, x + hw); pctx.textAlign = 'center'; pctx.fillText(label, p[0], p[1] + 13); pctx.textAlign = 'start'; }
   };
-  const L = SC.truck; car(f.ts, f.tx ?? L.x, L.hl, L.hw, '#d5d0c4', '');
+  const LT = SC.truck; car(f.ts, f.tx ?? LT.x, LT.hl, LT.hw, '#d5d0c4', '');
   G.cars.forEach((c, i) => { const cs = f.cs[i]; if (isFinite(cs)) car(cs, f.cx ? f.cx[i] : c.x, CAR_HL, CAR_HW, c.isHazard ? '#ff5a4e' : '#8a929c', '', f.cy ? f.cy[i] : 0); });
   car(f.ps, f.px, CAR_HL, CAR_HW, '#4c8dff', L('나'), f.py || 0);
   if (anyHidden) { pctx.fillStyle = '#ff8a80'; pctx.textAlign = 'right'; pctx.textBaseline = 'top'; pctx.fillText(L('운전석에서 보이지 않는 구역'), W - 6, 4); pctx.textAlign = 'start'; }
@@ -5191,10 +5191,10 @@ function drawPlan(f) {
   }
   if (R.crosswalk) { pctx.fillStyle = 'rgba(216,216,208,.5)'; for (let x = -HW + 0.4; x < HW - 0.4; x += 1) pctx.fillRect(X(R.crosswalk - 2), Y(x), 4 * k, 0.5 * vx); }
   // 보이지 않는 구역: 내 눈에서 앞차의 네 모서리로 선을 그었을 때 가장 바깥 두 선 사이, 앞차 너머
-  const es = f.ps, ex = f.px + SEAT, L = SC.truck, ts = f.ts, tx = f.tx ?? L.x;
+  const es = f.ps, ex = f.px + SEAT, LT = SC.truck, ts = f.ts, tx = f.tx ?? LT.x;
   pctx.font = '600 11px "IBM Plex Sans KR", sans-serif'; pctx.textBaseline = 'bottom';
-  if (SC.sightLines !== false && ts - L.hl > es + 1) {   // 가림이 핵심이 아닌 시나리오(05, 07)는 그리지 않는다
-    const cs4 = [[ts - L.hl, tx - L.hw], [ts - L.hl, tx + L.hw], [ts + L.hl, tx - L.hw], [ts + L.hl, tx + L.hw]];
+  if (SC.sightLines !== false && ts - LT.hl > es + 1) {   // 가림이 핵심이 아닌 시나리오(05, 07)는 그리지 않는다
+    const cs4 = [[ts - LT.hl, tx - LT.hw], [ts - LT.hl, tx + LT.hw], [ts + LT.hl, tx - LT.hw], [ts + LT.hl, tx + LT.hw]];
     const ang = c => Math.atan2(c[1] - ex, c[0] - es);
     let a = cs4[0], b = cs4[0]; cs4.forEach(c => { if (ang(c) < ang(a)) a = c; if (ang(c) > ang(b)) b = c; });
     const ext = c => { const d = Math.hypot(c[0] - es, c[1] - ex), far = 300; return [es + (c[0] - es) * far / d, ex + (c[1] - ex) * far / d]; };
@@ -5203,7 +5203,7 @@ function drawPlan(f) {
     pctx.fillStyle = 'rgba(255,90,78,.3)'; pctx.fill();
     pctx.setLineDash([5, 4]); pctx.strokeStyle = 'rgba(242,183,5,.9)'; pctx.lineWidth = 1.2;
     [ea, eb].forEach(e => { pctx.beginPath(); pctx.moveTo(X(es), Y(ex)); pctx.lineTo(X(e[0]), Y(e[1])); pctx.stroke(); }); pctx.setLineDash([]);
-    if (X(ts - L.hl) < W) {   // 앞차(가리는 구역의 시작)이 평면도 안에 들어왔을 때만 글자를 보인다
+    if (X(ts - LT.hl) < W) {   // 앞차(가리는 구역의 시작)이 평면도 안에 들어왔을 때만 글자를 보인다
       pctx.fillStyle = '#ff8a80'; pctx.textAlign = 'right';
       pctx.fillText(L('운전석에서 보이지 않는 구역'), W - 6, Y(-HW) + 14); pctx.textAlign = 'start';
     }
@@ -5217,7 +5217,7 @@ function drawPlan(f) {
     if (label) { pctx.textAlign = 'center'; pctx.fillText(label, X(s), below ? Y(x + hw) + 13 : Y(x - hw) - 2); pctx.textAlign = 'start'; }
   };
   // 평면도 이름표는 '나'만 (사용자 결정): 앞차·다른 차·보행자는 이름 없이 그린다
-  car(ts, tx, L.hl, L.hw, '#d5d0c4', '');
+  car(ts, tx, LT.hl, LT.hw, '#d5d0c4', '');
   G.cars.forEach((c, i) => { const cs = f.cs[i]; if (isFinite(cs)) car(cs, f.cx ? f.cx[i] : c.x, CAR_HL, CAR_HW, c.isHazard ? '#ff5a4e' : '#8a929c', '', false, f.cy ? f.cy[i] : 0); });
   // 브레이크등은 평면도에 그리지 않는다 (간단한 지도라 복잡해지고, 빨간 위험 차와 헷갈린다. 3D 화면에는 보인다)
   car(f.ps, f.px, CAR_HL, CAR_HW, '#4c8dff', L('나'), true);
