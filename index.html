@@ -669,9 +669,9 @@ const SCENARIOS = [
     daylight: 'noon',   // 한낮: 바깥이 밝을수록 터널 입구 안이 더 까맣게 보인다
     // 편도 2차로 고속도로. 400m 앞 터널 입구. 바깥에서는 터널 안이 새까맣게 보이고,
     // 들어가는 순간 약 2초 동안 눈이 어둠에 적응하지 못해 앞이 거의 안 보인다 (그 뒤 1.5초에 걸쳐 회복)
-    // 상행·하행이 20m 풀밭(sep)으로 떨어져 있다 (중앙분리대 없음). 터널도 따로 뚫려 있고, 맞은편 터널 입구는 25m 뒤로 어긋나 있다 (stagger)
+    // 상행·하행이 20m 풀밭(sep)으로 떨어져 있다 (중앙분리대 없음). 터널도 따로 뚫려 있고, 두 입구는 같은 위치
     road: { type: 'city4', half: 8.0, flat: 11.5, xMin: 1.9, xMax: 7.3, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 490, tunnel: { s0: 400, s1: 1700, portal: true, twin: true, stagger: 25 }, sep: 20, noWalk: true, guardrail: true },
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 490, tunnel: { s0: 400, s1: 1700, portal: true, twin: true }, sep: 20, noWalk: true, guardrail: true },
     // 나: 1차로, 시속 100km로 출발 (입구 300m 전)
     player: { s: 100, v: 27.8, x: 2.75 },
     // 정체 줄 2차로 안의 화물차 (시속 10km)
@@ -1352,7 +1352,7 @@ function buildTunnel() {
       const onStrip = (i, c0, h0) => Math.min(Math.abs(xs[i] - c0), Math.abs(xs[i + 1] - c0)) < h0 || (xs[i] - c0) * (xs[i + 1] - c0) < 0;   // 이 칸이 도로 위에 걸치나
       for (let j = 0; j + 1 < ds.length; j++) for (let i = 0; i + 1 < xs.length; i++) {
         if (strips.some(([c0, h0, d0]) => ds[j] < d0 && onStrip(i, c0, h0))) continue;   // 입구 앞 도로 위는 비운다 (입구를 덮는 비탈이 생기지 않게)
-        const a = j * xs.length + i, b = a + 1, c = a + xs.length, e = c + 1; idx.push(a, c, b, b, c, e); }
+        const a = j * xs.length + i, b = a + 1, c = a + xs.length, e = c + 1; idx.push(a, b, c, b, e, c); }   // 면이 위를 보게 (아래를 보면 어둡게 칠해진다)
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
       tunnelGrp.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x4a6a35, side: THREE.DoubleSide }))); }
     // 바깥(밝은 곳)에서 보면 입구 안이 거의 새까맣게 보인다
