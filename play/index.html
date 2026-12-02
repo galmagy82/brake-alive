@@ -1104,7 +1104,7 @@ const SCENARIOS = [
     player: { s: 0, v: 25, x: 2.75 },   // 시속 90km로 출발
     // 트레일러: 2차로 시속 90km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
     truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 6.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
-      lane: { blinkS: 315, delay: 0, toX: 2.75, latV: 1.4, back: { clear: 15, delay: 1.0, toX: 6.25 } } },   // back: 느린 차를 앞지르고 (트레일러 뒤끝이 느린 차 앞 15m를 지나면) 오른쪽 깜빡이, 1초 뒤 2차로로
+      lane: { blinkS: 315, delay: 0, toX: 2.75, latV: 1.75, latA: 1.2, back: { clear: 15, delay: 1.0, toX: 6.25 } } },   // back: 느린 차를 앞지르고 (트레일러 뒤끝이 느린 차 앞 15m를 지나면) 오른쪽 깜빡이, 1초 뒤 2차로로
     oncoming: [
       // 2차로의 느린 차 (시속 50km로 일정하게). 트레일러가 깜빡이를 켤 때(약 7.8초) 트레일러 약 90m 앞에 있도록 출발 위치를 정했다
       { label: '느린 차', fwd: true, slowCar: true, s: 272, x: 6.25, v: 13.9, color: 0x6b6f2a },
@@ -4232,7 +4232,7 @@ function step(dt) {
       const Ln = SC.truck.lane, x0 = tr.x;
       if (tr.blinkT === undefined && tr.s >= Ln.blinkS) { tr.blinkT = t; ev('trailerBlink'); }
       if (!tr.cut && tr.blinkT !== undefined && t >= tr.blinkT + Ln.delay) { tr.cut = true; ev('trailerCut'); }
-      if (tr.cut && !tr.back) { tr.latv = Math.min(Ln.latV, (tr.latv || 0) + 0.8 * dt, Math.abs(tr.x - Ln.toX) * 0.8 + 0.05); tr.x = Math.max(Ln.toX, tr.x - tr.latv * dt); if (tr.x <= Ln.toX + 0.02 && tr.blinkOff === undefined) tr.blinkOff = t; }
+      if (tr.cut && !tr.back) { tr.latv = Math.min(Ln.latV, (tr.latv || 0) + (Ln.latA || 0.8) * dt, Math.abs(tr.x - Ln.toX) * 0.8 + 0.05); tr.x = Math.max(Ln.toX, tr.x - tr.latv * dt); if (tr.x <= Ln.toX + 0.02 && tr.blinkOff === undefined) tr.blinkOff = t; }
       const B = Ln.back;   // 18: 느린 차를 다 앞지르면 오른쪽 깜빡이를 켜고 원래 차로로 돌아간다
       if (B && tr.blinkOff !== undefined && tr.backT === undefined && t >= tr.blinkOff + 1.1) { const sc = G.cars.find(c => (c.slowCar || c.wreck) && c.active); if (sc && tr.s - SC.truck.hl > sc.s + CAR_HL + B.clear) { tr.backT = t; ev('trailerBlinkR'); } }   // sc: 18 느린 차 / 17 사고 차   // 왼쪽 깜빡이는 1차로에 다 들어온 뒤 0.6초에 꺼지고, 오른쪽 깜빡이는 그보다 0.5초 넘게 뒤에 켠다 (두 깜빡이가 겹치지 않게)
       if (B && tr.backT !== undefined && !tr.back && t >= tr.backT + B.delay) { tr.back = true; tr.latv = 0; ev('trailerBack'); }
