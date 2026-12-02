@@ -84,6 +84,11 @@ body { background: var(--asphalt); color: var(--paper); font-family: var(--f-bod
 .hud-c { justify-items: center; }
 .hud-label { font-size: 11px; letter-spacing: .12em; color: var(--muted); }
 .hud-big { font-family: var(--f-num); font-weight: 600; font-size: clamp(22px, 4.6vw, 34px); font-variant-numeric: tabular-nums; line-height: 1; }
+/* 속도: 운전석 정면 아래(HUD처럼) 녹색 숫자. 배경 없이 띄워 앞을 가리지 않게, 늘 같은 색 (위험을 미리 알려 주지 않도록 색이 바뀌지 않는다) */
+#speedo { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); transform: translateX(-50%); pointer-events: none;
+  font-family: var(--f-num); font-weight: 600; font-size: clamp(30px, 6vw, 46px); line-height: 1; color: #3ecf8e; opacity: .92; font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px rgba(0,0,0,.75), 0 0 12px rgba(0,0,0,.45); white-space: nowrap; }
+#speedo small { font-size: .38em; margin-left: 4px; color: #3ecf8e; opacity: .85; font-weight: 500; }
 .hud-big small { font-size: .45em; color: var(--muted); margin-left: 3px; font-weight: 500; }
 #timer.low { color: var(--danger); animation: pulse .8s ease-in-out infinite; }
 #timer.late { color: var(--danger); }
@@ -318,7 +323,8 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
   <div id="hud" hidden>
     <div class="hud-block"></div>
     <div class="hud-block hud-c"><span class="hud-label" id="timerLabel">남은 시간</span><span class="hud-big" id="timer">40.0</span></div>
-    <div class="hud-block hud-r"><span class="hud-label">속도</span><span class="hud-big"><span id="speed">47</span><small>km/h</small></span></div>
+    <div class="hud-block"></div>
+    <div id="speedo"><span id="speed">47</span><small>km/h</small></div>
     <div id="mission">화물차를 추월해 40초 안에 도착하라</div>
     <div id="hint" hidden></div>
   </div>
