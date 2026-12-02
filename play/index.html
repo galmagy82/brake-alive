@@ -5106,7 +5106,7 @@ function drawPlanCurve(f) {
   const regions = []; let open = [];
   lines.forEach((L, li) => {
     const next = [];
-    LT.iv.forEach(([a, b]) => {
+    L.iv.forEach(([a, b]) => {
       const r = open.find(r => !r.taken && r.last[0] < b && a < r.last[1]);
       const reg = r || { rows: [] }; if (r) r.taken = true; else regions.push(reg);
       reg.rows.push({ L, a, b }); reg.last = [a, b]; next.push(reg);
@@ -5117,10 +5117,10 @@ function drawPlanCurve(f) {
   regions.forEach(reg => {
     const rows = reg.rows, f0 = rows[0], fn = rows[rows.length - 1], pts = [];
     const along = (x, a, b) => { const out = []; for (let t = a; t < b; t += 2) out.push([t, x]); out.push([b, x]); return out; };
-    along(f0.LT.xa, f0.a, f0.b).reverse().forEach(q => pts.push(q));          // 첫 줄 바깥 가장자리 (끝 → 시작)
-    rows.forEach(r => pts.push([r.a, r.LT.xc]));                              // 시작 쪽 경계
-    along(fn.LT.xb, fn.a, fn.b).forEach(q => pts.push(q));                    // 마지막 줄 바깥 가장자리 (시작 → 끝)
-    for (let i = rows.length - 1; i >= 0; i--) pts.push([rows[i].b, rows[i].LT.xc]);   // 끝 쪽 경계
+    along(f0.L.xa, f0.a, f0.b).reverse().forEach(q => pts.push(q));          // 첫 줄 바깥 가장자리 (끝 → 시작)
+    rows.forEach(r => pts.push([r.a, r.L.xc]));                              // 시작 쪽 경계
+    along(fn.L.xb, fn.a, fn.b).forEach(q => pts.push(q));                    // 마지막 줄 바깥 가장자리 (시작 → 끝)
+    for (let i = rows.length - 1; i >= 0; i--) pts.push([rows[i].b, rows[i].L.xc]);   // 끝 쪽 경계
     anyHidden = true; pctx.beginPath();
     pts.forEach(([t, x], i) => { const p = P(t, x); i ? pctx.lineTo(p[0], p[1]) : pctx.moveTo(p[0], p[1]); });
     pctx.closePath(); pctx.fill();
