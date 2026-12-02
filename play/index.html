@@ -1209,6 +1209,12 @@ function totalText() {
 /* ---------- 렌더러와 장면 ---------- */
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+{ // 휴대폰에서 백그라운드에 갔다 오면 그래픽 메모리(WebGL)가 회수돼 화면이 검게·이상하게 보인다: 그런 일이 생기면 화면이 다시 보일 때 게임 페이지를 새로 불러온다 (스플래시가 나오고, 기록은 저장돼 있다)
+  let glLost = false;
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); glLost = true; if (!document.hidden) location.reload(); });
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (glLost || renderer.getContext().isContextLost())) location.reload(); });
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));
 // 색감: 영화식 톤 매핑(ACES)으로 밝은 곳이 부드럽게 눌리고 명암이 살아나게 한다. 주소에 ?look=old를 붙이면 예전 색감
 const LOOK_OLD = (() => { try { return new URLSearchParams(location.search).get('look') === 'old'; } catch (e) { return false; } })();
