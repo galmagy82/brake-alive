@@ -1150,8 +1150,8 @@ const SCENARIOS = [
       ...[20, 42, 60, 80, 100, 118, 140, 158, 176, 196, 214, 236, 252, 274, 292, 312, 330, 352].map((s, k) => ({ label: '주차된 차', parked: true, s, x: -5.6, v: 0, color: [0x6d6f73, 0x1f3a5f, 0x2b2f36, 0xb9b9b4, 0x5a4636][k % 5] })),
     ],
     peds: [
-      // 중앙선 위에 서 있는 사람: 짙은 회색 옷 (밤에 잘 안 보인다). 2단계에서 정해진 순간 내 차로 쪽으로 뛰어 건넌다
-      { label: '무단횡단 보행자', title: '야간 무단횡단 보행자 사고', s: 209, x0: -0.15, xEnd: 9.5, dir: 1, v: 3.2, runAt: { dist: 28 }, scale: 1, stay: true, coat: 0x2a2d33, pants: 0x1c1f24,
+      // 중앙선 위에 서 있는 사람: 검은 옷 (밤에 잘 안 보인다). 2단계에서 정해진 순간 내 차로 쪽으로 뛰어 건넌다
+      { label: '무단횡단 보행자', title: '야간 무단횡단 보행자 사고', s: 209, x0: -0.15, xEnd: 9.5, dir: 1, v: 3.2, runAt: { dist: 28 }, scale: 1, stay: true, coat: 0x141518, pants: 0x101114, body: 0x1a1b1e,
         standCap: '중앙선 위에 사람이 서 있습니다.', runCap: '중앙선 위에 서 있던 사람이 내 차로 쪽으로 뛰어 건넜습니다. 맞은편 버스 전조등에 눈이 부셔 잘 보이지 않았습니다.' },   // 주차된 차(200, 218) 사이로 건넌다
     ],
     lessons: [
@@ -3080,7 +3080,7 @@ function makePedModel() {
   // 땅 뚫림 검사용 뼈와 그 부위의 두께(반지름, m): 머리·손·팔꿈치·발·무릎·골반·가슴
   const probes = [['Head', 0.13], ['hand_l', 0.06], ['hand_r', 0.06], ['lowerarm_l', 0.06], ['lowerarm_r', 0.06], ['foot_l', 0.07], ['foot_r', 0.07], ['calf_l', 0.08], ['calf_r', 0.08], ['pelvis', 0.15], ['spine_03', 0.15]]
     .map(([n, r]) => [model.getObjectByName(n), r]).filter(([b]) => b);
-  return { outer, spin, body: g, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), coat: { color: coat }, pants: { color: pants }, isModel: true, mixer, acts, head, probes, cur: null, lastPh: NaN, moveT: -Infinity };
+  return { mat, matC: mat.color.clone(), outer, spin, body: g, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), coat: { color: coat }, pants: { color: pants }, isModel: true, mixer, acts, head, probes, cur: null, lastPh: NaN, moveT: -Infinity };
 }
 // 모델 자세: 걷는 거리(위상)로 걷기·뛰기 동작의 시각을 정한다 (리플레이에서도 똑같이 나오도록 시간이 아니라 위상으로)
 function pedModelPose(pm, i, ph, mode, t) {
@@ -4056,7 +4056,7 @@ function newRound() {
   G.peds = (SC.peds || []).map(d => ({ ...d, x: d.x0, phase: 0, fly: null, hitSpeed: 0, outT: null, cv: d.v }));
   pedPools.proc.concat(pedPools.model).forEach(m => m.outer.visible = false);
   pedMeshes = PED_GLTF && !LOOK_OLD && PED_MODEL_SCENES.includes(SC.id) ? pedPools.model : pedPools.proc;   // 3D 모델은 불러온 뒤, 정해진 시나리오에서만
-  G.peds.forEach((q, i) => { const m = pedMeshAt(i); m.outer.scale.setScalar(q.scale); if (m.head) m.head.scale.setScalar(q.scale < 0.8 ? 1.35 : 1); m.coat.color.setHex(q.coat ?? 0x5a6e8c); m.pants.color.setHex(q.pants ?? 0x2b2f36); });
+  G.peds.forEach((q, i) => { const m = pedMeshAt(i); m.outer.scale.setScalar(q.scale); if (m.head) m.head.scale.setScalar(q.scale < 0.8 ? 1.35 : 1); m.coat.color.setHex(q.coat ?? 0x5a6e8c); m.pants.color.setHex(q.pants ?? 0x2b2f36); if (m.mat) { if (q.body !== undefined) m.mat.color.setHex(q.body); else m.mat.color.copy(m.matC); } });   // body: 3D 마네킹 몸 색 (19 검은 옷). 없으면 원래 밝은 회색
   pedMeshes.forEach((m, i) => {   // 비틀거리는 사람 머리 위의 '몽롱함' 표시 (빙글빙글 도는 소용돌이와 별)
     const on = !!(G.peds[i] && G.peds[i].stg);
     if (on && !m.dizzy) { m.dizzy = new THREE.Sprite(new THREE.SpriteMaterial({ map: DIZZY_TEX, transparent: true, depthWrite: false })); m.dizzy.scale.set(0.75, 0.75, 1); m.dizzy.position.y = 2.1; m.outer.add(m.dizzy); }
