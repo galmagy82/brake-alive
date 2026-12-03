@@ -1539,7 +1539,8 @@ function tunnelEnv(ps) {
   const T = R.tunnel, inside = !!T && state !== 'replay' && ps > T.s0 && ps < T.s1 - 0.5;   // 리플레이는 바깥 밝기로
   if (tunnelExit) tunnelExit.visible = inside;
   if (tunnelMouth) tunnelMouth.visible = !!T && state !== 'replay' && ps <= T.s0;   // 바깥에서만 입구 안이 까맣게
-  if (inside === envIn) return; envIn = inside;
+  const envKey = String(inside) + (state === 'replay' ? 'R' : '');   // 리플레이로 바뀌면 다시 정한다 (19 밤: 리플레이는 더 밝게)
+  if (envKey === envIn) return; envIn = envKey;
   const noon = SC.daylight === 'noon', night = SC.daylight === 'night';
   scene.background = noon ? NOON_SKY : night ? NIGHT_SKY : DUSK_SKY; sun.visible = !noon && !night;
   sunLight.color.setHex(noon ? 0xfff6e8 : 0xffc08a);
@@ -1547,8 +1548,9 @@ function tunnelEnv(ps) {
     hemiLight.color.setHex(0xffa860); hemiLight.groundColor.setHex(0x2a1a10); hemiLight.intensity = 0.32; sunLight.intensity = 0.04;
     scene.fog.color.setHex(0x1c140d); scene.fog.near = 25; scene.fog.far = 420;
   } else if (night) {   // 밤 (19): 아주 어둡고 푸르스름한 달빛, 가까운 곳만 보이도록 짙은 안개
-    hemiLight.color.setHex(0x8fa3c7); hemiLight.groundColor.setHex(0x0e1116); hemiLight.intensity = 0.2; sunLight.color.setHex(0x9fb3d6); sunLight.intensity = 0.12;
-    scene.fog.color.setHex(0x090c13); scene.fog.near = 40; scene.fog.far = 330;
+    const rp = state === 'replay';   // 리플레이: 밤 분위기는 남기고 2~2.5배 밝게, 안개는 멀리 (무엇이 어디 있었는지 보이게)
+    hemiLight.color.setHex(0x8fa3c7); hemiLight.groundColor.setHex(0x0e1116); hemiLight.intensity = rp ? 0.5 : 0.2; sunLight.color.setHex(0x9fb3d6); sunLight.intensity = rp ? 0.3 : 0.12;
+    scene.fog.color.setHex(0x090c13); scene.fog.near = rp ? 90 : 40; scene.fog.far = rp ? 650 : 330;
   } else if (noon) {   // 한낮
     hemiLight.color.setHex(0xf4f8ff); hemiLight.groundColor.setHex(0x4d5f38); hemiLight.intensity = 1.0; sunLight.intensity = 0.95;
     scene.fog.color.setHex(0xc6d4e2); scene.fog.near = 220; scene.fog.far = 1500;
