@@ -1147,8 +1147,8 @@ const SCENARIOS = [
     oncoming: [
       // 앞차: 나보다 50m 앞에서 나와 같은 속도로 출발해 나처럼 가속한다 (무심코 따라가게). 사람이 뛰기 전에 그 옆을 먼저 지나간다
       { label: '앞차', fwd: true, pace: true, s: -50, x: 1.75, v: 16.7, color: 0x6d6f73 },
-      // 맞은편 1차로: 버스 앞에 30m 간격으로 승용차 두 대 (전조등)
-      { label: '맞은편 차', s: 303, x: -1.75, v: 12, color: 0xb9b9b4 }, { label: '맞은편 차', s: 273, x: -1.75, v: 12, color: 0x2b2f36 },
+      // 맞은편 1차로: 버스 앞에 80m 간격으로 승용차 두 대 (전조등)
+      { label: '맞은편 차', s: 253, x: -1.75, v: 12, color: 0xb9b9b4 }, { label: '맞은편 차', s: 173, x: -1.75, v: 12, color: 0x2b2f36 },
       // 내 쪽 2차로 주차된 차 (보도 쪽에 붙여 14~22m 간격)
       ...[-88, -70, -50, -30, -12, 8, 30, 48, 66, 88, 104, 126, 144, 160, 182, 200, 218, 240, 256, 278, 296, 318, 336, 358].map((s, k) => ({ label: '주차된 차', fwd: true, parked: true, s, x: 5.6, v: 0, color: [0x2b2f36, 0x6d6f73, 0x8a1f1f, 0x1f3a5f, 0xb9b9b4][k % 5] })),
       // 맞은편 2차로 주차된 차
@@ -2717,6 +2717,10 @@ function addHazard(car) {
   g.visible = false; car.inner.add(g); car.haz = g;
 }
 // 밤(19) 주차된(시동 꺼진) 차: 늘 밝게 칠해진 등·번호판 부품을 빛을 받아야 보이는 어두운 재질로 (전조등을 받을 때만 은은하게)
+function addTailGlow(car) {   // 밤: 앞서 가는 차 후미등의 붉은 빛 번짐
+  const D = car.dims || { L: 4.4, W: 1.8, tail: 0.82 };
+  [-1, 1].forEach(sg => { const hh = halo(1.1, 0.7); hh.material.color.setHex(0xff3a26); hh.position.set(sg * (D.W / 2 - 0.25), D.tail ?? 0.82, D.L / 2 + 0.12); car.inner.add(hh); });
+}
 function addHeadGlow(car) {
   const D = car.dims || { L: 4.4, W: 1.8, light: 0.76 };
   [-1, 1].forEach(sg => { const hh = halo(2.0, 0.95); hh.material.color.setHex(0xfff4dc); hh.position.set(sg * (D.W / 2 - 0.3), D.light ?? 0.76, -(D.L / 2 + 0.12)); car.inner.add(hh); });
@@ -4050,7 +4054,7 @@ function newRound() {
     cars: [], frames: [], events: [], flags: {}, end: null, hazard: null, camPitch: 0, yaw: 0, acc: 0 };
   const add = (s, v, hazard, x, color, dark, model) => { const c = { s, v, x: x ?? -1.75, active: !hazard, isHazard: !!hazard, idx: G.cars.length }; G.cars.push(c); carMeshes.push(makeCar(color ?? [0xb9b9b4, 0x7a2a2a, 0x3c4a3e, 0xd0b04a][c.idx % 4], !dark, model)); return c; };   // dark: 시동 꺼진 차 (전조등 없음)
   SC.oncoming.forEach((o, k) => {
-    const c = add(o.s, o.v, !!SC.oncomingHazard || !!o.hazard, o.x, o.color, !!o.parked, o.model); c.active = true; if (o.parked) { c.parked = true; if (SC.daylight === 'night') dimCarLights(carMeshes[c.idx]); } else if (SC.daylight === 'night' && !o.fwd) addHeadGlow(carMeshes[c.idx]);   // 밤: 달려오는 맞은편 차는 전조등 빛 번짐 if (k === 0 && SC.oncomingHazard) G.hazard = c;
+    const c = add(o.s, o.v, !!SC.oncomingHazard || !!o.hazard, o.x, o.color, !!o.parked, o.model); c.active = true; if (o.parked) { c.parked = true; if (SC.daylight === 'night') dimCarLights(carMeshes[c.idx]); } else if (SC.daylight === 'night') (o.fwd ? addTailGlow : addHeadGlow)(carMeshes[c.idx]);   // 밤: 달려오는 맞은편 차는 전조등 빛 번짐 if (k === 0 && SC.oncomingHazard) G.hazard = c;
     if (o.label) c.label = o.label;
     if (o.turn) { Object.assign(c, { turn: o.turn, u: 0, s0: o.s, x0: c.x, v1: o.v, yaw: 0 }); addBlinker(carMeshes[c.idx]); }
     if (o.cross) Object.assign(c, { cross: true, yaw: -Math.PI / 2 });
