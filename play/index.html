@@ -1156,7 +1156,7 @@ const SCENARIOS = [
     ],
     peds: [
       // 중앙선 위에 서 있는 사람: 검은 옷 (밤에 잘 안 보인다). 2단계에서 정해진 순간 내 차로 쪽으로 뛰어 건넌다
-      { label: '무단횡단 보행자', title: '야간 무단횡단 보행자 사고', s: 209, x0: -0.15, xEnd: 9.5, dir: 1, v: 3.2, runAt: { dist: 28 }, scale: 1, stay: true, coat: 0x141518, pants: 0x101114, body: 0x0c0c0e,   // 무광 검은 옷: 전조등을 받아도 진한 회색까지만
+      { label: '무단횡단 보행자', title: '야간 무단횡단 보행자 사고', s: 209, x0: -0.15, xEnd: 9.5, dir: 1, v: 3.2, runAt: { dist: 28, delay: 0.2 }, scale: 1, stay: true, coat: 0x141518, pants: 0x101114, body: 0x0c0c0e,   // 무광 검은 옷: 전조등을 받아도 진한 회색까지만
        
         standCap: '중앙선 위에 사람이 서 있습니다.', runCap: '중앙선 위에 서 있던 사람이 내 차로 쪽으로 뛰어 건넜습니다. 맞은편 버스 전조등에 눈이 부셔 잘 보이지 않았습니다.' },   // 주차된 차(200, 218) 사이로 건넌다
     ],
@@ -3264,7 +3264,11 @@ function walkPeds(dt) {
   const allOn = G.peds.every(q => q.fly || reached(q));
   G.peds.forEach(q => {
   if (q.fly) return;
-  if (q.runAt && q.runT === undefined) { if (G.p.s < q.s - q.runAt.dist) return; q.runT = G.t; ev('pedRun', { idx: G.peds.indexOf(q) }); }   // 19: 내 차가 dist m 앞까지 오면 뛰기 시작한다
+  if (q.runAt && q.runT === undefined) {   // 19: 내 차가 dist m 앞까지 오면, delay초 뒤 뛰기 시작한다
+    if (q.runT0 === undefined) { if (G.p.s < q.s - q.runAt.dist) return; q.runT0 = G.t; }
+    if (G.t < q.runT0 + (q.runAt.delay || 0)) return;
+    q.runT = G.t; ev('pedRun', { idx: G.peds.indexOf(q) });
+  }   // 19: 내 차가 dist m 앞까지 오면 뛰기 시작한다
   if (q.startAt && G.t < q.startAt) return;
   if (q.alongS) {   // 16: 길(보도)을 따라 s 방향으로 움직인다 (dir +1: +s, -1: -s), sEnd에서 멈춘다
     if (q.slow && !G.ch) { const S = q.slow; q.cv = Math.min(q.v, q.s < S.s ? Math.sqrt(S.v * S.v + 2 * S.dec * (S.s - q.s)) : S.v); }   // 16: 횡단보도 들머리(S.s)에 닿을 때 S.v가 되도록 줄이고, 그 뒤로는 천천히
