@@ -4780,7 +4780,7 @@ function carFault() {   // { me: {pct, chart, base}, [상대 id]: {...} } 또는
 }
 function pedFault(q) {   // 보행자 한 사람: { car: 차 과실 %, chart, base } 또는 null
   const t = q.hitT ?? G.end.t;
-  if (SC.daylight === 'night' && !R.crosswalk) return { car: 80, chart: '보23', base: true };   // 19: 횡단보도 없는 곳 무단횡단 (기본 차 80 : 보행자 20)
+  if (SC.daylight === 'night' && !R.crosswalk) return { car: 65, chart: '보23', base: false };   // 19: 보23(부근이 아닌 곳 횡단) 기본 차 80 : 보행자 20에 야간 +10, 보행자 급진입 +5 → 차 65 : 보행자 35
   if (q.alongS) return q.kick ? { car: 60, chart: 'PM', base: true } : q.bike ? null : { car: 100, chart: '보13', base: false };   // 16 전동킥보드: 인도를 달리던 PM vs 인도를 가로질러 우회전하던 차 = 차 60 : PM 40 (손해보험협회 PM 기준, 2021 사전 예고). 서 있던 내 차에 부딪힌 경우도 같은 값 (사용자 결정)   // 16: 골목 입구 횡단보도 보행자 (킥보드 도표는 아직 확인 못 함)
   if (SC.xsig) {   // 신호 있는 횡단보도 (11)
     const X = SC.xsig, entry = Math.abs(q.x0) > R.half ? (q.startAt || 0) + (Math.abs(q.x0) - R.half) / (q.cv ?? q.v) : (q.startAt || 0);
