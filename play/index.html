@@ -484,6 +484,7 @@ Object.assign(EN, {"야간 무단횡단": "Jaywalking at night", "도심 왕복 
 Object.assign(EN, {"버스": "bus", "중앙선 위에 서 있던 사람이 내 차로 쪽으로 뛰어 건넜습니다. 맞은편 버스 전조등에 눈이 부셔 잘 보이지 않았습니다.": "The person standing on the centre line ran across into my lane. The oncoming bus's headlights dazzled me, so I could barely see them."});
 Object.assign(EN, {"중앙선 위에 사람이 서 있습니다.": "Someone is standing on the centre line."});
 Object.assign(EN, {"앞차": "car ahead"});
+Object.assign(EN, {"앞차의 유턴": "The car ahead U-turns", "도심 왕복 6차로 · 횡단보도 앞 유턴 구간 · 오후 5시 30분": "City road, 6 lanes · U-turn zone before a crosswalk · 5:30 pm", "유턴 구간 근처에서 바깥 차로 쪽으로 벌리는 차는 차로를 바꾸는 것이 아니라 크게 돌려는 것일 수 있습니다.": "Near a U-turn zone, a car drifting toward the next lane may not be changing lanes; it may be swinging wide to turn.", "앞차가 빠진 빈자리로 서둘러 들어가지 말고, 앞차의 깜빡이와 바퀴 방향을 끝까지 봅니다.": "Don't rush into the gap the car ahead leaves. Keep watching its indicators and wheels."});
 const L = (ko, ...a) => {   // 영어: EN 표에서 찾는다. '보행자(어른) 2'처럼 끝에 번호가 붙은 이름은 번호 앞까지만 찾는다
   let t = ko;
   if (LANG === 'en' && typeof ko === 'string') { t = EN[ko]; if (t === undefined) { const m = ko.match(/^(.*?)(\s*\d+)$/); t = m && (EN[m[1]] ?? EN[m[1] + ' ']) !== undefined ? (EN[m[1]] ?? EN[m[1] + ' ']).trimEnd() + ' ' + m[2].trim() : ko; } }
@@ -1170,10 +1171,40 @@ const SCENARIOS = [
     video: { on: '무단횡단 보행자', no: 6230, url: 'https://www.youtube.com/shorts/u0UTCdSlLJM' },   // 무단횡단 보행자와 처음 부딪혔을 때만 결과 창에 링크 (사용자 지정)
     replay: 'plan', sightLines: false,
   },
-  { id: '20', title: '노란불 교차로' },
-  { id: '21', title: '스쿨존 골목' },
-  { id: '22', title: '운전 중 메시지' },
-  { id: '23', title: '빗길 커브' },
+  {
+    id: '20', title: '앞차의 유턴', ready: true,
+    info: '도심 왕복 6차로 · 횡단보도 앞 유턴 구간 · 오후 5시 30분',
+    mission: { time: 35 },
+    // 11과 같은 왕복 6차로. 나는 1차로. 230m 앞 신호 있는 횡단보도는 처음부터 차량 빨간불이라 2·3차로 차들이 정지선 앞에 줄지어 서 있다.
+    // 정지선 앞 195~222m는 유턴 구간 (중앙선이 흰 점선). 1단계: 앞차(80m 앞)는 1차로 정지선에 선다. 2단계에서 바깥으로 벌렸다가 유턴하게 바꾼다
+    road: { type: 'city4', lanes: 3, half: 10.5, flat: 14, xMin: 0.9, xMax: 9.6, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 330, crosswalk: 230, uturnZone: { s0: 195, s1: 222 } },
+    // 신호 일정(초): 처음부터 차량 빨간불, 보행자 녹색 0~18 (15부터 깜빡임), 차량 녹색 20 (사용자가 맞춘다)
+    xsig: { yellowAt: -2, redAt: -1, pedOn: 0, pedFlash: 15.0, pedOff: 18.0, greenAt: 20.0 },
+    player: { s: 0, v: 13.9, x: 1.75 },   // 1차로, 시속 50km
+    launch: { boost: 1.5, time: 2.0 },
+    truck: { type: 'truck', label: '화물차', parked: true, s: 5000, x: 40, up: 0, flat: 0, down: 0, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
+    oncoming: [
+      // 앞차: 나보다 80m 앞에서 같은 속도로 출발해 나처럼 가속하다가 1차로 정지선 앞에 선다 (1단계)
+      { label: '앞차', fwd: true, s: 80, x: 1.75, v: 13.9, color: 0x7a2a2a, laneStop: { stopS: 222.4, dec: 3, pace: 1 } },
+      // 2·3차로: 빨간불에 정지선 앞에 줄지어 서 있는 차들 (약 7.5m 간격)
+      ...[222.4, 215.0, 207.5, 200.1, 192.6, 185.0].map((s, k) => ({ label: '2차로 차', fwd: true, s, x: 5.25, v: 12, startAt: 20.0 + k * 0.9, acc: 2.5, color: [0xb9b9b4, 0x3c4a3e, 0x2b2f36, 0xd0b04a, 0x8e8e88, 0x24324f][k] })),
+      ...[222.0, 214.4, 206.9, 199.3, 191.8].map((s, k) => ({ label: '3차로 차', fwd: true, s, x: 8.75, v: 12, startAt: 20.3 + k * 0.9, acc: 2.5, color: [0x2b2f36, 0x6d6f73, 0xb9b9b4, 0x7a2a2a, 0x3c4a3e][k] })),
+      // 맞은편: 횡단보도 건너편 정지선에서 신호를 기다리는 차들
+      ...[[-1.75, 237.6], [-5.25, 238.0], [-8.75, 237.8], [-1.75, 245.0], [-5.25, 245.6], [-8.75, 245.3]].map(([x, s]) => ({ label: '맞은편 차', s, v: 0, x })),
+    ],
+    lessons: [
+      '유턴 구간 근처에서 바깥 차로 쪽으로 벌리는 차는 차로를 바꾸는 것이 아니라 크게 돌려는 것일 수 있습니다.',
+      '앞차가 빠진 빈자리로 서둘러 들어가지 말고, 앞차의 깜빡이와 바퀴 방향을 끝까지 봅니다.',
+    ],
+    thumb: { s: 150, x: 1.75, lead: 222 },
+    hint: '누르고 있는 동안 왼쪽·오른쪽으로 움직이고, 떼면 그 자리를 유지합니다.',
+    replay: 'plan', sightLines: false,
+  },
+  { id: '21', title: '노란불 교차로' },
+  { id: '22', title: '스쿨존 골목' },
+  { id: '23', title: '운전 중 메시지' },
+  { id: '24', title: '빗길 커브' },
 ];
 let SC = SCENARIOS[0], R = SC.road, MISSION_T = SC.mission.time;
 const V_MAX = 50;                        // 최고속도 180km/h (m/s)
