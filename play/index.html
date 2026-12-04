@@ -1177,7 +1177,7 @@ const SCENARIOS = [
   {
     id: '20', title: '앞차의 유턴', ready: true,
     info: '도심 왕복 6차로 · 횡단보도 앞 유턴 구간 · 오후 5시 30분',
-    mission: { time: 35 },
+    mission: { time: 25 },
     // 11과 같은 왕복 6차로. 나는 1차로. 230m 앞 신호 있는 횡단보도는 처음부터 차량 빨간불이라 2·3차로 차들이 정지선 앞에 줄지어 서 있다.
     // 정지선 앞 195~222m는 유턴 구간 (중앙선이 흰 점선). 1단계: 앞차(80m 앞)는 1차로 정지선에 선다. 2단계에서 바깥으로 벌렸다가 유턴하게 바꾼다
     road: { type: 'city4', lanes: 3, half: 10.5, flat: 14, xMin: -9.6, xMax: 9.6, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
@@ -1198,7 +1198,9 @@ const SCENARIOS = [
       { label: '3차로 차', fwd: true, s: 130, x: 8.75, v: 13.9, color: 0x2b2f36, laneStop: { stopS: 222.0, dec: 4, pace: 1, goAt: 16.3 } },
       { label: '3차로 차', fwd: true, s: 112, x: 8.75, v: 13.9, color: 0xb9b9b4, laneStop: { stopS: 206.9, dec: 4, pace: 1, goAt: 17.2 } },
       // 맞은편: 횡단보도 건너편 정지선에서 신호를 기다리는 차들
-      ...[[-1.75, 237.6, 0xb9b9b4], [-8.75, 237.8, 0x3c4a3e], [-5.25, 245.6, 0xb9b9b4]].map(([x, s, color]) => ({ label: '맞은편 차', s, v: 0, x, color })),   // 사진에서 표시한 세 대(앞줄 가운데, 뒷줄 양쪽)는 뺐다. 색은 원래 보이던 대로
+      ...[[-1.75, 237.6, 0xb9b9b4], [-8.75, 237.8, 0x3c4a3e], ].map(([x, s, color]) => ({ label: '맞은편 차', s, v: 0, x, color })),
+      // 맞은편 2차로: 정지선 50m 뒤에서 시속 40km로 오다가 감속해 횡단보도 건너편 정지선 앞(238m)에 선다
+      { label: '맞은편 차', s: 288, x: -5.25, v: 11, color: 0xb9b9b4, onStop: { s: 238.0, dec: 2.5 } },   // 사진에서 표시한 세 대(앞줄 가운데, 뒷줄 양쪽)는 뺐다. 색은 원래 보이던 대로
     ],
     peds: [
       // 보행자 녹색불(-4~14초)에 건너는 사람들. 녹색불이 4초 전부터 켜져 있어 세 명은 이미 건너는 중이고, 두 명은 조금 뒤 출발. 모두 14초쯤 다 건넌다
@@ -3525,6 +3527,7 @@ function chainStep(dt) {
       if (b.car && b.car.alleyOut) {   // 16 골목 차: 사고가 나도 부딪히지 않았다면 원래대로 입구 횡단보도 앞에서 서 있는다
         b.vs = 0; b.wr = 0; b.vx = -Math.min(-Math.min(0, b.vx), Math.sqrt(2 * 3 * Math.max(0, b.x - b.car.alleyOut.stopX)));
       }
+      if (b.car && b.car.onStop) b.vs = -Math.min(Math.max(0, -b.vs), Math.sqrt(2 * b.car.onStop.dec * Math.max(0, b.s - b.car.onStop.s)));   // 20: 맞은편 차도 서려던 곳에 선다
       if (b.car && b.car.laneStop) { const Q = b.car.laneStop, st = Q.goAt != null && G.t >= Q.goAt ? 1e6 : Q.stopS; b.vs = Math.min(b.vs, Math.sqrt(2 * Q.dec * Math.max(0, st - b.s))); }   // 15·20: 정해진 곳에 서는 차는 사고가 나도 (부딪히지 않았다면) 그 자리까지만 가서 선다
       const lTo = b.laneTo ?? (b.car ? b.car.laneTo : undefined);   // 17 트레일러는 앞차라 b.laneTo
       if (lTo !== undefined) {
@@ -4166,7 +4169,8 @@ function newRound() {
     if (o.fu) { Object.assign(c, { fu: o.fu, vp: o.v, u: 0, turning: false, yaw: 0 }); addBlinker(carMeshes[c.idx]); }   // 20: 바깥으로 벌렸다가 유턴하는 앞차   // 유턴 직전 왼쪽 깜빡이
     if (o.merge) { Object.assign(c, { fwd: true, merge: true, u: o.u0, cutAt: o.cutAt, cutV: o.cutV, cutA: o.cutA, laneTo: 5.25 + XI() }); Object.assign(c, mergePos(c.u)); }
     if (o.alleyCut) Object.assign(c, { fwd: true, alleyCut: o.alleyCut, yaw: Math.PI / 2, v: 0, laneTo: 1.75 });   // 15: 골목에서 머리를 내민 차 (큰길 쪽 -x를 보고 서 있다)
-    if (o.laneStop) Object.assign(c, { laneStop: o.laneStop, vp: o.v });   // 나처럼 가속하다 정해진 곳에 서는 차
+    if (o.laneStop) Object.assign(c, { laneStop: o.laneStop, vp: o.v });
+    if (o.onStop) c.onStop = o.onStop;   // 나처럼 가속하다 정해진 곳에 서는 차
     if (o.pace) c.pace = o.pace;   // 14: 나처럼 계속 가속한다 (내가 브레이크를 밟지 않으면 나란히)
     if (o.exitCut) Object.assign(c, { fwd: true, exitCut: o.exitCut, yaw: 0, laneTo: 5.25 + XI() });
     if (o.exitQ) Object.assign(c, { fwd: true, exitQ: o.exitQ, vT: o.v, vp: o.v, yaw: 0 });   // 14: 출구로 가다 멈추는 3차로 차   // 14: 분기점에서 갈매기 무늬를 가로질러 끼어드는 차 (깜빡이 없음)
@@ -4452,7 +4456,7 @@ function step(dt) {
     else if (c.queue) {   // 녹색불이 켜지고, 가로질러 달려오는 차가 모두 지나간 뒤 출발한다
       if (!c.go && G.t >= SC.signal.greenAt && !G.cars.some(r => r.cross && r.active && r.x > -9)) c.go = true;
       if (c.go) { c.v = Math.min(c.vT, c.v + c.queue.acc * dt); c.s -= c.v * dt; }
-    } else c.s -= c.v * dt; if (c.s < p.s - 300) c.active = false; });
+    } else { if (c.onStop) c.v = Math.min(c.v, Math.sqrt(2 * c.onStop.dec * Math.max(0, c.s - c.onStop.s))); c.s -= c.v * dt; } if (c.s < p.s - 300) c.active = false; });   // onStop: 맞은편 차가 감속해 정해진 곳(s)에 선다 (20)
   // 브레이크등 (모든 차 공통): 초당 0.5m/s 넘게 줄거나 서 있으면 켠다. 일정한 서행·가속에는 끈다. 끊겨도 0.3초는 켜 둔다 (깜빡임 방지)
   G.cars.forEach(c => brakeState(c, c.active ? c.v : NaN, dt, c.parked));
   brakeState(tr, tr.v, dt, SC.truck.parked && !SC.truck.goAfterPed);   // 앞차: 진짜 주차된 차는 끄고, 신호 대기(11 버스)는 켠다
