@@ -2131,7 +2131,6 @@ function buildRoad() {
       ribbon(white, ix + HW + 3.2, ix + HW + 3.6, -HW + 0.1, -0.3, 0.02, 0.4);  // 맞은편 정지선
       ribbon(white, ix + 0.3, ix + HW - 0.1, HW + 3.0, HW + 3.4, 0.02, 0.4);    // 가로 도로 정지선 (양쪽)
       ribbon(white, ix - HW + 0.1, ix - 0.3, -HW - 3.4, -HW - 3.0, 0.02, 0.4);
-      if (CR) [[A - CR, A], [B, B + CR]].forEach(([p0, p1]) => { ribbon(asphalt, p0, p1, HW + 0.2, HW + 0.2 + CR, 0, CR); ribbon(asphalt, p0, p1, -HW - 0.2 - CR, -HW - 0.2, 0, CR); });   // 09: 둥근 모서리 바깥은 차도
     }
     if (walk.length) ribbonMesh(walk, new THREE.MeshLambertMaterial({ color: 0x777674, map: WALK_TEX }));
     if (!LOOK_OLD && walk.length) curbFaces(walk);   // 인도 옆면(연석): 떠 보이지 않게
@@ -2366,7 +2365,15 @@ function buildIntersectionProps() {
   if (CR) {   // 09: 교차로 네 모서리 인도를 반지름 CR로 둥글게 (폭 2.8m 1/4 고리 인도 + 둥근 연석 옆면)
     const lm = new THREE.MeshLambertMaterial({ color: 0xd8d8d0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     const wm = new THREE.MeshLambertMaterial({ color: 0x777674, map: WALK_TEX }), cm = lambert(0x8f8c86), A = ix - HW - 0.2, B = ix + HW + 0.2, cx = HW + 0.2 + CR;
+    const am = new THREE.MeshLambertMaterial({ color: 0x33363b, map: ASPHALT_TEX });
     [[cx, A - CR, Math.PI / 2, Math.PI], [cx, B + CR, Math.PI, 3 * Math.PI / 2], [-cx, A - CR, 0, Math.PI / 2], [-cx, B + CR, 3 * Math.PI / 2, 0]].forEach(([x, cs, a0, c0]) => {
+      {   // 둥근 연석과 원래 모서리 사이만 차도로 (인도 뒤쪽은 덮지 않는다)
+        const ux = Math.sign(Math.cos(a0 + Math.PI / 4)), us = Math.sign(Math.sin(a0 + Math.PI / 4)), sh = new THREE.Shape();
+        const f1 = Math.atan2(us, 0), f2 = ux > 0 ? 0 : (us > 0 ? Math.PI : -Math.PI);
+        sh.moveTo(ux * CR, 0); sh.lineTo(ux * CR, us * CR); sh.lineTo(0, us * CR);
+        for (let i = 1; i <= 16; i++) { const f = f1 + (f2 - f1) * i / 16; sh.lineTo(CR * Math.cos(f), CR * Math.sin(f)); }
+        const g = new THREE.Mesh(new THREE.ShapeGeometry(sh), am); g.rotation.x = -Math.PI / 2; g.position.set(x, 0, -cs); world.add(g);
+      }
       const d = new THREE.Mesh(new THREE.RingGeometry(CR - 2.8, CR, 20, 1, a0, Math.PI / 2), wm); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.15, -cs); world.add(d);
       const k = new THREE.Mesh(new THREE.CylinderGeometry(CR, CR, 0.15, 20, 1, true, c0, Math.PI / 2), cm); k.position.set(x, 0.075, -cs); world.add(k);
       const ln = new THREE.Mesh(new THREE.RingGeometry(CR + 0.25, CR + 0.4, 24, 1, a0, Math.PI / 2), lm); ln.rotation.x = -Math.PI / 2; ln.position.set(x, h(cs) + 0.02, -cs); world.add(ln);   // 가장자리 흰 선 (곡선)
