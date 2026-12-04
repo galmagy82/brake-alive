@@ -1203,12 +1203,12 @@ const SCENARIOS = [
       { label: '맞은편 차', s: 288, x: -5.25, v: 11, color: 0xb9b9b4, onStop: { s: 238.0, dec: 2.5, goAt: 16.6, vT: 12, acc: 2.5 } },   // 사진에서 표시한 세 대(앞줄 가운데, 뒷줄 양쪽)는 뺐다. 색은 원래 보이던 대로
     ],
     peds: [
-      // 보행자 녹색불(-4~14초)에 건너는 사람들. 녹색불이 4초 전부터 켜져 있어 세 명은 이미 건너는 중이고, 두 명은 조금 뒤 출발. 모두 14초쯤 다 건넌다
-      { label: '보행자 1', s: 229.2, x0: 8.5, xEnd: -12.5, dir: -1, v: 1.5, startAt: 0, scale: 1, stay: true, walk: true },
-      { label: '보행자 2', s: 230.6, x0: 6.0, xEnd: -12.9, dir: -1, v: 1.35, startAt: 0, scale: 1, stay: true, walk: true },
-      { label: '보행자 3', s: 229.8, x0: 13.2, xEnd: -13.2, dir: -1, v: 1.9, startAt: 0.5, scale: 1, stay: true, walk: true },
-      { label: '보행자 4', s: 230.3, x0: -7.7, xEnd: 12.6, dir: 1, v: 1.45, startAt: 0, scale: 1, stay: true, walk: true },
-      { label: '보행자 5', s: 229.5, x0: -13.0, xEnd: 13.0, dir: 1, v: 1.9, startAt: 1.0, scale: 1, stay: true, walk: true },
+      // 보행자 녹색불(-4~14초)에 건너는 사람들. 녹색불이 4초 전부터 켜져 있어 세 명은 이미 건너는 중이고, 두 명은 조금 뒤 출발. 모두 14초쯤 다 건넌다. 건넌 뒤에는 인도를 따라 위(thenAlong 1)나 아래(-1)로 걸어간다
+      { label: '보행자 1', s: 229.2, x0: 8.5, xEnd: -12.5, dir: -1, v: 1.5, startAt: 0, scale: 1, stay: true, walk: true, thenAlong: 1 },
+      { label: '보행자 2', s: 230.6, x0: 6.0, xEnd: -12.9, dir: -1, v: 1.35, startAt: 0, scale: 1, stay: true, walk: true, thenAlong: -1 },
+      { label: '보행자 3', s: 229.8, x0: 13.2, xEnd: -13.2, dir: -1, v: 1.9, startAt: 0.5, scale: 1, stay: true, walk: true, thenAlong: -1 },
+      { label: '보행자 4', s: 230.3, x0: -7.7, xEnd: 12.6, dir: 1, v: 1.45, startAt: 0, scale: 1, stay: true, walk: true, thenAlong: 1 },
+      { label: '보행자 5', s: 229.5, x0: -13.0, xEnd: 13.0, dir: 1, v: 1.9, startAt: 1.0, scale: 1, stay: true, walk: true, thenAlong: -1 },
     ],
     capPedSeen: true, noSeenLine: true,
     pedTitle: '횡단보도 보행자 사고',
@@ -3387,6 +3387,7 @@ function walkPeds(dt) {
     }
     return;
   }
+  if (reached(q) && q.thenAlong && !q.alongS) { q.x = endOf(q); q.alongS = true; q.dir = q.thenAlong; q.sEnd = q.s + q.thenAlong * 300; return; }   // 20: 다 건너면 인도를 따라 위(+1)나 아래(-1)로 걸어간다
   if (reached(q) && q.returnAfter && !q.returned) {   // 건넌 뒤 잠시 서 있다가 왔던 쪽으로 다시 뛰어간다
     q.x = endOf(q); if (q.arrT == null) q.arrT = G.t;
     if (G.t - q.arrT >= q.returnAfter) { q.dir = -(q.dir || 1); q.xEnd = q.x0; q.returned = true; }
