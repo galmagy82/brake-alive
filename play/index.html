@@ -1158,7 +1158,7 @@ const SCENARIOS = [
     ],
     peds: [
       // 중앙선 위에 서 있는 사람: 검은 옷 (밤에 잘 안 보인다). 2단계에서 정해진 순간 내 차로 쪽으로 뛰어 건넌다
-      { label: '무단횡단 보행자', title: '야간 무단횡단 보행자 사고', s: 209, x0: -0.15, xEnd: 9.5, dir: 1, v: 3.2, runAt: { dist: 28, delay: 0.2 }, scale: 1, stay: true, coat: 0x141518, pants: 0x101114, body: 0x0c0c0e,   // 무광 검은 옷: 전조등을 받아도 진한 회색까지만
+      { label: '무단횡단 보행자', title: '야간 무단횡단 보행자 사고', s: 209, x0: -0.15, xEnd: 9.5, dir: 1, v: 3.2, runAt: { dist: 28, delay: 0.2 }, scale: 1, stay: true, coat: 0x141518, pants: 0x101114, bodyColor: 0x0c0c0e,   // 무광 검은 옷: 전조등을 받아도 진한 회색까지만
        
         standCap: '중앙선 위에 사람이 서 있습니다.', runCap: '중앙선 위에 서 있던 사람이 내 차로 쪽으로 뛰어 건넜습니다. 맞은편 버스 전조등에 눈이 부셔 잘 보이지 않았습니다.' },   // 주차된 차(200, 218) 사이로 건넌다
     ],
@@ -4159,7 +4159,7 @@ function newRound() {
   G.peds = (SC.peds || []).map(d => ({ ...d, x: d.x0, phase: 0, fly: null, hitSpeed: 0, outT: null, cv: d.v }));
   pedPools.proc.concat(pedPools.model).forEach(m => m.outer.visible = false);
   pedMeshes = PED_GLTF && !LOOK_OLD && PED_MODEL_SCENES.includes(SC.id) ? pedPools.model : pedPools.proc;   // 3D 모델은 불러온 뒤, 정해진 시나리오에서만
-  G.peds.forEach((q, i) => { const m = pedMeshAt(i); m.outer.scale.setScalar(q.scale); if (m.head) m.head.scale.setScalar(q.scale < 0.8 ? 1.35 : 1); m.coat.color.setHex(q.coat ?? 0x5a6e8c); m.pants.color.setHex(q.pants ?? 0x2b2f36); if (m.mat) { if (q.body !== undefined) m.mat.color.setHex(q.body); else m.mat.color.copy(m.matC); } });   // body: 3D 마네킹 몸 색 (19 검은 옷). 없으면 원래 밝은 회색
+  G.peds.forEach((q, i) => { const m = pedMeshAt(i); m.outer.scale.setScalar(q.scale); if (m.head) m.head.scale.setScalar(q.scale < 0.8 ? 1.35 : 1); m.coat.color.setHex(q.coat ?? 0x5a6e8c); m.pants.color.setHex(q.pants ?? 0x2b2f36); if (m.mat) { if (q.bodyColor !== undefined) m.mat.color.setHex(q.bodyColor); else m.mat.color.copy(m.matC); } });   // bodyColor: 3D 마네킹 몸 색 (19 검은 옷). 없으면 원래 밝은 회색 (body는 결과 설명 글이라 쓰지 않는다)
   pedMeshes.forEach((m, i) => {   // 비틀거리는 사람 머리 위의 '몽롱함' 표시 (빙글빙글 도는 소용돌이와 별)
     const on = !!(G.peds[i] && G.peds[i].stg);
     if (on && !m.dizzy) { m.dizzy = new THREE.Sprite(new THREE.SpriteMaterial({ map: DIZZY_TEX, transparent: true, depthWrite: false })); m.dizzy.scale.set(0.75, 0.75, 1); m.dizzy.position.y = 2.1; m.outer.add(m.dizzy); }
