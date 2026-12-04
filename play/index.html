@@ -1189,8 +1189,8 @@ const SCENARIOS = [
     truck: { type: 'truck', label: '화물차', parked: true, s: 5000, x: 40, up: 0, flat: 0, down: 0, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
     oncoming: [
       // 앞차: 나보다 50m 앞(150m)에서 같은 속도로 출발해 나처럼 가속하다가, 유턴 지점(S0) 앞에서 dec로 줄여 vt까지.
-      // sw0~sw1 사이(2차로 두 번째 정지 차 뒤의 빈 곳)에서 2차로 쪽 선을 밟을 만큼(toX) 오른쪽으로 벌리고, blinkS에서야 왼쪽 깜빡이를 켠 뒤 S0에서 반지름 R로 크게 돌아 유턴한다
-      { label: '앞차', fwd: true, s: 150, x: 1.75, v: 13.9, color: 0x7a2a2a, fu: { pace: 1, sw0: 180, sw1: 197, toX: 2.9, blinkS: 199, S0: 204, vt: 3.0, dec: 2.5, R: 4.5, v2: 11, a2: 2.0 } },
+      // sw0~sw1 사이(2차로 두 번째 정지 차 뒤의 빈 곳)에서 돌기 직전 짧고 급하게 2차로에 반쯤 걸치도록(toX) 오른쪽으로 벌리고 (벌리기가 끝나는 S0에서 바로 유턴), blinkS에서야 왼쪽 깜빡이를 켠 뒤 S0에서 반지름 R로 크게 돌아 유턴한다
+      { label: '앞차', fwd: true, s: 150, x: 1.75, v: 13.9, color: 0x7a2a2a, fu: { pace: 1, sw0: 196, sw1: 204, toX: 3.6, blinkS: 199, S0: 204, vt: 3.0, dec: 2.5, R: 4.5, v2: 11, a2: 2.0 } },
       // 2·3차로: 빨간불에 정지선 앞에 서 있는 차들 (약 7.5m 간격). 2차로는 두 대뿐이라 그 뒤(212m 앞쪽)는 비어 있다
       ...[222.4, 215.0].map((s, k) => ({ label: '2차로 차', fwd: true, s, x: 5.25, v: 12, startAt: 20.0 + k * 0.9, acc: 2.5, color: [0xb9b9b4, 0x3c4a3e, 0x2b2f36, 0xd0b04a, 0x8e8e88, 0x24324f][k] })),
       ...[222.0, 214.4, 206.9, 199.3, 191.8].map((s, k) => ({ label: '3차로 차', fwd: true, s, x: 8.75, v: 12, startAt: 20.3 + k * 0.9, acc: 2.5, color: [0x2b2f36, 0x6d6f73, 0xb9b9b4, 0x7a2a2a, 0x3c4a3e][k] })),
