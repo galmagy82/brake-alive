@@ -4544,7 +4544,7 @@ function headlights(f) {
   if (on !== !!HEAD_BEAM.parent) { if (on) scene.add(HEAD_BEAM, HEAD_SPOT, HEAD_SPOT.target); else scene.remove(HEAD_BEAM, HEAD_SPOT, HEAD_SPOT.target); }
   if (!on) return;
   const yw = f.py || 0, c = Math.cos(yw), sn = Math.sin(yw), P = (d, y, r = 0) => wpos(f.ps + c * d + sn * r, (f.px || 0) - sn * d + c * r, h(f.ps) + y);
-  HEAD_BEAM.position.copy(P(23, 0.04, 2));   // 판 가운데를 오른쪽으로 2m (오른쪽이 넓은 빛) HEAD_BEAM.rotation.y = yw - wyaw(f.ps);
+  HEAD_BEAM.position.copy(P(23, 0.04, 2)); HEAD_BEAM.rotation.y = yw - wyaw(f.ps);   // 판 가운데를 오른쪽으로 2m (오른쪽이 넓은 빛)
   HEAD_SPOT.position.copy(P(2.2, 0.75)); HEAD_SPOT.target.position.copy(P(40, 0));
 }
 const _gv = new THREE.Vector3();
