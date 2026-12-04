@@ -486,6 +486,7 @@ Object.assign(EN, {"중앙선 위에 사람이 서 있습니다.": "Someone is s
 Object.assign(EN, {"앞차": "car ahead"});
 Object.assign(EN, {"앞차의 유턴": "The car ahead U-turns", "도심 왕복 6차로 · 횡단보도 앞 유턴 구간 · 오후 5시 30분": "City road, 6 lanes · U-turn zone before a crosswalk · 5:30 pm", "유턴 구간 근처에서 바깥 차로 쪽으로 벌리는 차는 차로를 바꾸는 것이 아니라 크게 돌려는 것일 수 있습니다.": "Near a U-turn zone, a car drifting toward the next lane may not be changing lanes; it may be swinging wide to turn.", "앞차가 빠진 빈자리로 서둘러 들어가지 말고, 앞차의 깜빡이와 바퀴 방향을 끝까지 봅니다.": "Don't rush into the gap the car ahead leaves. Keep watching its indicators and wheels."});
 Object.assign(EN, {"유턴하는 앞차와 충돌": "Collision with the car ahead U-turning", "앞차가 2차로 쪽으로 벌린 것은 차로를 바꾸려던 것이 아니라 크게 돌아 유턴하려던 것이었습니다. 왼쪽 깜빡이는 돌기 직전에야 켜졌습니다.": "The car ahead drifted toward lane 2 not to change lanes but to swing wide for a U-turn. Its left indicator came on only just before it turned.", "앞차가 속도를 줄이며 2차로 쪽으로 벌립니다.": "The car ahead slows and drifts toward lane 2.", "앞차가 뒤늦게 왼쪽 깜빡이를 켭니다.": "The car ahead turns on its left indicator late.", "앞차가 크게 돌며 유턴을 시작합니다.": "The car ahead swings wide and starts a U-turn.", "신호 대기 줄 앞은 어차피 멈춰야 하는 곳입니다. 앞차와 거리를 두고 천천히 다가가면 갑자기 돌아도 설 수 있습니다.": "You have to stop at the queue anyway. Approach slowly with a gap, and you can stop even if the car ahead suddenly turns."});
+Object.assign(EN, {"횡단보도 보행자 사고": "Crosswalk pedestrian crash", "빨간불에 정지선을 넘어, 보행자 녹색불에 횡단보도를 건너던 사람과 부딪혔습니다.": "You crossed the stop line on red and hit someone crossing on the pedestrian green."});
 const L = (ko, ...a) => {   // 영어: EN 표에서 찾는다. '보행자(어른) 2'처럼 끝에 번호가 붙은 이름은 번호 앞까지만 찾는다
   let t = ko;
   if (LANG === 'en' && typeof ko === 'string') { t = EN[ko]; if (t === undefined) { const m = ko.match(/^(.*?)(\s*\d+)$/); t = m && (EN[m[1]] ?? EN[m[1] + ' ']) !== undefined ? (EN[m[1]] ?? EN[m[1] + ' ']).trimEnd() + ' ' + m[2].trim() : ko; } }
@@ -1183,19 +1184,30 @@ const SCENARIOS = [
       zoneStart: -1e4, zoneEnd: 1e4, goal: 330, crosswalk: 230, uturnZone: { s0: 195, s1: 222 }, uturnArrow: true },
     // 신호 일정(초): 처음부터 차량 빨간불, 보행자 녹색 0~18 (15부터 깜빡임), 차량 녹색 20 (사용자가 맞춘다)
     xsig: { yellowAt: -2, redAt: -1, pedOn: 0, pedFlash: 15.0, pedOff: 18.0, greenAt: 20.0 },
-    player: { s: 0, v: 13.9, x: 1.75 },   // 1차로, 시속 50km
+    player: { s: 100, v: 13.9, x: 1.75 },   // 1차로, 시속 50km. 출발점을 횡단보도 쪽으로 100m 당김 (0 → 100)
     launch: { boost: 1.5, time: 2.0 },
     truck: { type: 'truck', label: '화물차', parked: true, s: 5000, x: 40, up: 0, flat: 0, down: 0, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
     oncoming: [
-      // 앞차: 나보다 80m 앞에서 같은 속도로 출발해 나처럼 가속하다가, 유턴 지점(S0) 앞에서 dec로 줄여 vt까지.
+      // 앞차: 나보다 50m 앞(150m)에서 같은 속도로 출발해 나처럼 가속하다가, 유턴 지점(S0) 앞에서 dec로 줄여 vt까지.
       // sw0~sw1 사이(2차로 두 번째 정지 차 뒤의 빈 곳)에서 2차로 쪽 선을 밟을 만큼(toX) 오른쪽으로 벌리고, blinkS에서야 왼쪽 깜빡이를 켠 뒤 S0에서 반지름 R로 크게 돌아 유턴한다
-      { label: '앞차', fwd: true, s: 80, x: 1.75, v: 13.9, color: 0x7a2a2a, fu: { pace: 1, sw0: 180, sw1: 197, toX: 2.9, blinkS: 199, S0: 204, vt: 3.0, dec: 2.5, R: 4.5, v2: 11, a2: 2.0 } },
+      { label: '앞차', fwd: true, s: 150, x: 1.75, v: 13.9, color: 0x7a2a2a, fu: { pace: 1, sw0: 180, sw1: 197, toX: 2.9, blinkS: 199, S0: 204, vt: 3.0, dec: 2.5, R: 4.5, v2: 11, a2: 2.0 } },
       // 2·3차로: 빨간불에 정지선 앞에 서 있는 차들 (약 7.5m 간격). 2차로는 두 대뿐이라 그 뒤(212m 앞쪽)는 비어 있다
       ...[222.4, 215.0].map((s, k) => ({ label: '2차로 차', fwd: true, s, x: 5.25, v: 12, startAt: 20.0 + k * 0.9, acc: 2.5, color: [0xb9b9b4, 0x3c4a3e, 0x2b2f36, 0xd0b04a, 0x8e8e88, 0x24324f][k] })),
       ...[222.0, 214.4, 206.9, 199.3, 191.8].map((s, k) => ({ label: '3차로 차', fwd: true, s, x: 8.75, v: 12, startAt: 20.3 + k * 0.9, acc: 2.5, color: [0x2b2f36, 0x6d6f73, 0xb9b9b4, 0x7a2a2a, 0x3c4a3e][k] })),
       // 맞은편: 횡단보도 건너편 정지선에서 신호를 기다리는 차들
       ...[[-1.75, 237.6], [-5.25, 238.0], [-8.75, 237.8], [-1.75, 245.0], [-5.25, 245.6], [-8.75, 245.3]].map(([x, s]) => ({ label: '맞은편 차', s, v: 0, x })),
     ],
+    peds: [
+      // 보행자 녹색불(0~18초)에 양쪽에서 걸어서 건너는 사람들 (초속 1.3~1.6m)
+      { label: '보행자 1', s: 229.2, x0: 12.5, xEnd: -12.5, dir: -1, v: 1.5, startAt: 0.3, scale: 1, stay: true, walk: true },
+      { label: '보행자 2', s: 230.6, x0: 12.9, xEnd: -12.9, dir: -1, v: 1.35, startAt: 2.2, scale: 1, stay: true, walk: true },
+      { label: '보행자 3', s: 229.8, x0: 13.2, xEnd: -13.2, dir: -1, v: 1.6, startAt: 5.0, scale: 1, stay: true, walk: true },
+      { label: '보행자 4', s: 230.3, x0: -12.6, xEnd: 12.6, dir: 1, v: 1.45, startAt: 0.8, scale: 1, stay: true, walk: true },
+      { label: '보행자 5', s: 229.5, x0: -13.0, xEnd: 13.0, dir: 1, v: 1.3, startAt: 3.6, scale: 1, stay: true, walk: true },
+    ],
+    capPedSeen: true, noSeenLine: true,
+    pedTitle: '횡단보도 보행자 사고',
+    pedBody: '빨간불에 정지선을 넘어, 보행자 녹색불에 횡단보도를 건너던 사람과 부딪혔습니다.',
     lessons: [
       '유턴 구간 근처에서 바깥 차로 쪽으로 벌리는 차는 차로를 바꾸는 것이 아니라 크게 돌려는 것일 수 있습니다.',
       '앞차가 빠진 빈자리로 서둘러 들어가지 말고, 앞차의 깜빡이와 바퀴 방향을 끝까지 봅니다.',
@@ -3151,7 +3163,7 @@ function makePedOld() {   // 예전 나무토막 인형 (?look=old). 보행자: 
 const pedPools = { proc: [], model: [] };
 let pedMeshes = pedPools.proc;
 // 3D 사람 모델: Quaternius Universal Animation Library의 마네킹 (CC0). assets/ped.glb = 모델 + 동작 4개만 남긴 가벼운 파일
-const PED_MODEL_SCENES = ['02', '06', '11', '16', '19'];   // 3D 사람 모델을 쓰는 시나리오
+const PED_MODEL_SCENES = ['02', '06', '11', '16', '19', '20'];   // 3D 사람 모델을 쓰는 시나리오
 let PED_GLTF = null;
 try {
   if (!LOOK_OLD && THREE.GLTFLoader && THREE.SkeletonUtils) new THREE.GLTFLoader().load('/assets/ped.glb', g => { PED_GLTF = g; }, undefined, () => {});
