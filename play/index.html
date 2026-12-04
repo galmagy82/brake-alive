@@ -774,7 +774,7 @@ const SCENARIOS = [
     // 나는 오른쪽 가로 도로에서 와서 교차로(100m)에서 큰길로 우회전한다 (자동으로 돈다. 브레이크만 된다)
     // 내 쪽 신호는 빨간불(우회전은 가능), 큰길 맞은편은 빨간불 + 좌회전 화살표 → 맞은편 1차로의 차가 유턴해 내 쪽 2차로까지 넘어온다
     road: { type: 'city4', half: 7.0, flat: 10.5, xMin: -6.3, xMax: 6.3, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 262.25, intersection: 100, crossCars: false, leftArrow: true,
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 262.25, intersection: 100, crossCars: false, leftArrow: true, cornerR: 5,   // cornerR: 교차로 네 모서리 인도를 반지름 5m로 둥글게
       // 유턴 구간: 맞은편 정지선에서 15~35m 뒤 (사용자 조정). 이 구간의 중앙선은 노란 실선 대신 흰 점선
       uturnZone: { s0: 125.4, s1: 145.4 } },
     // path: 가로 도로 2차로(교차로 100+5.25)를 따라 40m 다가와, 가로 4.5m × 세로 3.5m 타원으로 자동 우회전해 큰길 2차로(x 5.25)로 (사용자 결정)
@@ -1996,6 +1996,7 @@ function buildRoad() {
     const SR = R.sideRoad;   // 15: 오른쪽 골목
     if (R.noWalk) {   // 도시고속도로: 보도 대신 포장된 갓길 (오른쪽은 출구가 갈라지는 곳까지)
       ribbon(asphalt, -320, 1720, -HW - 2.5, -HW - 0.2, 0); ribbon(asphalt, -320, E ? E.s0 : 1720, HW + 0.2, HW + 2.5, 0);
+    } else if (ix && R.cornerR) { [[-HW - 3, -HW - 0.2], [HW + 0.2, HW + 3]].forEach(([a, b]) => { ribbon(walk, -320, gapA - R.cornerR, a, b, 0.15); ribbon(walk, gapB + R.cornerR, 1720, a, b, 0.15); });   // 09: 둥근 모서리 앞에서 끊는다
     } else { along(walk, -HW - 3, -HW - 0.2, 0.15); M ? alongR(walk, HW + 0.2, HW + 3, 0.15, 2, M.s0 - M.len * Math.cos(M.ang) - 4, M.s1 + M.taper) : SR ? alongR(walk, HW + 0.2, HW + 3, 0.15, 2, SR.s - SR.w / 2 - (SR.round || 0), SR.s + SR.w / 2 + (SR.round || 0)) : along(walk, HW + 0.2, HW + 3, 0.15); }   // 보도 (15: 골목 입구는 끊는다)
     along(white, -HW + 0.05, -HW + 0.2, 0.02); E ? ribbon(white, -320, E.s0, HW - 0.2, HW - 0.05, 0.02) : M ? alongR(white, HW - 0.2, HW - 0.05, 0.02, 2, M.s0, M.s1) : SR ? alongR(white, HW - 0.2, HW - 0.05, 0.02, 2, SR.s - SR.w / 2 - (SR.round || 0), SR.s + SR.w / 2 + (SR.round || 0)) : along(white, HW - 0.2, HW - 0.05, 0.02);
     if (SR) ribbon(asphalt, SR.s - SR.w / 2, SR.s + SR.w / 2, HW + 0.2, HW + SR.len, 0, SR.w);   // 15: 골목 바닥
@@ -2113,8 +2114,10 @@ function buildRoad() {
     if (ix) {   // 가로지르는 왕복 4차로 (교차로)
       const A = ix - HW - 0.2, B = ix + HW + 0.2, far = 320;
       ribbon(asphalt, A, B, -far, -HW - 0.2, 0, 2); ribbon(asphalt, A, B, HW + 0.2, far, 0, 2);
+      const CR = R.cornerR || 0;
       [[-far, -HW - 0.2], [HW + 0.2, far]].forEach(([x0, x1]) => {
-        ribbon(walk, A - 2.8, A, x0, x1, 0.15, 0.7); ribbon(walk, B, B + 2.8, x0, x1, 0.15, 0.7);   // 가로 도로 보도
+        const w0 = x0 < 0 ? x0 : x0 + CR, w1 = x0 < 0 ? x1 - CR : x1;   // 둥근 모서리만큼 가로 도로 보도를 줄인다
+        ribbon(walk, A - 2.8, A, w0, w1, 0.15, 0.7); ribbon(walk, B, B + 2.8, w0, w1, 0.15, 0.7);   // 가로 도로 보도
         ribbon(yellow, ix - 0.24, ix - 0.1, x0, x1, 0.02, 0.14); ribbon(yellow, ix + 0.1, ix + 0.24, x0, x1, 0.02, 0.14);   // 가로 도로 중앙선
         ribbon(white, A + 0.05, A + 0.2, x0, x1, 0.02, 0.15); ribbon(white, B - 0.2, B - 0.05, x0, x1, 0.02, 0.15);
       });
@@ -2126,6 +2129,7 @@ function buildRoad() {
       ribbon(white, ix + HW + 3.2, ix + HW + 3.6, -HW + 0.1, -0.3, 0.02, 0.4);  // 맞은편 정지선
       ribbon(white, ix + 0.3, ix + HW - 0.1, HW + 3.0, HW + 3.4, 0.02, 0.4);    // 가로 도로 정지선 (양쪽)
       ribbon(white, ix - HW + 0.1, ix - 0.3, -HW - 3.4, -HW - 3.0, 0.02, 0.4);
+      if (CR) [[A - CR, A], [B, B + CR]].forEach(([p0, p1]) => { ribbon(asphalt, p0, p1, HW + 0.2, HW + 0.2 + CR, 0, CR); ribbon(asphalt, p0, p1, -HW - 0.2 - CR, -HW - 0.2, 0, CR); });   // 09: 둥근 모서리 바깥은 차도
     }
     if (walk.length) ribbonMesh(walk, new THREE.MeshLambertMaterial({ color: 0x777674, map: WALK_TEX }));
     if (!LOOK_OLD && walk.length) curbFaces(walk);   // 인도 옆면(연석): 떠 보이지 않게
@@ -2355,8 +2359,15 @@ function trafficLight(s, x, yaw, lit, unprotected, role) {
   placeOnRoad(grp, s, x, h(s), yaw); world.add(grp);
 }
 function buildIntersectionProps() {
-  const ix = R.intersection, HW = R.half, c = HW + 1.4, up = !!R.unprotected;
+  const ix = R.intersection, HW = R.half, CR = R.cornerR || 0, c = CR ? HW + 0.2 + CR - (CR - 1.4) * Math.SQRT1_2 : HW + 1.4, up = !!R.unprotected;   // 둥근 모서리면 신호등을 둥근 인도 위(연석에서 1.4m 안쪽)로
   LIGHTS = [];
+  if (CR) {   // 09: 교차로 네 모서리 인도를 반지름 CR로 둥글게 (폭 2.8m 1/4 고리 인도 + 둥근 연석 옆면)
+    const wm = new THREE.MeshLambertMaterial({ color: 0x777674, map: WALK_TEX }), cm = lambert(0x8f8c86), A = ix - HW - 0.2, B = ix + HW + 0.2, cx = HW + 0.2 + CR;
+    [[cx, A - CR, Math.PI / 2, Math.PI], [cx, B + CR, Math.PI, 3 * Math.PI / 2], [-cx, A - CR, 0, Math.PI / 2], [-cx, B + CR, 3 * Math.PI / 2, 0]].forEach(([x, cs, a0, c0]) => {
+      const d = new THREE.Mesh(new THREE.RingGeometry(CR - 2.8, CR, 20, 1, a0, Math.PI / 2), wm); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.15, -cs); world.add(d);
+      const k = new THREE.Mesh(new THREE.CylinderGeometry(CR, CR, 0.15, 20, 1, true, c0, Math.PI / 2), cm); k.position.set(x, 0.075, -cs); world.add(k);
+    });
+  }
   trafficLight(ix + c, c, 0, 'green', up, 'main');               // 나를 보는 신호 (건너편 오른쪽 모서리)
   trafficLight(ix - c, -c, Math.PI, 'green', up, 'main');        // 맞은편 차를 보는 신호
   trafficLight(ix - c, c, -Math.PI / 2, 'red', false, 'cross');  // 가로 도로(왼쪽에서 오는 차)를 보는 신호
@@ -3376,6 +3387,7 @@ function walkH(s, x) {
   if (R.type !== 'city4' || R.noWalk) return 0;
   const ax = Math.abs(x), HW = R.half; if (ax <= HW + 0.2 || ax > HW + 3) return 0;
   if (R.intersection && Math.abs(s - R.intersection) < HW + 0.2) return 0;
+  if (R.intersection && R.cornerR) { const CR = R.cornerR, d = Math.abs(s - R.intersection) - HW - 0.2; if (d < CR) { const r = Math.hypot(CR - d, HW + 0.2 + CR - ax); if (ax < HW + 0.2 + CR && (r > CR || r < CR - 2.8)) return 0; } }   // 09: 둥근 모서리 바깥(차도)
   const M = R.merge; if (M && x > 0 && s > M.s0 - M.len * Math.cos(M.ang) - 4 && s < M.s1 + M.taper) return 0;
   const SR = R.sideRoad; if (SR && x > 0 && Math.abs(s - SR.s) < SR.w / 2) return 0;   // 15: 골목 입구 (인도 끊김)
   if (sideCorner(s, x)) return 0;   // 16: 둥근 모서리
