@@ -3525,6 +3525,7 @@ function chainStep(dt) {
       if (b.car && b.car.alleyOut) {   // 16 골목 차: 사고가 나도 부딪히지 않았다면 원래대로 입구 횡단보도 앞에서 서 있는다
         b.vs = 0; b.wr = 0; b.vx = -Math.min(-Math.min(0, b.vx), Math.sqrt(2 * 3 * Math.max(0, b.x - b.car.alleyOut.stopX)));
       }
+      if (b.car && b.car.laneStop) { const Q = b.car.laneStop, st = Q.goAt != null && G.t >= Q.goAt ? 1e6 : Q.stopS; b.vs = Math.min(b.vs, Math.sqrt(2 * Q.dec * Math.max(0, st - b.s))); }   // 15·20: 정해진 곳에 서는 차는 사고가 나도 (부딪히지 않았다면) 그 자리까지만 가서 선다
       const lTo = b.laneTo ?? (b.car ? b.car.laneTo : undefined);   // 17 트레일러는 앞차라 b.laneTo
       if (lTo !== undefined) {
         const sp = Math.hypot(b.vs, b.vx), wantVx = clamp((lTo - b.x) * 1.2, -2.5, 2.5) * Math.min(1, sp / 3);
