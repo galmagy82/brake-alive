@@ -485,6 +485,7 @@ Object.assign(EN, {"버스": "bus", "중앙선 위에 서 있던 사람이 내 �
 Object.assign(EN, {"중앙선 위에 사람이 서 있습니다.": "Someone is standing on the centre line."});
 Object.assign(EN, {"앞차": "car ahead"});
 Object.assign(EN, {"앞차의 유턴": "The car ahead U-turns", "도심 왕복 6차로 · 횡단보도 앞 유턴 구간 · 오후 5시 30분": "City road, 6 lanes · U-turn zone before a crosswalk · 5:30 pm", "유턴 구간 근처에서 바깥 차로 쪽으로 벌리는 차는 차로를 바꾸는 것이 아니라 크게 돌려는 것일 수 있습니다.": "Near a U-turn zone, a car drifting toward the next lane may not be changing lanes; it may be swinging wide to turn.", "앞차가 빠진 빈자리로 서둘러 들어가지 말고, 앞차의 깜빡이와 바퀴 방향을 끝까지 봅니다.": "Don't rush into the gap the car ahead leaves. Keep watching its indicators and wheels."});
+Object.assign(EN, {"유턴하는 앞차와 충돌": "Collision with the car ahead U-turning", "앞차가 2차로 쪽으로 벌린 것은 차로를 바꾸려던 것이 아니라 크게 돌아 유턴하려던 것이었습니다. 왼쪽 깜빡이는 돌기 직전에야 켜졌습니다.": "The car ahead drifted toward lane 2 not to change lanes but to swing wide for a U-turn. Its left indicator came on only just before it turned.", "앞차가 속도를 줄이며 2차로 쪽으로 벌립니다.": "The car ahead slows and drifts toward lane 2.", "앞차가 뒤늦게 왼쪽 깜빡이를 켭니다.": "The car ahead turns on its left indicator late.", "앞차가 크게 돌며 유턴을 시작합니다.": "The car ahead swings wide and starts a U-turn.", "신호 대기 줄 앞은 어차피 멈춰야 하는 곳입니다. 앞차와 거리를 두고 천천히 다가가면 갑자기 돌아도 설 수 있습니다.": "You have to stop at the queue anyway. Approach slowly with a gap, and you can stop even if the car ahead suddenly turns."});
 const L = (ko, ...a) => {   // 영어: EN 표에서 찾는다. '보행자(어른) 2'처럼 끝에 번호가 붙은 이름은 번호 앞까지만 찾는다
   let t = ko;
   if (LANG === 'en' && typeof ko === 'string') { t = EN[ko]; if (t === undefined) { const m = ko.match(/^(.*?)(\s*\d+)$/); t = m && (EN[m[1]] ?? EN[m[1] + ' ']) !== undefined ? (EN[m[1]] ?? EN[m[1] + ' ']).trimEnd() + ' ' + m[2].trim() : ko; } }
@@ -1185,8 +1186,9 @@ const SCENARIOS = [
     launch: { boost: 1.5, time: 2.0 },
     truck: { type: 'truck', label: '화물차', parked: true, s: 5000, x: 40, up: 0, flat: 0, down: 0, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
     oncoming: [
-      // 앞차: 나보다 80m 앞에서 같은 속도로 출발해 나처럼 가속하다가 1차로 정지선 앞에 선다 (1단계)
-      { label: '앞차', fwd: true, s: 80, x: 1.75, v: 13.9, color: 0x7a2a2a, laneStop: { stopS: 222.4, dec: 3, pace: 1 } },
+      // 앞차: 나보다 80m 앞에서 같은 속도로 출발해 나처럼 가속하다가, 유턴 지점(S0) 앞에서 dec로 줄여 vt까지.
+      // sw0~sw1 사이에서 2차로 쪽 선을 밟을 만큼(toX) 오른쪽으로 벌리고, blinkS에서야 왼쪽 깜빡이를 켠 뒤 S0에서 반지름 R로 크게 돌아 유턴한다
+      { label: '앞차', fwd: true, s: 80, x: 1.75, v: 13.9, color: 0x7a2a2a, fu: { pace: 1, sw0: 188, sw1: 205, toX: 2.9, blinkS: 208, S0: 213, vt: 3.0, dec: 2.5, R: 4.5, v2: 11, a2: 2.0 } },
       // 2·3차로: 빨간불에 정지선 앞에 줄지어 서 있는 차들 (약 7.5m 간격)
       ...[222.4, 215.0, 207.5, 200.1, 192.6, 185.0].map((s, k) => ({ label: '2차로 차', fwd: true, s, x: 5.25, v: 12, startAt: 20.0 + k * 0.9, acc: 2.5, color: [0xb9b9b4, 0x3c4a3e, 0x2b2f36, 0xd0b04a, 0x8e8e88, 0x24324f][k] })),
       ...[222.0, 214.4, 206.9, 199.3, 191.8].map((s, k) => ({ label: '3차로 차', fwd: true, s, x: 8.75, v: 12, startAt: 20.3 + k * 0.9, acc: 2.5, color: [0x2b2f36, 0x6d6f73, 0xb9b9b4, 0x7a2a2a, 0x3c4a3e][k] })),
@@ -1196,6 +1198,7 @@ const SCENARIOS = [
     lessons: [
       '유턴 구간 근처에서 바깥 차로 쪽으로 벌리는 차는 차로를 바꾸는 것이 아니라 크게 돌려는 것일 수 있습니다.',
       '앞차가 빠진 빈자리로 서둘러 들어가지 말고, 앞차의 깜빡이와 바퀴 방향을 끝까지 봅니다.',
+      '신호 대기 줄 앞은 어차피 멈춰야 하는 곳입니다. 앞차와 거리를 두고 천천히 다가가면 갑자기 돌아도 설 수 있습니다.',
     ],
     thumb: { s: 150, x: 1.75, lead: 222 },
     hint: '누르고 있는 동안 왼쪽·오른쪽으로 움직이고, 떼면 그 자리를 유지합니다.',
@@ -4106,7 +4109,8 @@ function newRound() {
     if (o.appear != null && o.s > o.appear) Object.assign(c, { s: o.appear, active: false, wakeT: (o.s - o.appear) / o.v });   // appear: 이 위치에 닿는 시각에 나타난다 (그 앞 직선에서는 보이지 않는다)   // 앞차가 느리면 따라 느려진다
     if (o.jam) c.jam = true;
     if (o.startAt != null) Object.assign(c, { go0: o.startAt, acc: o.acc || 2.5, vT: o.v, v: 0 });   // 신호 대기: 정해진 시각(녹색불)에 출발                                        // 정체 줄의 차
-    if (o.uturn) { Object.assign(c, { uturn: o.uturn, u: 0, x0: c.x, yaw: 0, v1: o.v, turning: false }); addBlinker(carMeshes[c.idx]); }   // 유턴 직전 왼쪽 깜빡이
+    if (o.uturn) { Object.assign(c, { uturn: o.uturn, u: 0, x0: c.x, yaw: 0, v1: o.v, turning: false }); addBlinker(carMeshes[c.idx]); }
+    if (o.fu) { Object.assign(c, { fu: o.fu, vp: o.v, u: 0, turning: false, yaw: 0 }); addBlinker(carMeshes[c.idx]); }   // 20: 바깥으로 벌렸다가 유턴하는 앞차   // 유턴 직전 왼쪽 깜빡이
     if (o.merge) { Object.assign(c, { fwd: true, merge: true, u: o.u0, cutAt: o.cutAt, cutV: o.cutV, cutA: o.cutA, laneTo: 5.25 + XI() }); Object.assign(c, mergePos(c.u)); }
     if (o.alleyCut) Object.assign(c, { fwd: true, alleyCut: o.alleyCut, yaw: Math.PI / 2, v: 0, laneTo: 1.75 });   // 15: 골목에서 머리를 내민 차 (큰길 쪽 -x를 보고 서 있다)
     if (o.laneStop) Object.assign(c, { laneStop: o.laneStop, vp: o.v });   // 나처럼 가속하다 정해진 곳에 서는 차
@@ -4215,6 +4219,25 @@ function uturnMove(c, dt) {
   } else { c.v = c.u < arc ? U.vt : Math.min(U.v2, c.v + U.a2 * dt); c.u += c.v * dt; }
   if (c.u <= arc) { const ph = Math.PI + c.u / U.R; c.x = cx + U.R * Math.cos(ph); c.s = U.S0 + U.R * Math.sin(ph); c.yaw = c.u / U.R; }
   else { c.fwd = true; c.yaw = 0; c.x = cx + U.R; c.s = U.S0 + (c.u - arc); }
+}
+// 20: 같은 방향 앞차가 오른쪽으로 벌렸다가(sw0~sw1, x → toX) 왼쪽으로 크게 돌아 유턴한다. 위치와 속도는 정해져 있고 내 운전에 반응하지 않는다
+function fuMove(c, dt) {
+  const U = c.fu, arc = Math.PI * U.R;
+  if (!c.turning) {
+    c.vp = Math.min(V_MAX, c.vp + 4.2 * (1 - c.vp / (V_MAX * 1.08)) * (U.pace || 1) * dt);
+    const cap = Math.sqrt(U.vt * U.vt + 2 * U.dec * Math.max(0, U.S0 - c.s));
+    c.v = Math.min(c.vp, cap); c.brk = cap < c.vp - 0.05;
+    const x0 = c.x; c.s += c.v * dt;
+    const k = clamp((c.s - U.sw0) / (U.sw1 - U.sw0), 0, 1), sk = k * k * (3 - 2 * k);
+    c.x = 1.75 + (U.toX - 1.75) * sk; c.yaw = c.v * dt > 1e-4 ? -Math.atan((c.x - x0) / (c.v * dt)) : 0;
+    if (!c.swEv && c.s >= U.sw0) { c.swEv = true; ev('fuSwing', { idx: c.idx }); }
+    if (!c.blEv && c.s >= U.blinkS) { c.blEv = true; ev('fuBlink', { idx: c.idx }); }
+    if (c.s < U.S0) return;
+    c.turning = true; c.u = 0; c.xS = c.x; c.s = U.S0; c.brk = false; ev('fuTurn', { idx: c.idx });
+  }
+  c.v = c.u < arc ? U.vt : Math.min(U.v2, c.v + U.a2 * dt); c.u += c.v * dt;
+  if (c.u <= arc) { const th = c.u / U.R; c.x = c.xS - U.R * (1 - Math.cos(th)); c.s = U.S0 + U.R * Math.sin(th); c.yaw = th; }
+  else { c.x = c.xS - 2 * U.R; c.s = U.S0 - (c.u - arc); c.yaw = Math.PI; if (c.s < -150) c.active = false; }
 }
 function turnMove(c, dt) {
   const T = c.turn, L0 = c.s0 - T.s0, arc = T.r * Math.PI / 2, d = L0 - c.u;
@@ -4367,7 +4390,7 @@ function step(dt) {
   }
   if (G.bait) { const bt = G.bait, bl = slope(bt.s), bv = bl > 0.03 ? SC.bait.up : (bl < -0.03 ? SC.bait.down : SC.bait.flat); bt.v += (bv - bt.v) * Math.min(1, dt * 0.6); bt.s += bt.v * dt; }
   G.cars.forEach(c => { if (c.wakeT != null && G.t >= c.wakeT) { c.active = true; c.wakeT = null; } });
-  G.cars.forEach(c => { if (!c.active) return; if (c.uturn) uturnMove(c, dt); else if (c.turn) turnMove(c, dt); else if (c.alleyOut) { c.v = Math.min(c.v, Math.sqrt(2 * 3 * Math.max(0, c.x - c.alleyOut.stopX))); c.x -= c.v * dt; } else if (c.cross) { c.x -= c.v * dt; if (c.x < -150) c.active = false; } else if (c.merge) mergeMove(c, dt); else if (c.drop) dropMove(c, dt); else if (c.exitCut) exitCutMove(c, dt); else if (c.alleyCut) alleyCutMove(c, dt); else if (c.laneStop) { const Q = c.laneStop; c.vp = Math.min(V_MAX, c.vp + 4.2 * (1 - c.vp / (V_MAX * 1.08)) * (Q.pace || 1) * dt); let cap = Math.min(c.vp, Math.sqrt(2 * Q.dec * Math.max(0, Q.stopS - c.s)));
+  G.cars.forEach(c => { if (!c.active) return; if (c.fu) fuMove(c, dt); else if (c.uturn) uturnMove(c, dt); else if (c.turn) turnMove(c, dt); else if (c.alleyOut) { c.v = Math.min(c.v, Math.sqrt(2 * 3 * Math.max(0, c.x - c.alleyOut.stopX))); c.x -= c.v * dt; } else if (c.cross) { c.x -= c.v * dt; if (c.x < -150) c.active = false; } else if (c.merge) mergeMove(c, dt); else if (c.drop) dropMove(c, dt); else if (c.exitCut) exitCutMove(c, dt); else if (c.alleyCut) alleyCutMove(c, dt); else if (c.laneStop) { const Q = c.laneStop; c.vp = Math.min(V_MAX, c.vp + 4.2 * (1 - c.vp / (V_MAX * 1.08)) * (Q.pace || 1) * dt); let cap = Math.min(c.vp, Math.sqrt(2 * Q.dec * Math.max(0, Q.stopS - c.s)));
       if (Q.yield) { for (const o of G.cars) if (o !== c && o.active && o.fwd && o.x - c.x < 5 && o.x > (Q.clearX ?? c.x - 1.5) && o.s > c.s - 4) {   // 앞이나 차로로 들어오는 차에 양보 (8m 간격)
           const gap = o.s - c.s; cap = Math.min(cap, Math.max(0, o.v + (gap - 8) * 0.8));
           if (Q.caution) cap = Math.min(cap, 5 + Math.max(0, gap - 8) * 0.25);   // 머리를 내민 차에 다가가며 미리 감속 (70m 앞 시속 약 74km → 20m 앞 시속 약 29km)
@@ -4443,7 +4466,7 @@ function step(dt) {
   for (const c of G.cars) {
     if (!c.active) continue;
     const yw = c.yaw || 0, cy = Math.abs(Math.cos(yw)), sy = Math.abs(Math.sin(yw));   // 도는 차는 돌아간 만큼 차지하는 폭이 바뀐다
-    if (Math.abs(c.s - p.s) < CAR_HL * cy + CAR_HW * sy + 2.15 && Math.abs(c.x - p.x) < CAR_HL * sy + CAR_HW * cy + 0.85) return crash(c.uturn ? 'uturn' : c.turn ? 'turn' : c.cross ? 'runner' : c.merge ? 'merge' : c.drop ? 'drop' : c.exitCut ? 'exitcut' : c.alleyCut ? 'alleycut' : c.wreck ? 'wreck' : c.slowCar ? 'slow' : c.parked ? 'parked' : c.jam ? 'jam' : c.fwd ? 'lane' : 'head', c);
+    if (Math.abs(c.s - p.s) < CAR_HL * cy + CAR_HW * sy + 2.15 && Math.abs(c.x - p.x) < CAR_HL * sy + CAR_HW * cy + 0.85) return crash(c.fu ? 'aheadU' : c.uturn ? 'uturn' : c.turn ? 'turn' : c.cross ? 'runner' : c.merge ? 'merge' : c.drop ? 'drop' : c.exitCut ? 'exitcut' : c.alleyCut ? 'alleycut' : c.wreck ? 'wreck' : c.slowCar ? 'slow' : c.parked ? 'parked' : c.jam ? 'jam' : c.fwd ? 'lane' : 'head', c);
   }
 
   if (p.s >= R.goal || (p.path && p.path.goalU && p.u >= p.path.goalU)) finish();
@@ -4544,7 +4567,7 @@ function drawWorld(f, showPlayer) {
     }
     if (m.brakeGlow) m.brakeGlow.visible = false;
     if (m.blink) { const cy = f.cy ? f.cy[i] : 0, cxv = f.cx ? f.cx[i] : c.x;
-      const on = c.drop ? s >= c.drop.blinkS && cxv > 1.8 : c.uturn ? (cxv < 0 && s - c.uturn.S0 < (c.uturn.blink ?? 6)) || (cy > 0.02 && cy < Math.PI - 0.15) : cy < 1.45;
+      const on = c.fu ? s >= c.fu.blinkS && cy < Math.PI - 0.15 && !(cy === 0 && s < c.fu.blinkS) : c.drop ? s >= c.drop.blinkS && cxv > 1.8 : c.uturn ? (cxv < 0 && s - c.uturn.S0 < (c.uturn.blink ?? 6)) || (cy > 0.02 && cy < Math.PI - 0.15) : cy < 1.45;
       m.blink.visible = isFinite(s) && f.t >= 0 && on && Math.floor(f.t * 3) % 2 === 0; }
   });
   // 브레이크등 빛 번짐: 내 차에서 BRAKE_GLOW_R m 안, 가까운 BRAKE_GLOW_N대까지만 (많은 차가 한꺼번에 서도 그리기 부담이 늘지 않게)
@@ -4779,6 +4802,7 @@ function carFault() {   // { me: {pct, chart, base}, [상대 id]: {...} } 또는
   if (e.type === 'runner') return out(0, '차1-1', false);          // 녹색 직진 vs 신호위반 직진
   if (e.type === 'turn') return out(10, '차2-6', true);            // 녹색 직진 vs 비보호 좌회전
   if (e.type === 'uturn') return out(80, '차33-2', true);
+  if (e.type === 'aheadU') return null;   // 20: 같은 방향 앞차의 유턴 (공식 도표를 아직 확인하지 못해 표시하지 않는다)
   if (e.type === 'alleycut') return out(20, '차44-1', true);     // 도로가 아닌 곳(골목)에서 진입하는 차 vs 직진          // 우회전 vs 신호에 따른 유턴
   const fx = e.fx || {};   // 충돌 순간 위치 (crash에서 기록)
   if (car && car.wreck) return null;   // 17: 고속도로에 사고로 서 있던 차 추돌은 공식 도표를 아직 확인하지 못해 표시하지 않는다
@@ -5076,6 +5100,9 @@ function captionFor(e) {
     case 'mergeCut': return L('합류하던 차가 갑자기 속도를 올리며 2차로로 끼어들었습니다.') + (toCrash && end.type === 'merge' ? L(' 충돌까지 {0}초.', toCrash) : '');
     case 'stagger': { const q = G.peds[e.idx]; return L('길가를 걷던 사람이 차를 살피지 않고 길을 비스듬히 가로질러 건너갔습니다.') + (toCrash && end.type === 'ped' && q && q.hitSpeed ? L(' 충돌까지 {0}초.', toCrash) : ''); }
     case 'green': return L('신호가 녹색으로 바뀌었습니다.');
+    case 'fuSwing': return L('앞차가 속도를 줄이며 2차로 쪽으로 벌립니다.');
+    case 'fuBlink': return L('앞차가 뒤늦게 왼쪽 깜빡이를 켭니다.');
+    case 'fuTurn': return L('앞차가 크게 돌며 유턴을 시작합니다.') + (toCrash && end.type === 'aheadU' ? L(' 충돌까지 {0}초.', toCrash) : '');
     case 'alleyGo': return L('골목에서 머리를 내밀고 있던 차가 출발했습니다.');
     case 'alleyCross': return L('그 차가 3차로에 머물지 않고 차로들을 비스듬히 가로질러 1차로(좌회전 차로)로 향했습니다.') + (toCrash && end.type === 'alleycut' ? L(' 충돌까지 {0}초.', toCrash) : '');
     case 'exitSlow': return L('3차로 차가 분기점 앞에서 갑자기 속도를 줄였습니다.');
@@ -5437,6 +5464,9 @@ function showResult() {
     } else if (e.type === 'drop') {
       title = L('합류하는 차와 충돌'); sub = '';
       body = L(SC.dropBody) || '';
+    } else if (e.type === 'aheadU') {
+      title = L('유턴하는 앞차와 충돌'); sub = '';
+      body = L('앞차가 2차로 쪽으로 벌린 것은 차로를 바꾸려던 것이 아니라 크게 돌아 유턴하려던 것이었습니다. 왼쪽 깜빡이는 돌기 직전에야 켜졌습니다.');
     } else if (e.type === 'uturn') {
       title = L('유턴 차와 충돌'); sub = '';
       body = L('교차로를 지나자마자 있는 유턴 구간에서, 맞은편 차가 크게 돌아 내가 달리던 차로까지 넘어왔습니다.');
