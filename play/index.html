@@ -5714,7 +5714,8 @@ function showResult() {
         : L('STAGE {0} 클리어 · 다음은 STAGE {1}', CH.idx, CH.idx + 1);
       if (c === 'late' || c === 'late3') {   // 지각 시계 3개: 쓴 것은 노랗게, 이번에 쓴 것은 커졌다 돌아온다
         const box = document.createElement('span'); box.className = 'rt-late big'; box.append(L('지각'));
-        for (let k = 0; k < 3; k++) { const w = document.createElement('span'); w.style.display = 'inline-flex'; w.className = k < CH.strikes ? 'used' + (k === CH.strikes - 1 ? ' pop' : '') : ''; w.innerHTML = CLOCK_SVG; box.appendChild(w); }
+        for (let k = 0; k < 3; k++) { const w = document.createElement('span'); w.style.display = 'inline-flex'; w.className = k < CH.strikes - 1 ? 'used' : ''; w.innerHTML = CLOCK_SVG; box.appendChild(w);
+          if (k === CH.strikes - 1) setTimeout(() => { w.className = 'used pop'; }, 1500); }   // 이번 지각은 창이 뜨고 1.5초 뒤에 채워진다
         el.prepend(box);   // 시계 줄은 한 줄을 차지한다 (지각 3번 종료 문구는 그 아래)
       }
       $('chNext').textContent = over ? L('새 도전') : c === 'all' ? L('처음으로') : c === 'late' ? L('다시 도전 ▶') : L('다음 스테이지 ▶');
