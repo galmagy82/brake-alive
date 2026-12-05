@@ -4892,7 +4892,7 @@ function startRound() {
   $('mcCount').textContent = '3';
   G.intro = CH.on ? 0 : null;   // 도전 모드: 운전석 뒤 위쪽에서 운전석으로 내려앉는다 (1.4초)
   show('mcCtl', CH.on); if (CH.on) $('mcCtl').textContent = isTouch() ? L('브레이크 버튼 · ◀ ▶ 로 좌우 이동') : L('↓ 또는 Space 브레이크 · ← → 좌우 이동');
-  G.cd = 3; show('mcard', true); state = 'countdown';
+  G.cd = 3; show('mcard', !CH.on); state = 'countdown';   // 도전 모드: 운전석으로 다 내려앉은 뒤 카운트다운 카드가 나온다
 }
 function crash(type, car) {
   track('scenario_crash', { crash_type: type, speed_kmh: Math.round(G.p.v * 3.6) });
@@ -5959,7 +5959,7 @@ function loop(now) {
       drawWorld({ t: G.t, ps, px, ts, tx: L(pr && pr.tx, G.truck.x), ty: G.truck.yaw || 0, bs, cs, cx, cy, cb: G.cars.map(c => c.brk ? 1 : 0), tbk: G.truck.brk ? 1 : 0, pd, bk: bikeFrame() }, false); driveCamera(dt, ps, px, L(pr && pr.py, p.yaw || 0)); updateHUD(); drawNav(ps, px); engine(p.v, true); brakeSound(keys.down, p.v); curbSound(G.curb, p.v);   // cb: 브레이크등 (운전 중에도)
     }
   } else if (state === 'countdown') {
-    const p = G.p; G.cd -= dt;
+    const p = G.p; if (!(G.intro != null && G.intro < 1.4)) G.cd -= dt;   // 내려앉는 동안은 카운트다운이 흐르지 않는다
     drawWorld({ t: 0, ps: p.s, px: p.x, ts: G.truck.s, bs: G.bait ? G.bait.s : undefined, cs: G.cars.map(c => c.active ? c.s : NaN), cx: G.cars.map(c => c.x), cy: G.cars.map(c => c.yaw || 0), br: SC.signal ? 1 : 0, pd: pedFrame(), bk: bikeFrame() }, false); driveCamera(dt, p.s, p.x); engine(p.v * 0.3, true, 0.25);
     drawNav(p.s, p.x);
     if (G.intro != null && G.intro < 1.4) {   // 도전 모드 출발: 차 뒤 7m·위 4.5m에서 운전석으로 (앞쪽 멀리는 보이지 않을 만큼만)
@@ -5967,7 +5967,7 @@ function loop(now) {
       _ia.copy(camera.position); _iq.copy(camera.quaternion);
       wpos(p.s - 7 * fs, p.x - 7 * fx, h(p.s) + EYE + 4.5, _ib); camera.position.copy(_ib); camera.lookAt(wpos(p.s + 30 * fs, p.x + 30 * fx, h(p.s + 30 * fs) + 0.5, _cv)); _ibq.copy(camera.quaternion);
       camera.position.lerpVectors(_ib, _ia, e); camera.quaternion.copy(_ibq).slerp(_iq, e);
-      hood.visible = k >= 1; show('cockpit', k >= 1);
+      hood.visible = k >= 1; show('cockpit', k >= 1); if (k >= 1) show('mcard', true);
     }
     $('mcCount').textContent = Math.max(1, Math.ceil(G.cd));
     if (G.cd <= 0) { show('mcard', false); G.acc = 0; state = 'drive'; }
