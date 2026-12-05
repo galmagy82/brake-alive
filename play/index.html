@@ -5833,10 +5833,10 @@ function chStage() {   // 스테이지 사이: 가로 경로에서 차가 들썩
     road.appendChild(n); if (k === i) nextNode = n;
   }
   const car = document.createElement('div'); car.className = 'rt-car';
-  const late = document.createElement('div'); late.className = 'rt-late'; let popEl = null;   // 지각 기회: 차 위에 시계 3개 (쓴 것은 노랗게 채우고 빗금)
-  for (let k = 0; k < 3; k++) { const used = k < CH.strikes, w = document.createElement('span'); w.style.display = 'inline-flex'; w.className = used && !(CH.pop && k === CH.strikes - 1) ? 'used' : '';
+  const late = document.createElement('div'); late.className = 'rt-late';    // 지각 기회: 차 위에 시계 3개 (쓴 것은 노랗게 채우고 빗금)
+  for (let k = 0; k < 3; k++) { const used = k < CH.strikes, w = document.createElement('span'); w.style.display = 'inline-flex'; w.className = used ? 'used' + (CH.pop && k === CH.strikes - 1 ? ' pop' : '') : '';   // 쓴 지각은 처음부터 노랗게 (방금 쓴 것은 화면이 뜰 때 한 번 커졌다 돌아온다)
     w.innerHTML = '<svg viewBox="0 0 24 24"><circle class="cl" cx="12" cy="13" r="9"/><path class="hd" d="M12 13V8.5M12 13l3 2"/><path class="hd" d="M9 2.5h6"/><path class="sl" d="M5 20L19 6"/></svg>'; late.appendChild(w);
-    if (used && CH.pop && k === CH.strikes - 1) popEl = w; }
+  }
   CH.pop = false;
   const body = document.createElement('div'); body.className = 'body';
   body.innerHTML = '<svg viewBox="0 0 48 24" width="48" height="24"><path d="M3 17 L5 11 Q7 9 11 9 L17 4 Q19 3 23 3 L31 3 Q34 3 36 6 L40 10 Q45 11 45 15 L45 17 Z" fill="#4aa3ff"/><path d="M18 5 L24 4.5 L24 9 L13 9 Z M26 4.5 L31 4.5 Q33 5 35 9 L26 9 Z" fill="#0b1016" opacity=".7"/><circle cx="12" cy="18" r="3.6" fill="#0b1016" stroke="#cfd6de" stroke-width="1.6"/><circle cx="36" cy="18" r="3.6" fill="#0b1016" stroke="#cfd6de" stroke-width="1.6"/></svg>';
@@ -5853,7 +5853,7 @@ function chStage() {   // 스테이지 사이: 가로 경로에서 차가 들썩
   $('route').classList.remove('out'); goScreen('route');
   const tok = CH.rt = {}; let built = false, waited = false;
   const go = () => { if (CH.rt !== tok || !built || !waited) return; CH.rt = null; routeGo(); };
-  const arrive = () => { if (CH.rt !== tok) return; nextNode.classList.add('lit'); $('rtInfo').classList.add('on'); if (popEl) { popEl.className = 'used pop'; }
+  const arrive = () => { if (CH.rt !== tok) return; nextNode.classList.add('lit'); $('rtInfo').classList.add('on');
     setTimeout(() => { waited = true; go(); }, 3200); };   // 제목이 나온 뒤 3.2초 머문다
   requestAnimationFrame(() => requestAnimationFrame(() => {
     applyScenario(sc);   // 다음 장면을 먼저 짓는다 (짓는 동안 차는 출발점에 서 있다)
