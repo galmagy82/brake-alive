@@ -171,6 +171,14 @@ kbd { font-family: var(--f-num); font-size: 12px; background: var(--asphalt-3); 
 .title-logo span { display: block; }
 .title-logo .key { color: var(--danger); }
 .title-wrap .btn { font-size: 26px; padding: 14px 48px; }
+.title-btns { display: grid; gap: 10px; justify-items: center; }
+.title-wrap .btn.ghost { font-size: 18px; padding: 10px 28px; }
+.title-wrap .btn.ghost.small { font-size: 14px; padding: 6px 14px; }
+.title-best { margin-top: -8px; font-size: 13px; color: var(--muted); text-shadow: 0 2px 10px rgba(0,0,0,.7); }
+.ch-line { font-family: var(--f-num); font-size: 14px; color: var(--paint); }
+.ch-line.bad { color: var(--danger); }
+.card.locked { opacity: .6; cursor: default; }
+.card.locked .thumb { font-size: 26px; }
 .title-tag { display: grid; gap: 6px; margin-top: -6px; text-shadow: 0 2px 16px rgba(0,0,0,.7); text-wrap: balance; }
 .title-tag strong { font-family: var(--f-display); font-weight: 400; font-size: clamp(20px, 4.4vw, 28px); color: var(--paper); }
 .title-tag span { font-size: clamp(14px, 3.4vw, 16px); color: var(--muted); }
@@ -374,7 +382,12 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
     <div class="title-wrap">
       <h1 class="title-logo"><span class="key">BRAKE</span><span>ALIVE</span></h1>
       <p class="title-tag"><strong>All you need is brake</strong><span>사고 나기 딱 좋은 순간, 여기서 먼저 겪어 보세요.</span></p>
-      <button class="btn" id="titleStart">시작</button>
+      <div class="title-btns">
+        <button class="btn" id="titleStart">도전 시작</button>
+        <button class="btn ghost small" id="titleNew" hidden>새 도전</button>
+        <button class="btn ghost" id="titleRec">내 기록</button>
+      </div>
+      <p class="title-best" id="titleBest"></p>
     </div>
   </section>
 
@@ -382,7 +395,7 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
     <div class="select-wrap">
       <div class="select-head">
         <button class="btn ghost small" id="toTitle">← 처음</button>
-        <h2>시나리오 선택</h2>
+        <h2>내 기록</h2>
         <span class="record" id="selRecord"></span>
       </div>
       <div class="grid" id="grid"></div>
@@ -435,8 +448,10 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
       <div class="injury" id="rInjury" hidden></div>
       <p id="rBody"></p>
       <ul class="lessons" id="lessons"></ul>
+      <p class="ch-line" id="chLine" hidden></p>
       <p class="rvideo" id="rVideo" hidden><a id="rVideoA" target="_blank" rel="noopener"></a></p>
       <div class="row">
+        <button class="btn" id="chNext" hidden>다음 스테이지 ▶</button>
         <button class="btn" id="retryBtn">다시 도전</button>
         <button class="btn ghost" id="rewatchBtn">리플레이 다시 보기</button>
         <button class="btn ghost" id="nextBtn">다음 시나리오</button>
@@ -488,6 +503,7 @@ Object.assign(EN, {"앞차의 유턴": "The car ahead U-turns", "도심 왕복 6
 Object.assign(EN, {"유턴하는 앞차와 충돌": "Collision with the car ahead U-turning", "앞차가 2차로 쪽으로 벌린 것은 차로를 바꾸려던 것이 아니라 크게 돌아 유턴하려던 것이었습니다. 왼쪽 깜빡이는 돌기 직전에야 켜졌습니다.": "The car ahead drifted toward lane 2 not to change lanes but to swing wide for a U-turn. Its left indicator came on only just before it turned.", "앞차가 속도를 줄이며 2차로 쪽으로 벌립니다.": "The car ahead slows and drifts toward lane 2.", "앞차가 뒤늦게 왼쪽 깜빡이를 켭니다.": "The car ahead turns on its left indicator late.", "앞차가 크게 돌며 유턴을 시작합니다.": "The car ahead swings wide and starts a U-turn.", "신호 대기 줄 앞은 어차피 멈춰야 하는 곳입니다. 앞차와 거리를 두고 천천히 다가가면 갑자기 돌아도 설 수 있습니다.": "You have to stop at the queue anyway. Approach slowly with a gap, and you can stop even if the car ahead suddenly turns."});
 Object.assign(EN, {"횡단보도 보행자 사고": "Crosswalk pedestrian crash", "빨간불에 정지선을 넘어, 보행자 녹색불에 횡단보도를 건너던 사람과 부딪혔습니다.": "You crossed the stop line on red and hit someone crossing on the pedestrian green."});
 Object.assign(EN, {"보이지 않는 저편": "The Unseen Other Side", "멈춘 데는 이유가 있다": "It Stopped for a Reason", "직진 우선?": "Right of Way?", "출발 1초 전": "One Second Before Go", "오른쪽의 불청객": "Uninvited from the Right", "숨바꼭질": "Hide and Seek", "빛의 벽": "Wall of Light", "암전": "Blackout", "코너의 저편": "Around the Corner", "방심의 커브": "The Careless Bend", "초록불, 그리고": "Green, and Then", "참을성 테스트": "Patience Test", "하나 둘 셋 합류": "One, Two, Three, Merge", "갈매기의 꿈": "Chevron Dreams", "머리 내민 차": "Nose Out", "돌자마자": "Right After the Turn", "큰 차가 움직이는 이유": "Why the Big Truck Moves", "거인의 그림자": "In the Giant's Shadow", "빛과 그림자": "Light and Shadow", "페이크": "The Fake", "딜레마 존": "Dilemma Zone", "하굣길": "After School", "읽음 표시": "Read Receipt", "젖은 길": "Wet Road"});
+Object.assign(EN, {"도전 시작": "Start challenge", "새 도전": "New challenge", "내 기록": "My records", "이어서 하기 · STAGE {0}": "Continue · STAGE {0}", "최고 기록: {0}스테이지 연속 클리어": "Best: {0} stages cleared in a row", "STAGE {0} / {1}": "STAGE {0} / {1}", "지각": "Late", "← 처음": "← Home", "← 목록": "← List", "처음으로": "Home", "다음 스테이지 ▶": "Next stage ▶", "다시 도전 ▶": "Try again ▶", "사고로 도전 종료 · STAGE {0} 도달 · 최고 기록 {1}스테이지": "Challenge over (crash) · reached STAGE {0} · best {1} stages", "지각 3번으로 도전 종료 · STAGE {0} 도달 · 최고 기록 {1}스테이지": "Challenge over (late 3 times) · reached STAGE {0} · best {1} stages", "모든 스테이지 클리어! {0}스테이지 연속": "All stages cleared! {0} in a row", "같은 스테이지를 다시 합니다": "you'll retry this stage", "STAGE {0} 클리어 · 다음은 STAGE {1}": "STAGE {0} cleared · next: STAGE {1}", "도전 모드에서 클리어하면 열립니다": "Clear it in the challenge to unlock"});
 const L = (ko, ...a) => {   // 영어: EN 표에서 찾는다. '보행자(어른) 2'처럼 끝에 번호가 붙은 이름은 번호 앞까지만 찾는다
   let t = ko;
   if (LANG === 'en' && typeof ko === 'string') { t = EN[ko]; if (t === undefined) { const m = ko.match(/^(.*?)(\s*\d+)$/); t = m && (EN[m[1]] ?? EN[m[1] + ' ']) !== undefined ? (EN[m[1]] ?? EN[m[1] + ' ']).trimEnd() + ' ' + m[2].trim() : ko; } }
@@ -1321,6 +1337,17 @@ try {   // 이전 버전의 고갯마루 추월 기록을 옮겨 온다
 } catch (e) {}
 function rec(id) { id = id || SC.id; return records[id] || (records[id] = { plays: 0, crashes: 0, clear: 0, fail: 0, best: 0, last: '' }); }
 function saveStats() { try { localStorage.setItem('fcs.records', JSON.stringify(records)); } catch (e) {} }
+/* ---------- 도전 모드: 1번부터 순서대로. 사고 = 도전 종료(처음부터), 지각 = 같은 스테이지 다시 (한 판에 3번이면 종료) ---------- */
+const DEV_ALL = location.hostname !== 'brakealive.com';   // 개발사이트·로컬: 내 기록의 모든 시나리오가 열려 있다 (새 시나리오 확인용)
+let CH = { on: false, idx: 0, strikes: 0, done: null };
+let chSave = { cur: null, best: 0 };   // cur: 진행 중인 판 { idx, strikes } (스테이지를 시작할 때 기준). best: 한 판에 연속 클리어한 최고 스테이지 수
+try { chSave = Object.assign(chSave, JSON.parse(localStorage.getItem('fcs.challenge') || '{}') || {}); } catch (e) {}
+function chStore() { try { localStorage.setItem('fcs.challenge', JSON.stringify(chSave)); } catch (e) {} }
+const chList = () => SCENARIOS.filter(x => x.ready);
+const unlocked = sc => DEV_ALL || !!(records[sc.id] && records[sc.id].best);   // 내 기록에서 플레이: 클리어한 시나리오만
+const chDots = () => '●'.repeat(CH.strikes) + '○'.repeat(Math.max(0, 3 - CH.strikes));
+const chLabel = () => L('STAGE {0} / {1}', CH.idx + 1, chList().length) + ' · ' + L('지각') + ' ' + chDots();
+function chBest(n) { chSave.best = Math.max(chSave.best || 0, n); }
 function recordText() {
   const r = rec(); if (!r.plays) return '';
   return L('이 시나리오 {0}판 · 클리어 {1} · 시간 초과 {2} · 사고 {3}', r.plays, r.clear, r.fail, r.crashes) + (r.best ? L(' · 최고 기록 {0}초', r.best.toFixed(1)) : '');
@@ -4826,6 +4853,7 @@ function crash(type, car) {
   const ob = car || (type === 'truck' ? tr : type === 'bait' ? G.bait : null);   // 과실 판정용: 충돌 순간 나와 상대의 위치
   G.end.fx = { ps: p.s, px: p.x, os: ob ? ob.s : NaN, ox: ob ? ob.x : NaN };
   { const r = rec(); r.plays++; r.crashes++; r.last = 'crash'; } saveStats();
+  if (CH.on) { CH.done = 'crash'; chSave.cur = null; chStore(); track('challenge_end', { stage: CH.idx + 1, reason: 'crash' }); }   // 도전 모드: 사고 = 도전 종료 (바로 저장해 새로 고침으로 피할 수 없게)
   const softPed = type === 'ped' && p.v * 3.6 < 20;   // 사람·킥보드와 느리게(시속 20km 미만) 부딪힘: 유리 깨지는 소리 없이, 번쩍임도 약하게
   engine(0, false); if (!softPed) glassSound(); show('hud', false); show('touch', false); show('nav', false);
   $('crashLine').textContent = '';
@@ -5121,6 +5149,11 @@ function finish() {
   G.end = { kind: clear ? 'clear' : 'fail', t: G.t, late: Math.max(0, G.t - MISSION_T), newBest: clear && (!prevBest || G.t < prevBest) };
   track(clear ? 'scenario_clear' : 'scenario_late', { time_s: Math.round(G.t * 10) / 10 });
   r.plays++; r.last = clear ? 'clear' : 'fail'; if (clear) { r.clear++; if (G.end.newBest) r.best = G.t; } else r.fail++; saveStats();
+  if (CH.on) {   // 도전 모드: 클리어면 다음 스테이지, 지각이면 같은 스테이지 (지각 3번이면 종료)
+    if (clear) { CH.idx++; chBest(CH.idx); if (CH.idx >= chList().length) { CH.done = 'all'; chSave.cur = null; track('challenge_end', { stage: CH.idx, reason: 'all' }); } else { CH.done = 'clear'; chSave.cur = { idx: CH.idx, strikes: CH.strikes }; } }
+    else { CH.strikes++; if (CH.strikes >= 3) { CH.done = 'late3'; chSave.cur = null; track('challenge_end', { stage: CH.idx + 1, reason: 'late' }); } else { CH.done = 'late'; chSave.cur = { idx: CH.idx, strikes: CH.strikes }; } }
+    chStore();
+  }
   showResult();
 }
 
@@ -5609,6 +5642,20 @@ function showResult() {
   $('rInjury').textContent = '';   // 사망 확률 표는 사고 직후 화면에서만 보여 준다 (결과 화면에서는 반복하지 않음)
   show('rewatchBtn', e.kind === 'crash'); show('nextBtn', !!nextScenario());
   $('record2').textContent = recordText();
+  { const c = CH.on && CH.done, el = $('chLine');   // 도전 모드: 판 상태 줄 + 버튼 하나
+    show('chLine', !!c); show('chNext', !!c); show('retryBtn', !c); show('nextBtn', !c && !!nextScenario());
+    $('homeBtn').textContent = c ? L('처음으로') : L('목록');
+    if (c) {
+      const over = c === 'crash' || c === 'late3';
+      el.className = 'ch-line' + (over ? ' bad' : '');
+      el.textContent = c === 'crash' ? L('사고로 도전 종료 · STAGE {0} 도달 · 최고 기록 {1}스테이지', CH.idx + 1, chSave.best)
+        : c === 'late3' ? L('지각 3번으로 도전 종료 · STAGE {0} 도달 · 최고 기록 {1}스테이지', CH.idx + 1, chSave.best)
+        : c === 'all' ? L('모든 스테이지 클리어! {0}스테이지 연속', CH.idx)
+        : c === 'late' ? L('지각') + ' ' + chDots() + ' · ' + L('같은 스테이지를 다시 합니다')
+        : L('STAGE {0} 클리어 · 다음은 STAGE {1}', CH.idx, CH.idx + 1);
+      $('chNext').textContent = over ? L('새 도전') : c === 'all' ? L('처음으로') : c === 'late' ? L('다시 도전 ▶') : L('다음 스테이지 ▶');
+    }
+  }
   canvas.classList.remove('dead'); show('cockpit', false); hood.visible = false; state = 'result';
   show('result', true);
 }
@@ -5642,9 +5689,12 @@ $('whyBtn').addEventListener('click', startReplay);
 $('arriveBtn').addEventListener('click', startReplay);
 $('rewatchBtn').addEventListener('click', startReplay);
 $('rpSkip').addEventListener('click', () => { if (state === 'replay') endReplay(); });
-$('homeBtn').addEventListener('click', showSelect);
+$('homeBtn').addEventListener('click', () => { if (CH.on) showTitle(); else showSelect(); });
 $('nextBtn').addEventListener('click', () => { const nx = nextScenario(); if (nx) { applyScenario(nx); showBrief(); } });
-$('titleStart').addEventListener('click', showSelect);
+$('titleStart').addEventListener('click', () => chBegin(true));
+$('titleNew').addEventListener('click', () => chBegin(false));
+$('titleRec').addEventListener('click', showSelect);
+$('chNext').addEventListener('click', chNextClick);
 // Mobile: enter fullscreen on a user tap (Android/desktop; iOS Safari ignores it, use Add to Home Screen)
 function goFull() {
   const d = document, el = d.documentElement;
@@ -5672,10 +5722,10 @@ document.addEventListener('touchend', reFull, true);
 $('titleStart').addEventListener('click', goFull);
 $('startBtn').addEventListener('click', goFull);
 $('toTitle').addEventListener('click', showTitle);
-$('toList').addEventListener('click', showSelect);
+$('toList').addEventListener('click', () => { if (CH.on) showTitle(); else showSelect(); });
 
 /* ---------- 메뉴: 시작 화면 → 시나리오 선택 → 시나리오 소개 ---------- */
-const nextScenario = () => SCENARIOS.slice(SCENARIOS.indexOf(SC) + 1).find(x => x.ready);
+const nextScenario = () => SCENARIOS.slice(SCENARIOS.indexOf(SC) + 1).find(x => x.ready && unlocked(x));
 function setScenario(sc) {   // 시나리오의 도로·앞차를 새로 짓는다
   SC = sc; R = sc.road; MISSION_T = sc.mission.time; X_MIN = R.xMin; X_MAX = R.xMax;
   if (truckMesh.userData.type !== sc.truck.type) {
@@ -5702,9 +5752,36 @@ function goScreen(id) {
   ['title', 'select', 'brief', 'crash', 'arrive', 'result', 'replayUI', 'cracks'].forEach(x => show(x, x === id));
   show('nav', false); canvas.classList.remove('dead'); clearLabels(); state = id;
 }
-function showTitle() { newRound(); goScreen('title'); }
-function showSelect() { newRound(); renderGrid(); $('selRecord').textContent = ''; goScreen('select'); }   // 위쪽 요약 줄은 보이지 않는다 (카드의 통과 막대만)
-function showBrief() { $('record').textContent = recordText(); goScreen('brief'); }
+function showTitle() { CH.on = false; newRound(); renderTitle(); goScreen('title'); }
+function showSelect() { CH.on = false; newRound(); renderGrid(); $('selRecord').textContent = ''; goScreen('select'); }
+function renderTitle() {   // 첫 화면: 진행 중인 도전이 있으면 이어서 하기 + 새 도전
+  const cur = chSave.cur;
+  $('titleStart').textContent = cur ? L('이어서 하기 · STAGE {0}', cur.idx + 1) : L('도전 시작');
+  show('titleNew', !!cur);
+  $('titleBest').textContent = chSave.best ? L('최고 기록: {0}스테이지 연속 클리어', chSave.best) : '';
+}
+function chBegin(resume) {
+  const cur = resume ? chSave.cur : null;
+  CH = { on: true, idx: cur ? cur.idx : 0, strikes: cur ? cur.strikes : 0, done: null };
+  if (CH.idx >= chList().length) CH.idx = 0;
+  chSave.cur = { idx: CH.idx, strikes: CH.strikes }; chStore();
+  if (!cur) track('challenge_start');
+  chStage();
+}
+function chStage() {   // 지금 스테이지 소개 (2단계에서 내비게이션 경로 화면으로 바꾼다)
+  CH.on = true; CH.done = null;
+  const sc = chList()[CH.idx]; applyScenario(sc);
+  $('bInfo').textContent = chLabel() + ' · ' + L(sc.info);
+  $('mission').textContent = chLabel() + ' · ' + $('mission').textContent;
+  showBrief();
+}
+function chNextClick() {
+  const c = CH.done;
+  if (c === 'crash' || c === 'late3') chBegin(false);
+  else if (c === 'all') showTitle();
+  else chStage();
+}   // 위쪽 요약 줄은 보이지 않는다 (카드의 통과 막대만)
+function showBrief() { $('record').textContent = recordText(); $('toList').textContent = CH.on ? L('← 처음') : L('← 목록'); goScreen('brief'); }
 // 썸네일: 시나리오마다 운전석 시점의 '위험 직전' 장면을 게임 엔진으로 직접 찍는다
 const thumbs = {};
 function makeThumb(sc) {
@@ -5722,15 +5799,17 @@ const RANKS = ['안전운전', '방어운전', '모범운전'];   // 10·20·30�
 function renderGrid() {
   const grid = $('grid'); grid.textContent = '';
   SCENARIOS.forEach(sc => {
-    const card = document.createElement(sc.ready ? 'button' : 'div'); card.className = 'card' + (sc.ready ? '' : ' soon');
+    const open = sc.ready && unlocked(sc), lock = sc.ready && !open;   // 클리어한 시나리오만 플레이 (잠긴 칸은 제목도 숨긴다)
+    const card = document.createElement(open ? 'button' : 'div'); card.className = 'card' + (sc.ready ? (lock ? ' locked' : '') : ' soon');
     const th = document.createElement('div'); th.className = 'thumb';
-    if (sc.ready && thumbs[sc.id]) th.style.backgroundImage = `url(${thumbs[sc.id]})`; else if (!sc.ready) th.textContent = L('준비 중');
+    if (open && thumbs[sc.id]) th.style.backgroundImage = `url(${thumbs[sc.id]})`; else if (lock) th.textContent = '🔒'; else if (!sc.ready) th.textContent = L('준비 중');
     const meta = document.createElement('div'); meta.className = 'meta';
     const num = document.createElement('span'); num.className = 'num'; num.textContent = sc.id;
-    const ttl = document.createElement('span'); ttl.className = 'ttl'; const tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = sc.ready ? L(sc.title) : '\u00a0'; ttl.appendChild(tt);   // 준비 중인 시나리오는 가제목을 보이지 않는다 (칸 높이만 유지)
+    const ttl = document.createElement('span'); ttl.className = 'ttl'; const tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = open ? L(sc.title) : lock ? '?' : '\u00a0'; ttl.appendChild(tt);   // 준비 중인 시나리오는 가제목을 보이지 않는다 (칸 높이만 유지)
     const st = document.createElement('span'); st.className = 'st';
     const r = records[sc.id];
     if (!sc.ready) st.textContent = L('준비 중');
+    else if (lock) st.textContent = L('도전 모드에서 클리어하면 열립니다');
     else {   // 호칭 배지는 제목 오른쪽에 (없으면 안 붙인다). 제목 아래 줄: 지금 단계의 통과 횟수 막대 (10칸). 40번이면 금색 MASTER + 막대 가득
       const n = r ? r.clear : 0, tier = Math.min(Math.floor(n / MASTER_N), RANKS.length + 1), inT = n % MASTER_N;
       st.classList.add('prog');
@@ -5740,7 +5819,7 @@ function renderGrid() {
       st.appendChild(bar);
     }
     meta.append(num, ttl, st); card.append(th, meta);
-    if (sc.ready) card.addEventListener('click', () => { applyScenario(sc); showBrief(); });
+    if (open) card.addEventListener('click', () => { CH.on = false; applyScenario(sc); showBrief(); });
     grid.appendChild(card);
   });
 }
