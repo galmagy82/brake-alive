@@ -1715,7 +1715,7 @@ function tunnelEnv(ps) {
     scene.fog.color.setHex(0x1c140d); scene.fog.near = 25; scene.fog.far = 420;
   } else if (night) {   // 밤 (19): 아주 어둡고 푸르스름한 달빛, 가까운 곳만 보이도록 짙은 안개
     const rp = state === 'replay';   // 리플레이: 밤 분위기는 남기고 2~2.5배 밝게, 안개는 멀리 (무엇이 어디 있었는지 보이게)
-    hemiLight.color.setHex(0x8fa3c7); hemiLight.groundColor.setHex(0x0e1116); hemiLight.intensity = rp ? 0.5 : 0.2; sunLight.color.setHex(0x9fb3d6); sunLight.intensity = rp ? 0.3 : 0.12;
+    hemiLight.color.setHex(0x8fa3c7); hemiLight.groundColor.setHex(0x0e1116); hemiLight.intensity = rp ? 0.75 : 0.3; sunLight.color.setHex(0x9fb3d6); sunLight.intensity = rp ? 0.45 : 0.18;   // 주변광·달빛 1.5배 (사용자 결정)
     scene.fog.color.setHex(0x090c13); scene.fog.near = rp ? 90 : 40; scene.fog.far = rp ? 650 : 330;
   } else if (noon) {   // 한낮
     hemiLight.color.setHex(0xf4f8ff); hemiLight.groundColor.setHex(0x4d5f38); hemiLight.intensity = 1.0; sunLight.intensity = 0.95;
