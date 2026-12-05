@@ -1043,7 +1043,7 @@ const SCENARIOS = [
     // 3차로는 300m에서 오른쪽 출구로 갈라진다 (300m 앞까지 2·3차로 사이는 흰 실선, 갈라지는 삼각형은 갈매기 무늬, 끝에 충격흡수시설).
     // 3차로를 달리던 차가 길을 잘못 든 것을 알고 분기점 직전에 급히 속도를 줄인 뒤, 깜빡이 없이 갈매기 무늬를 가로질러 2차로로 끼어든다
     road: { type: 'city4', lanes: 3, half: 11.5, flat: 15, xMin: 1.9, xMax: 10.6, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 480, median: true, noWalk: true, guardrail: true,
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 460, median: true, noWalk: true, guardrail: true,
       exit: { s0: 300, ang: 0.1, curve: 60, nose: 360, solid: 180, signs: [100, 220], guide: 120 } },
     player: { s: 0, v: 22.2, x: 6.25 },   // 시속 80km로 출발 (속도 제한 없음)
     truck: { type: 'truck', label: '화물차', parked: true, s: 5000, x: 41, up: 0, flat: 0, down: 0, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
