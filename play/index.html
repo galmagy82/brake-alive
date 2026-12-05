@@ -218,6 +218,7 @@ kbd { font-family: var(--f-num); font-size: 12px; background: var(--asphalt-3); 
 .mc-ctl { font-size: 13px; color: var(--muted); }
 @media (max-height: 420px) { .rt-stage { gap: 10px; } .rt-road { height: 96px; } .rt-keys { font-size: 13px; margin-top: 14px; } }
 .ch-line.bad { color: var(--danger); }
+.ch-line { white-space: pre-line; }
 .card.locked { opacity: .6; cursor: default; }
 .card.locked .thumb { font-size: 26px; }
 .title-tag { display: grid; gap: 6px; margin-top: -6px; text-shadow: 0 2px 16px rgba(0,0,0,.7); text-wrap: balance; }
@@ -559,6 +560,7 @@ Object.assign(EN, {"브레이크 · 밟지 않으면 계속 빨라집니다": "B
 Object.assign(EN, {"출발!": "Go!"});
 Object.assign(EN, {"{0}초": "{0} s", " 도착 · {0}초 여유": " to the goal · {0} s to spare"});
 Object.assign(EN, {"사고로 도전 종료": "Challenge over: crash", "지각 3번으로 도전 종료": "Challenge over: late 3 times", "새 최고 기록! 연속 {0}개 스테이지 클리어": "New best! {0} stages cleared in a row", "최고 기록: 연속 {0}개 스테이지 클리어": "Best: {0} stages cleared in a row"});
+Object.assign(EN, {"전 스테이지 클리어!": "All stages cleared!", "연속 {0}개 스테이지 클리어 · 사고 없이 끝까지 왔습니다": "{0} stages in a row · you made it to the end without a crash", "새 시나리오가 추가되면 다시 도전해 보세요": "Try again when new scenarios are added"});
 const L = (ko, ...a) => {   // 영어: EN 표에서 찾는다. '보행자(어른) 2'처럼 끝에 번호가 붙은 이름은 번호 앞까지만 찾는다
   let t = ko;
   if (LANG === 'en' && typeof ko === 'string') { t = EN[ko]; if (t === undefined) { const m = ko.match(/^(.*?)(\s*\d+)$/); t = m && (EN[m[1]] ?? EN[m[1] + ' ']) !== undefined ? (EN[m[1]] ?? EN[m[1] + ' ']).trimEnd() + ' ' + m[2].trim() : ko; } }
@@ -5702,9 +5704,10 @@ function showResult() {
   show('rewatchBtn', e.kind === 'crash'); show('nextBtn', !!nextScenario());
   $('record2').textContent = recordText();
   { const c = CH.on && CH.done, el = $('chLine');   // 도전 모드: 판 상태 줄 + 버튼 하나
-    show('chLine', !!c); show('chNext', !!c); show('retryBtn', !c); show('nextBtn', !c && !!nextScenario());
-    show('lessons', !(c === 'late' || c === 'late3' || c === 'clear')); show('record2', !CH.on);   // 도전 모드 클리어도 교훈 없이
-    if (c === 'clear') { show('chLine', false); const sb = $('rSub'), bb = document.createElement('b'); bb.textContent = L('{0}초', e.t.toFixed(1)); sb.textContent = ''; sb.append(bb, L(' 도착 · {0}초 여유', Math.max(0, MISSION_T - e.t).toFixed(1))); }   // 도전 모드 클리어: '34.9초 도착 · 5.1초 여유' 한 줄만   // 도전 모드 지각: 교훈 없이 지각 시계만. 도전 모드에서는 시나리오별 기록 줄을 보이지 않는다
+    show('chLine', !!c); show('chNext', !!c); show('retryBtn', !c); show('homeBtn', c !== 'all'); show('nextBtn', !c && !!nextScenario());
+    show('lessons', !(c === 'late' || c === 'late3' || c === 'clear' || c === 'all')); show('record2', !CH.on);   // 도전 모드 클리어도 교훈 없이
+    if (c === 'all') { $('rTitle').textContent = L('전 스테이지 클리어!'); }   // 모든 스테이지: 축하 제목, 버튼은 [처음으로] 하나
+    if (c === 'clear' || c === 'all') { if (c === 'clear') show('chLine', false); const sb = $('rSub'), bb = document.createElement('b'); bb.textContent = L('{0}초', e.t.toFixed(1)); sb.textContent = ''; sb.append(bb, L(' 도착 · {0}초 여유', Math.max(0, MISSION_T - e.t).toFixed(1))); }   // 도전 모드 클리어: '34.9초 도착 · 5.1초 여유' 한 줄만   // 도전 모드 지각: 교훈 없이 지각 시계만. 도전 모드에서는 시나리오별 기록 줄을 보이지 않는다
     $('homeBtn').textContent = c ? L('처음으로') : L('목록');
     if (c) {
       const over = c === 'crash' || c === 'late3';
@@ -5712,7 +5715,7 @@ function showResult() {
       const rec = CH.idx > (CH.best0 || 0) ? ' · ' + L('새 최고 기록! 연속 {0}개 스테이지 클리어', CH.idx) : '';   // 이 판을 시작할 때보다 많이 깼을 때만
       el.textContent = c === 'crash' ? L('사고로 도전 종료') + rec
         : c === 'late3' ? L('지각 3번으로 도전 종료') + rec
-        : c === 'all' ? L('모든 스테이지 클리어! {0}스테이지 연속', CH.idx)
+        : c === 'all' ? L('연속 {0}개 스테이지 클리어 · 사고 없이 끝까지 왔습니다', CH.idx) + '\n' + L('새 시나리오가 추가되면 다시 도전해 보세요')
         : c === 'late' ? ''
         : L('STAGE {0} 클리어 · 다음은 STAGE {1}', CH.idx, CH.idx + 1);
       if (c === 'late' || c === 'late3') {   // 지각 시계 3개: 쓴 것은 노랗게, 이번에 쓴 것은 커졌다 돌아온다
