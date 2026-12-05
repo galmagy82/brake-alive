@@ -176,9 +176,9 @@ kbd { font-family: var(--f-num); font-size: 12px; background: var(--asphalt-3); 
 .title-wrap .btn.ghost.small { font-size: 14px; padding: 6px 14px; }
 .title-best { margin-top: -8px; font-size: 13px; color: var(--muted); text-shadow: 0 2px 10px rgba(0,0,0,.7); }
 .ch-line { font-family: var(--f-num); font-size: 14px; color: var(--paint); }
-#route { background: radial-gradient(ellipse at 50% 40%, #142131 0%, #0b1016 75%); transition: opacity .5s; cursor: pointer; display: flex; flex-direction: column; padding-bottom: 0; }
+#route { background: radial-gradient(ellipse at 50% 40%, #142131 0%, #0b1016 75%); transition: opacity .5s; cursor: pointer; }
 #route.out { opacity: 0; pointer-events: none; }
-.rt-stage { flex: 1 0 auto; display: grid; align-content: center; justify-items: center; gap: 26px; padding: 10px 0; }
+.rt-stage { display: grid; align-content: center; justify-items: center; gap: 22px; }
 .rt-road { position: relative; width: min(860px, 94vw); height: 110px; }
 .rt-road::before { content: ''; position: absolute; left: 0; right: 0; top: 76px; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, #33404f 0 18px, transparent 18px 28px); }
 .rt-node { position: absolute; top: 64px; width: 28px; height: 28px; margin-left: -14px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-num); font-size: 12px; color: var(--muted); border: 2px solid #3a4350; background: #141a22; }
@@ -207,10 +207,9 @@ kbd { font-family: var(--f-num); font-size: 12px; background: var(--asphalt-3); 
 .rt-info.on .rt-time { opacity: 1; }
 .rt-time b { font-size: clamp(34px, 6vw, 48px); font-weight: 600; line-height: 1; }
 .rt-time span { font-size: 15px; }
-.rt-keys { flex: none; margin: 0 -16px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 28px; padding: 12px 16px 16px; font-size: 14px; color: #c8d0d8; background: rgba(8,11,15,.6); border-top: 1px solid #1e2732; }
-.rt-keys > span { display: inline-flex; align-items: center; gap: 8px; }
+.rt-keys { margin-top: 4px; font-size: 15px; }   /* 목표 시간 아래: 키 모양 + 설명 두 줄 */
 .mc-ctl { font-size: 13px; color: var(--muted); }
-@media (max-height: 420px) { .rt-stage { gap: 14px; } .rt-road { height: 96px; } .rt-keys { padding: 8px 12px 10px; font-size: 13px; } }
+@media (max-height: 420px) { .rt-stage { gap: 10px; } .rt-road { height: 96px; } .rt-keys { font-size: 13px; margin-top: 0; } }
 .ch-line.bad { color: var(--danger); }
 .card.locked { opacity: .6; cursor: default; }
 .card.locked .thumb { font-size: 26px; }
@@ -442,8 +441,8 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
     <div class="rt-stage">
       <div class="rt-road" id="rtRoad"></div>
       <div class="rt-info" id="rtInfo"><div class="rt-top"><h1 id="rtTitle"></h1><span class="rt-badge" id="rtBadge"></span></div><div class="rt-time" id="rtTime"></div></div>
+      <div class="controls rt-keys" id="rtKeys"></div>
     </div>
-    <div class="rt-keys" id="rtKeys"></div>
   </section>
 
   <section class="screen" id="brief" hidden>
@@ -5838,8 +5837,8 @@ function chStage() {   // 스테이지 사이: 가로 경로에서 차가 들썩
   $('rtTitle').textContent = L(sc.title);
   { const r = records[sc.id], bd = $('rtBadge'), fresh = !(r && r.plays); bd.textContent = fresh ? 'NEW' : L('재도전'); bd.className = 'rt-badge' + (fresh ? '' : ' again'); }   // 처음 만나는 상황인지
   { const el = $('rtTime'), bb = document.createElement('b'), u = document.createElement('span'); bb.textContent = '⏱ ' + sc.mission.time; u.textContent = L('초'); el.textContent = ''; el.append(bb, u); }
-  { const el = $('rtKeys'); el.textContent = '';   // 화면 아래 조작 안내 (휴대폰은 화면 버튼 모양)
-    const row = (keys, text) => { const g = document.createElement('span'); keys.forEach(k => { const kb = document.createElement('kbd'); kb.textContent = k; g.appendChild(kb); }); g.append(text); el.appendChild(g); };
+  { const el = $('rtKeys'); el.textContent = '';   // 목표 시간 아래 조작 안내 (휴대폰은 화면 버튼 모양)
+    const row = (keys, text) => { const g = document.createElement('span'); keys.forEach((k, j) => { if (j) g.append(' '); const kb = document.createElement('kbd'); kb.textContent = k; g.appendChild(kb); }); const t = document.createElement('span'); t.textContent = text; el.append(g, t); };
     if (isTouch()) { row([L('브레이크')], L('밟지 않으면 계속 빨라집니다')); row(['◀', '▶'], L('좌우 이동')); }
     else { row(['↓', 'Space'], L('브레이크 · 밟지 않으면 계속 빨라집니다')); row(['←', '→'], L('좌우 이동')); } }
   $('rtInfo').classList.remove('on');
