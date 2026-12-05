@@ -1184,7 +1184,7 @@ const SCENARIOS = [
     // 17을 그대로 복사. 다만 트레일러가 차로를 바꾸는 이유는 사고 차가 아니라, 2차로에서 트레일러보다 느리게(시속 50km) 달리는 차다.
     // 느린 트레일러를 피해 2차로로 옮기면, 트레일러에 가려 보이지 않던 느린 차가 바로 앞에 나타난다
     road: { type: 'city4', half: 8.0, flat: 11.5, xMin: 1.9, xMax: 7.3, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 700, median: true, noWalk: true, guardrail: true },
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 690, median: true, noWalk: true, guardrail: true },
     player: { s: 0, v: 25, x: 2.75 },   // 시속 90km로 출발
     // 트레일러: 2차로 시속 90km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
     truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 6.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
