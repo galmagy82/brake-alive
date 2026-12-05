@@ -558,7 +558,7 @@ Object.assign(EN, {"STAGE {0}": "STAGE {0}", "브레이크 버튼 · ◀ ▶ 로
 Object.assign(EN, {"브레이크 · 밟지 않으면 계속 빨라집니다": "Brake · the car keeps speeding up unless you brake", "좌우 이동": "Move left/right", "재도전": "Retry", "밟지 않으면 계속 빨라집니다": "the car keeps speeding up unless you brake", "초": "s", "브레이크": "Brake"});
 Object.assign(EN, {"출발!": "Go!"});
 Object.assign(EN, {"{0}초": "{0} s", " 도착 · {0}초 여유": " to the goal · {0} s to spare"});
-Object.assign(EN, {"사고로 도전 종료": "Challenge over: crash", "지각 3번으로 도전 종료": "Challenge over: late 3 times", "새 최고 기록! 연속 {0}개 시나리오 클리어": "New best! {0} scenarios cleared in a row", "최고 기록: 연속 {0}개 시나리오 클리어": "Best: {0} scenarios cleared in a row"});
+Object.assign(EN, {"사고로 도전 종료": "Challenge over: crash", "지각 3번으로 도전 종료": "Challenge over: late 3 times", "새 최고 기록! 연속 {0}개 스테이지 클리어": "New best! {0} stages cleared in a row", "최고 기록: 연속 {0}개 스테이지 클리어": "Best: {0} stages cleared in a row"});
 const L = (ko, ...a) => {   // 영어: EN 표에서 찾는다. '보행자(어른) 2'처럼 끝에 번호가 붙은 이름은 번호 앞까지만 찾는다
   let t = ko;
   if (LANG === 'en' && typeof ko === 'string') { t = EN[ko]; if (t === undefined) { const m = ko.match(/^(.*?)(\s*\d+)$/); t = m && (EN[m[1]] ?? EN[m[1] + ' ']) !== undefined ? (EN[m[1]] ?? EN[m[1] + ' ']).trimEnd() + ' ' + m[2].trim() : ko; } }
@@ -5709,7 +5709,7 @@ function showResult() {
     if (c) {
       const over = c === 'crash' || c === 'late3';
       el.className = 'ch-line' + (over ? ' bad' : '');
-      const rec = CH.idx > (CH.best0 || 0) ? ' · ' + L('새 최고 기록! 연속 {0}개 시나리오 클리어', CH.idx) : '';   // 이 판을 시작할 때보다 많이 깼을 때만
+      const rec = CH.idx > (CH.best0 || 0) ? ' · ' + L('새 최고 기록! 연속 {0}개 스테이지 클리어', CH.idx) : '';   // 이 판을 시작할 때보다 많이 깼을 때만
       el.textContent = c === 'crash' ? L('사고로 도전 종료') + rec
         : c === 'late3' ? L('지각 3번으로 도전 종료') + rec
         : c === 'all' ? L('모든 스테이지 클리어! {0}스테이지 연속', CH.idx)
@@ -5826,7 +5826,7 @@ function renderTitle() {   // 첫 화면: 진행 중인 도전이 있으면 이�
   const cur = chSave.cur;
   $('titleStart').textContent = cur ? L('이어서 하기 · STAGE {0}', cur.idx + 1) : L('도전 시작');
   show('titleNew', !!cur);
-  $('titleBest').textContent = chSave.best ? L('최고 기록: 연속 {0}개 시나리오 클리어', chSave.best) : '';
+  $('titleBest').textContent = chSave.best ? L('최고 기록: 연속 {0}개 스테이지 클리어', chSave.best) : '';
 }
 function chBegin(resume) {
   const cur = resume ? chSave.cur : null;
