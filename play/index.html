@@ -557,6 +557,7 @@ Object.assign(EN, {"도전 시작": "Start challenge", "새 도전": "New challe
 Object.assign(EN, {"STAGE {0}": "STAGE {0}", "브레이크 버튼 · ◀ ▶ 로 좌우 이동": "Brake button · ◀ ▶ to move left/right", "↓ 또는 Space 브레이크 · ← → 좌우 이동": "↓ or Space to brake · ← → to move"});
 Object.assign(EN, {"브레이크 · 밟지 않으면 계속 빨라집니다": "Brake · the car keeps speeding up unless you brake", "좌우 이동": "Move left/right", "재도전": "Retry", "밟지 않으면 계속 빨라집니다": "the car keeps speeding up unless you brake", "초": "s", "브레이크": "Brake"});
 Object.assign(EN, {"출발!": "Go!"});
+Object.assign(EN, {"{0}초": "{0} s", " 도착 · {0}초 여유": " to the goal · {0} s to spare"});
 const L = (ko, ...a) => {   // 영어: EN 표에서 찾는다. '보행자(어른) 2'처럼 끝에 번호가 붙은 이름은 번호 앞까지만 찾는다
   let t = ko;
   if (LANG === 'en' && typeof ko === 'string') { t = EN[ko]; if (t === undefined) { const m = ko.match(/^(.*?)(\s*\d+)$/); t = m && (EN[m[1]] ?? EN[m[1] + ' ']) !== undefined ? (EN[m[1]] ?? EN[m[1] + ' ']).trimEnd() + ' ' + m[2].trim() : ko; } }
@@ -5701,7 +5702,8 @@ function showResult() {
   $('record2').textContent = recordText();
   { const c = CH.on && CH.done, el = $('chLine');   // 도전 모드: 판 상태 줄 + 버튼 하나
     show('chLine', !!c); show('chNext', !!c); show('retryBtn', !c); show('nextBtn', !c && !!nextScenario());
-    show('lessons', !(c === 'late' || c === 'late3')); show('record2', !CH.on);   // 도전 모드 지각: 교훈 없이 지각 시계만. 도전 모드에서는 시나리오별 기록 줄을 보이지 않는다
+    show('lessons', !(c === 'late' || c === 'late3' || c === 'clear')); show('record2', !CH.on);   // 도전 모드 클리어도 교훈 없이
+    if (c === 'clear') { show('chLine', false); const sb = $('rSub'), bb = document.createElement('b'); bb.textContent = L('{0}초', e.t.toFixed(1)); sb.textContent = ''; sb.append(bb, L(' 도착 · {0}초 여유', Math.max(0, MISSION_T - e.t).toFixed(1))); }   // 도전 모드 클리어: '34.9초 도착 · 5.1초 여유' 한 줄만   // 도전 모드 지각: 교훈 없이 지각 시계만. 도전 모드에서는 시나리오별 기록 줄을 보이지 않는다
     $('homeBtn').textContent = c ? L('처음으로') : L('목록');
     if (c) {
       const over = c === 'crash' || c === 'late3';
