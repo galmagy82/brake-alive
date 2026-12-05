@@ -176,6 +176,23 @@ kbd { font-family: var(--f-num); font-size: 12px; background: var(--asphalt-3); 
 .title-wrap .btn.ghost.small { font-size: 14px; padding: 6px 14px; }
 .title-best { margin-top: -8px; font-size: 13px; color: var(--muted); text-shadow: 0 2px 10px rgba(0,0,0,.7); }
 .ch-line { font-family: var(--f-num); font-size: 14px; color: var(--paint); }
+#route { background: radial-gradient(ellipse at 30% 50%, #142131 0%, #0b1016 75%); transition: opacity .5s; cursor: pointer; }
+#route.out { opacity: 0; pointer-events: none; }
+.route-wrap { display: grid; grid-template-columns: auto minmax(0, 440px); gap: 28px; align-items: center; justify-content: center; min-height: 100%; padding: 20px; box-sizing: border-box; }
+.route-path { position: relative; display: flex; flex-direction: column; gap: 16px; }
+.route-path::before { content: ''; position: absolute; left: 14px; top: 22px; bottom: 22px; width: 2px; background: #33404f; }
+.rt-node { position: relative; display: flex; align-items: center; gap: 10px; height: 44px; color: var(--muted); font-family: var(--f-num); font-size: 12px; }
+.rt-node i { flex: none; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; font-style: normal; border: 2px solid #3a4350; background: #141a22; z-index: 1; }
+.rt-node.done i { border-color: var(--safe); color: var(--safe); }
+.rt-node.next i { border-color: #4aa3ff; color: #4aa3ff; animation: pulse 1s infinite; }
+.rt-node.next span { color: var(--paper); }
+.rt-node span { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-car { position: absolute; left: 3px; top: 0; width: 24px; height: 24px; z-index: 2; color: #4aa3ff; font-size: 20px; line-height: 24px; text-align: center; filter: drop-shadow(0 0 6px rgba(74,163,255,.8)); transition: transform .9s ease-in-out; }
+.route-card { display: grid; gap: 8px; padding: 20px 22px; background: var(--glass); border-top: 4px solid #1f5fc4; }
+.route-card h1 { font-size: clamp(28px, 5vw, 40px); }
+.rt-meta { font-family: var(--f-num); font-size: 14px; color: var(--paint); }
+.mc-ctl { font-size: 13px; color: var(--muted); }
+@media (max-height: 420px) { .rt-node { height: 36px; } .route-path { gap: 10px; } .route-card { padding: 14px 16px; gap: 5px; } }
 .ch-line.bad { color: var(--danger); }
 .card.locked { opacity: .6; cursor: default; }
 .card.locked .thumb { font-size: 26px; }
@@ -355,6 +372,7 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
     <div class="mc-label">미션</div>
     <div class="mc-text" id="mcText"></div>
     <div class="mc-count" id="mcCount">3</div>
+    <div class="mc-ctl" id="mcCtl" hidden></div>
   </div>
 
   <div id="nav" hidden><canvas id="navMap"></canvas><div class="nav-info"><span class="nav-turn">↑</span><div class="nav-txt"><b id="navDist">0m</b><small id="navText">직진</small></div></div></div>
@@ -399,6 +417,19 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
         <span class="record" id="selRecord"></span>
       </div>
       <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="route" hidden>
+    <div class="route-wrap">
+      <div class="route-path" id="routePath"></div>
+      <div class="route-card">
+        <div class="eyebrow" id="rtStage"></div>
+        <h1 id="rtTitle"></h1>
+        <p id="rtInfo"></p>
+        <p class="rt-meta" id="rtMeta"></p>
+        <p class="fine" id="rtHint"></p>
+      </div>
     </div>
   </section>
 
@@ -504,6 +535,7 @@ Object.assign(EN, {"유턴하는 앞차와 충돌": "Collision with the car ahea
 Object.assign(EN, {"횡단보도 보행자 사고": "Crosswalk pedestrian crash", "빨간불에 정지선을 넘어, 보행자 녹색불에 횡단보도를 건너던 사람과 부딪혔습니다.": "You crossed the stop line on red and hit someone crossing on the pedestrian green."});
 Object.assign(EN, {"보이지 않는 저편": "The Unseen Other Side", "멈춘 데는 이유가 있다": "It Stopped for a Reason", "직진 우선?": "Right of Way?", "출발 1초 전": "One Second Before Go", "오른쪽의 불청객": "Uninvited from the Right", "숨바꼭질": "Hide and Seek", "빛의 벽": "Wall of Light", "암전": "Blackout", "코너의 저편": "Around the Corner", "방심의 커브": "The Careless Bend", "초록불, 그리고": "Green, and Then", "참을성 테스트": "Patience Test", "하나 둘 셋 합류": "One, Two, Three, Merge", "갈매기의 꿈": "Chevron Dreams", "머리 내민 차": "Nose Out", "돌자마자": "Right After the Turn", "큰 차가 움직이는 이유": "Why the Big Truck Moves", "거인의 그림자": "In the Giant's Shadow", "빛과 그림자": "Light and Shadow", "페이크": "The Fake", "딜레마 존": "Dilemma Zone", "하굣길": "After School", "읽음 표시": "Read Receipt", "젖은 길": "Wet Road"});
 Object.assign(EN, {"도전 시작": "Start challenge", "새 도전": "New challenge", "내 기록": "My records", "이어서 하기 · STAGE {0}": "Continue · STAGE {0}", "최고 기록: {0}스테이지 연속 클리어": "Best: {0} stages cleared in a row", "STAGE {0} / {1}": "STAGE {0} / {1}", "지각": "Late", "← 처음": "← Home", "← 목록": "← List", "처음으로": "Home", "다음 스테이지 ▶": "Next stage ▶", "다시 도전 ▶": "Try again ▶", "사고로 도전 종료 · STAGE {0} 도달 · 최고 기록 {1}스테이지": "Challenge over (crash) · reached STAGE {0} · best {1} stages", "지각 3번으로 도전 종료 · STAGE {0} 도달 · 최고 기록 {1}스테이지": "Challenge over (late 3 times) · reached STAGE {0} · best {1} stages", "모든 스테이지 클리어! {0}스테이지 연속": "All stages cleared! {0} in a row", "같은 스테이지를 다시 합니다": "you'll retry this stage", "STAGE {0} 클리어 · 다음은 STAGE {1}": "STAGE {0} cleared · next: STAGE {1}", "도전 모드에서 클리어하면 열립니다": "Clear it in the challenge to unlock"});
+Object.assign(EN, {"STAGE {0}": "STAGE {0}", "브레이크 버튼 · ◀ ▶ 로 좌우 이동": "Brake button · ◀ ▶ to move left/right", "↓ 또는 Space 브레이크 · ← → 좌우 이동": "↓ or Space to brake · ← → to move"});
 const L = (ko, ...a) => {   // 영어: EN 표에서 찾는다. '보행자(어른) 2'처럼 끝에 번호가 붙은 이름은 번호 앞까지만 찾는다
   let t = ko;
   if (LANG === 'en' && typeof ko === 'string') { t = EN[ko]; if (t === undefined) { const m = ko.match(/^(.*?)(\s*\d+)$/); t = m && (EN[m[1]] ?? EN[m[1] + ' ']) !== undefined ? (EN[m[1]] ?? EN[m[1] + ' ']).trimEnd() + ' ' + m[2].trim() : ko; } }
@@ -4842,6 +4874,8 @@ function startRound() {
   { const mt = $('mcText'), b = document.createElement('b'); b.textContent = L('{0}초 안에', MISSION_T);
     mt.textContent = ''; mt.append(L('GOAL까지'), document.createElement('br'), b, L(' 도착하라')); }
   $('mcCount').textContent = '3';
+  G.intro = CH.on ? 0 : null;   // 도전 모드: 운전석 뒤 위쪽에서 운전석으로 내려앉는다 (1.4초)
+  show('mcCtl', CH.on); if (CH.on) $('mcCtl').textContent = isTouch() ? L('브레이크 버튼 · ◀ ▶ 로 좌우 이동') : L('↓ 또는 Space 브레이크 · ← → 좌우 이동');
   G.cd = 3; show('mcard', true); state = 'countdown';
 }
 function crash(type, car) {
@@ -5749,7 +5783,7 @@ function applyScenario(sc) {
   sc.lessons.forEach(t => { const li = document.createElement('li'), d = document.createElement('div'); d.textContent = L(t); li.appendChild(d); ul.appendChild(li); });
 }
 function goScreen(id) {
-  ['title', 'select', 'brief', 'crash', 'arrive', 'result', 'replayUI', 'cracks'].forEach(x => show(x, x === id));
+  ['title', 'select', 'route', 'brief', 'crash', 'arrive', 'result', 'replayUI', 'cracks'].forEach(x => show(x, x === id));
   show('nav', false); canvas.classList.remove('dead'); clearLabels(); state = id;
 }
 function showTitle() { CH.on = false; newRound(); renderTitle(); goScreen('title'); }
@@ -5768,12 +5802,36 @@ function chBegin(resume) {
   if (!cur) track('challenge_start');
   chStage();
 }
-function chStage() {   // 지금 스테이지 소개 (2단계에서 내비게이션 경로 화면으로 바꾼다)
+function chStage() {   // 스테이지 사이: 내비게이션 경로 화면(약 2.4초, 누르면 바로) → 운전석으로 내려앉으며 3·2·1 출발
   CH.on = true; CH.done = null;
-  const sc = chList()[CH.idx]; applyScenario(sc);
-  $('bInfo').textContent = chLabel() + ' · ' + L(sc.info);
-  $('mission').textContent = chLabel() + ' · ' + $('mission').textContent;
-  showBrief();
+  const list = chList(), N = list.length, i = CH.idx, sc = list[i], a = Math.max(0, i - 2), b = Math.min(N - 1, i + 2);
+  const path = $('routePath'); path.textContent = ''; const nodes = {};
+  for (let k = b; k >= a; k--) {   // 위쪽이 앞으로 갈 곳: 깬 곳 초록, 다음 곳 파랑(깜빡), 그 뒤는 '?'
+    const n = document.createElement('div'); n.className = 'rt-node ' + (k < i ? 'done' : k === i ? 'next' : 'later');
+    const d = document.createElement('i'); d.textContent = String(k + 1); const t = document.createElement('span'); t.textContent = k < i ? L(list[k].title) : k === i ? L('STAGE {0}', k + 1) : '?';
+    n.append(d, t); path.appendChild(n); nodes[k] = n;
+  }
+  const car = document.createElement('div'); car.className = 'rt-car'; car.textContent = '▲'; path.appendChild(car);
+  $('rtStage').textContent = chLabel(); $('rtTitle').textContent = L(sc.title); $('rtInfo').textContent = L(sc.info);
+  $('rtMeta').textContent = L('GOAL까지 {0}초 안에 도착하라', sc.mission.time); $('rtHint').textContent = L(sc.hint);
+  $('route').classList.remove('out'); goScreen('route');
+  const yOf = n => n.offsetTop + n.offsetHeight / 2 - 12;
+  car.style.transition = 'none'; car.style.transform = `translateY(${nodes[i - 1] ? yOf(nodes[i - 1]) : yOf(nodes[a]) + 60}px)`;
+  const tok = CH.rt = {}; let built = false, waited = false;
+  const go = () => { if (CH.rt !== tok || !built || !waited) return; CH.rt = null; routeGo(); };
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    car.style.transition = ''; car.style.transform = `translateY(${yOf(nodes[i])}px)`;
+    setTimeout(() => {   // 차 아이콘이 움직이기 시작한 뒤 다음 장면을 짓는다 (짓는 동안의 멈칫이 경로 화면 뒤에 숨는다)
+      applyScenario(sc);
+      $('mission').textContent = chLabel() + ' · ' + $('mission').textContent;
+      built = true; go();
+    }, 50);
+  }));
+  setTimeout(() => { waited = true; go(); }, 2400);
+  $('route').onclick = () => { waited = true; go(); };
+}
+function routeGo() {   // 경로 화면이 흐려지며 사라지는 동안 출발 카운트다운 (카메라가 운전석으로 내려앉는다)
+  const el = $('route'); el.classList.add('out'); startRound(); setTimeout(() => { show('route', false); el.classList.remove('out'); }, 520);
 }
 function chNextClick() {
   const c = CH.done;
@@ -5833,6 +5891,7 @@ SCENARIOS.filter(x => x.ready).forEach(sc => { if (SC !== sc) setScenario(sc); m
 applyScenario(SCENARIOS[0]);
 showTitle();   // 첫 화면
 let last = performance.now(), idleT = 0;
+const _ia = new THREE.Vector3(), _ib = new THREE.Vector3(), _iq = new THREE.Quaternion(), _ibq = new THREE.Quaternion();   // 도전 모드 출발 카메라
 // 자동 해상도: 1초마다 평균 프레임을 재서, 느리면 해상도를 낮추고(빠르게) 여유가 있으면 올린다(천천히)
 // 범위: 휴대폰 0.75~1.5배, PC 1~2배 (기기 화면 배율을 넘지 않음). 주소에 ?fps를 붙이면 왼쪽 아래에 표시
 const AR = { max: Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2), min: matchMedia('(pointer: coarse)').matches ? 0.75 : 1, n: 0, sum: 0, good: 0, cool: 0 };
@@ -5856,7 +5915,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   adaptRes((now - last) / 1000);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (needRotate() && state !== 'title' && state !== 'select' && state !== 'brief') {
+  if (needRotate() && state !== 'title' && state !== 'select' && state !== 'brief' && state !== 'route') {
     engine(0, false); brakeSound(false, 0);
     return;
   }
@@ -5878,11 +5937,18 @@ function loop(now) {
     const p = G.p; G.cd -= dt;
     drawWorld({ t: 0, ps: p.s, px: p.x, ts: G.truck.s, bs: G.bait ? G.bait.s : undefined, cs: G.cars.map(c => c.active ? c.s : NaN), cx: G.cars.map(c => c.x), cy: G.cars.map(c => c.yaw || 0), br: SC.signal ? 1 : 0, pd: pedFrame(), bk: bikeFrame() }, false); driveCamera(dt, p.s, p.x); engine(p.v * 0.3, true, 0.25);
     drawNav(p.s, p.x);
+    if (G.intro != null && G.intro < 1.4) {   // 도전 모드 출발: 차 뒤 7m·위 4.5m에서 운전석으로 (앞쪽 멀리는 보이지 않을 만큼만)
+      G.intro += dt; const k = clamp(G.intro / 1.4, 0, 1), e = k * k * (3 - 2 * k), yw = p.yaw || 0, fs = Math.cos(yw), fx = -Math.sin(yw);
+      _ia.copy(camera.position); _iq.copy(camera.quaternion);
+      wpos(p.s - 7 * fs, p.x - 7 * fx, h(p.s) + EYE + 4.5, _ib); camera.position.copy(_ib); camera.lookAt(wpos(p.s + 30 * fs, p.x + 30 * fx, h(p.s + 30 * fs) + 0.5, _cv)); _ibq.copy(camera.quaternion);
+      camera.position.lerpVectors(_ib, _ia, e); camera.quaternion.copy(_ibq).slerp(_iq, e);
+      hood.visible = k >= 1; show('cockpit', k >= 1);
+    }
     $('mcCount').textContent = Math.max(1, Math.ceil(G.cd));
     if (G.cd <= 0) { show('mcard', false); G.acc = 0; state = 'drive'; }
   } else if (state === 'crashing') crashUpdate(dt);
   else if (state === 'replay') replayUpdate(dt);
-  else if (state === 'title' || state === 'select' || state === 'brief') {   // 메뉴 화면 뒤 배경
+  else if (state === 'title' || state === 'select' || state === 'brief' || state === 'route') {   // 메뉴 화면 뒤 배경
     idleT += dt;
     const ps = SC.player.s;
     drawWorld({ t: -1, ps, px: SC.player.x, ts: SC.truck.s, cs: G.cars.map(() => NaN) }, true);
