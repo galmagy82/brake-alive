@@ -190,7 +190,24 @@ kbd { font-family: var(--f-num); font-size: 12px; background: var(--asphalt-3); 
 .rt-car { position: absolute; left: 3px; top: 0; width: 24px; height: 24px; z-index: 2; color: #4aa3ff; font-size: 20px; line-height: 24px; text-align: center; filter: drop-shadow(0 0 6px rgba(74,163,255,.8)); transition: transform .9s ease-in-out; }
 .route-card { display: grid; gap: 8px; padding: 20px 22px; background: var(--glass); border-top: 4px solid #1f5fc4; }
 .route-card h1 { font-size: clamp(28px, 5vw, 40px); }
-.rt-meta { font-family: var(--f-num); font-size: 14px; color: var(--paint); }
+.rt-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rt-top h1 { min-width: 0; }
+.rt-badge { flex: none; padding: 2px 8px; border-radius: 3px; font-family: var(--f-num); font-size: 12px; font-weight: 700; letter-spacing: .08em; background: #4aa3ff; color: #0b1016; }
+.rt-badge.again { background: transparent; color: var(--muted); border: 1px solid #4a5462; font-weight: 500; }
+.rt-late { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.rt-late svg { width: 26px; height: 26px; }
+.rt-late .cl { fill: none; stroke: #eef1f4; stroke-width: 2; }
+.rt-late .used .cl { fill: #f2b705; stroke: #f2b705; }
+.rt-late .used .hd { stroke: #0b1016; }
+.rt-late .hd { stroke: #eef1f4; stroke-width: 2; stroke-linecap: round; }
+.rt-late .sl { stroke: #0b1016; stroke-width: 2.5; display: none; }
+.rt-late .used .sl { display: inline; }
+.rt-late .pop { animation: ltpop .7s ease-out; }
+@keyframes ltpop { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
+.rt-time { display: flex; align-items: baseline; gap: 6px; color: var(--paint); font-family: var(--f-num); }
+.rt-time b { font-size: clamp(34px, 6vw, 48px); font-weight: 600; line-height: 1; }
+.rt-time span { font-size: 15px; }
+.rt-keys { margin-top: 6px; }
 .mc-ctl { font-size: 13px; color: var(--muted); }
 @media (max-height: 420px) { .rt-node { height: 36px; } .route-path { gap: 10px; } .route-card { padding: 14px 16px; gap: 5px; } }
 .ch-line.bad { color: var(--danger); }
@@ -424,11 +441,9 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
     <div class="route-wrap">
       <div class="route-path" id="routePath"></div>
       <div class="route-card">
-        <div class="eyebrow" id="rtStage"></div>
-        <h1 id="rtTitle"></h1>
-        <p id="rtInfo"></p>
-        <p class="rt-meta" id="rtMeta"></p>
-        <p class="fine" id="rtHint"></p>
+        <div class="rt-top"><h1 id="rtTitle"></h1><span class="rt-badge" id="rtBadge"></span><div class="rt-late" id="rtLate"></div></div>
+        <div class="rt-time" id="rtTime"></div>
+        <div class="controls rt-keys" id="rtKeys"></div>
       </div>
     </div>
   </section>
@@ -440,7 +455,7 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
       <h1 id="bTitle"></h1>
       <div class="mission-box"><b>미션</b><span id="bMission"></span></div>
       <div class="controls">
-        <span><kbd>↓</kbd> <kbd>Space</kbd></span><span>브레이크. 밟지 않으면 차는 계속 빨라집니다. 최고 시속 180km.</span>
+        <span><kbd>↓</kbd> <kbd>Space</kbd></span><span>브레이크 · 밟지 않으면 계속 빨라집니다</span>
         <span><kbd>←</kbd> <kbd>→</kbd></span><span id="bHint"></span>
       </div>
       <p class="fine">휴대폰에서는 화면의 버튼으로 조작합니다.</p>
@@ -536,6 +551,7 @@ Object.assign(EN, {"횡단보도 보행자 사고": "Crosswalk pedestrian crash"
 Object.assign(EN, {"보이지 않는 저편": "The Unseen Other Side", "멈춘 데는 이유가 있다": "It Stopped for a Reason", "직진 우선?": "Right of Way?", "출발 1초 전": "One Second Before Go", "오른쪽의 불청객": "Uninvited from the Right", "숨바꼭질": "Hide and Seek", "빛의 벽": "Wall of Light", "암전": "Blackout", "코너의 저편": "Around the Corner", "방심의 커브": "The Careless Bend", "초록불, 그리고": "Green, and Then", "참을성 테스트": "Patience Test", "하나 둘 셋 합류": "One, Two, Three, Merge", "갈매기의 꿈": "Chevron Dreams", "머리 내민 차": "Nose Out", "돌자마자": "Right After the Turn", "큰 차가 움직이는 이유": "Why the Big Truck Moves", "거인의 그림자": "In the Giant's Shadow", "빛과 그림자": "Light and Shadow", "페이크": "The Fake", "딜레마 존": "Dilemma Zone", "하굣길": "After School", "읽음 표시": "Read Receipt", "젖은 길": "Wet Road"});
 Object.assign(EN, {"도전 시작": "Start challenge", "새 도전": "New challenge", "내 기록": "My records", "이어서 하기 · STAGE {0}": "Continue · STAGE {0}", "최고 기록: {0}스테이지 연속 클리어": "Best: {0} stages cleared in a row", "STAGE {0} / {1}": "STAGE {0} / {1}", "지각": "Late", "← 처음": "← Home", "← 목록": "← List", "처음으로": "Home", "다음 스테이지 ▶": "Next stage ▶", "다시 도전 ▶": "Try again ▶", "사고로 도전 종료 · STAGE {0} 도달 · 최고 기록 {1}스테이지": "Challenge over (crash) · reached STAGE {0} · best {1} stages", "지각 3번으로 도전 종료 · STAGE {0} 도달 · 최고 기록 {1}스테이지": "Challenge over (late 3 times) · reached STAGE {0} · best {1} stages", "모든 스테이지 클리어! {0}스테이지 연속": "All stages cleared! {0} in a row", "같은 스테이지를 다시 합니다": "you'll retry this stage", "STAGE {0} 클리어 · 다음은 STAGE {1}": "STAGE {0} cleared · next: STAGE {1}", "도전 모드에서 클리어하면 열립니다": "Clear it in the challenge to unlock"});
 Object.assign(EN, {"STAGE {0}": "STAGE {0}", "브레이크 버튼 · ◀ ▶ 로 좌우 이동": "Brake button · ◀ ▶ to move left/right", "↓ 또는 Space 브레이크 · ← → 좌우 이동": "↓ or Space to brake · ← → to move"});
+Object.assign(EN, {"브레이크 · 밟지 않으면 계속 빨라집니다": "Brake · the car keeps speeding up unless you brake", "좌우 이동": "Move left/right", "재도전": "Retry", "밟지 않으면 계속 빨라집니다": "the car keeps speeding up unless you brake", "초": "s", "브레이크": "Brake"});
 const L = (ko, ...a) => {   // 영어: EN 표에서 찾는다. '보행자(어른) 2'처럼 끝에 번호가 붙은 이름은 번호 앞까지만 찾는다
   let t = ko;
   if (LANG === 'en' && typeof ko === 'string') { t = EN[ko]; if (t === undefined) { const m = ko.match(/^(.*?)(\s*\d+)$/); t = m && (EN[m[1]] ?? EN[m[1] + ' ']) !== undefined ? (EN[m[1]] ?? EN[m[1] + ' ']).trimEnd() + ' ' + m[2].trim() : ko; } }
@@ -5772,7 +5788,7 @@ function setScenario(sc) {   // 시나리오의 도로·앞차를 새로 짓는�
 }
 function applyScenario(sc) {
   if (SC !== sc || !world) setScenario(sc);
-  $('bHint').textContent = L(sc.hint);
+  $('bHint').textContent = L('좌우 이동');   // 시나리오별 긴 설명은 쓰지 않는다 (사용자 결정)
   newRound();
   $('bInfo').textContent = L('시나리오 {0} · {1}', sc.id, L(sc.info));
   $('bTitle').textContent = L(sc.title);
@@ -5812,8 +5828,17 @@ function chStage() {   // 스테이지 사이: 내비게이션 경로 화면(약
     n.append(d, t); path.appendChild(n); nodes[k] = n;
   }
   const car = document.createElement('div'); car.className = 'rt-car'; car.textContent = '▲'; path.appendChild(car);
-  $('rtStage').textContent = chLabel(); $('rtTitle').textContent = L(sc.title); $('rtInfo').textContent = L(sc.info);
-  $('rtMeta').textContent = L('GOAL까지 {0}초 안에 도착하라', sc.mission.time); $('rtHint').textContent = L(sc.hint);
+  $('rtTitle').textContent = L(sc.title);
+  { const r = records[sc.id], b = $('rtBadge'), fresh = !(r && r.plays); b.textContent = fresh ? 'NEW' : L('재도전'); b.className = 'rt-badge' + (fresh ? '' : ' again'); }   // 처음 만나는 상황인지
+  { const el = $('rtLate'); el.textContent = ''; el.append(L('지각'));   // 지각 기회: 시계 3개 (쓴 것은 노랗게 채우고 빗금)
+    for (let k = 0; k < 3; k++) { const used = k < CH.strikes, w = document.createElement('span'); w.className = (used ? 'used' : '') + (used && k === CH.strikes - 1 && CH.pop ? ' pop' : '');
+      w.style.display = 'inline-flex'; w.innerHTML = '<svg viewBox="0 0 24 24"><circle class="cl" cx="12" cy="13" r="9"/><path class="hd" d="M12 13V8.5M12 13l3 2"/><path class="hd" d="M9 2.5h6"/><path class="sl" d="M5 20L19 6"/></svg>'; el.appendChild(w); }
+    CH.pop = false; }
+  { const el = $('rtTime'), b = document.createElement('b'), u = document.createElement('span'); b.textContent = '⏱ ' + sc.mission.time; u.textContent = L('초'); el.textContent = ''; el.append(b, u); }
+  { const el = $('rtKeys'); el.textContent = '';   // 키 안내 (휴대폰은 화면 버튼 모양)
+    const row = (keys, text) => { const a = document.createElement('span'); keys.forEach((k, j) => { const kb = document.createElement('kbd'); kb.textContent = k; if (j) a.append(' '); a.appendChild(kb); }); const t = document.createElement('span'); t.textContent = text; el.append(a, t); };
+    if (isTouch()) { row([L('브레이크')], L('밟지 않으면 계속 빨라집니다')); row(['◀', '▶'], L('좌우 이동')); }
+    else { row(['↓', 'Space'], L('브레이크 · 밟지 않으면 계속 빨라집니다')); row(['←', '→'], L('좌우 이동')); } }
   $('route').classList.remove('out'); goScreen('route');
   const yOf = n => n.offsetTop + n.offsetHeight / 2 - 12;
   car.style.transition = 'none'; car.style.transform = `translateY(${nodes[i - 1] ? yOf(nodes[i - 1]) : yOf(nodes[a]) + 60}px)`;
@@ -5837,7 +5862,7 @@ function chNextClick() {
   const c = CH.done;
   if (c === 'crash' || c === 'late3') chBegin(false);
   else if (c === 'all') showTitle();
-  else chStage();
+  else { CH.pop = c === 'late'; chStage(); }   // 지각 뒤: 방금 쓴 시계가 커졌다 돌아온다
 }   // 위쪽 요약 줄은 보이지 않는다 (카드의 통과 막대만)
 function showBrief() { $('record').textContent = recordText(); $('toList').textContent = CH.on ? L('← 처음') : L('← 목록'); goScreen('brief'); }
 // 썸네일: 시나리오마다 운전석 시점의 '위험 직전' 장면을 게임 엔진으로 직접 찍는다
