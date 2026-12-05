@@ -1404,7 +1404,9 @@ const chList = () => SCENARIOS.filter(x => x.ready);
 const unlocked = sc => DEV_ALL || !!(records[sc.id] && records[sc.id].best);   // 내 기록에서 플레이: 클리어한 시나리오만
 const CLOCK_SVG = '<svg viewBox="0 0 24 24"><circle class="cl" cx="12" cy="13" r="9"/><path class="hd" d="M12 13V8.5M12 13l3 2"/><path class="hd" d="M9 2.5h6"/><path class="sl" d="M5 20L19 6"/></svg>';   // 지각 시계 아이콘
 const chDots = () => '●'.repeat(CH.strikes) + '○'.repeat(Math.max(0, 3 - CH.strikes));
-const chLabel = () => L('STAGE {0} / {1}', CH.idx + 1, chList().length) + ' · ' + L('지각') + ' ' + chDots();
+function chShuffle() { const a = chList().map(x => x.id); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }   // 판마다 스테이지 순서를 새로 섞는다
+const chRun = () => (CH.order || []).map(id => SCENARIOS.find(x => x.id === id && x.ready)).filter(Boolean);   // 이번 판의 스테이지 순서 (만든 뒤 빠진 시나리오는 건너뜀)
+const chLabel = () => L('STAGE {0} / {1}', CH.idx + 1, chRun().length) + ' · ' + L('지각') + ' ' + chDots();
 function chBest(n) { chSave.best = Math.max(chSave.best || 0, n); }
 function recordText() {
   const r = rec(); if (!r.plays) return '';
@@ -5211,8 +5213,8 @@ function finish() {
   track(clear ? 'scenario_clear' : 'scenario_late', { time_s: Math.round(G.t * 10) / 10 });
   r.plays++; r.last = clear ? 'clear' : 'fail'; if (clear) { r.clear++; if (G.end.newBest) r.best = G.t; } else r.fail++; saveStats();
   if (CH.on) {   // 도전 모드: 클리어면 다음 스테이지, 지각이면 같은 스테이지 (지각 3번이면 종료)
-    if (clear) { CH.idx++; chBest(CH.idx); if (CH.idx >= chList().length) { CH.done = 'all'; chSave.cur = null; track('challenge_end', { stage: CH.idx, reason: 'all' }); } else { CH.done = 'clear'; chSave.cur = { idx: CH.idx, strikes: CH.strikes, best0: CH.best0 }; } }
-    else { CH.strikes++; if (CH.strikes >= 3) { CH.done = 'late3'; chSave.cur = null; track('challenge_end', { stage: CH.idx + 1, reason: 'late' }); } else { CH.done = 'late'; chSave.cur = { idx: CH.idx, strikes: CH.strikes, best0: CH.best0 }; } }
+    if (clear) { CH.idx++; chBest(CH.idx); if (CH.idx >= chRun().length) { CH.done = 'all'; chSave.cur = null; track('challenge_end', { stage: CH.idx, reason: 'all' }); } else { CH.done = 'clear'; chSave.cur = { idx: CH.idx, strikes: CH.strikes, best0: CH.best0, order: CH.order }; } }
+    else { CH.strikes++; if (CH.strikes >= 3) { CH.done = 'late3'; chSave.cur = null; track('challenge_end', { stage: CH.idx + 1, reason: 'late' }); } else { CH.done = 'late'; chSave.cur = { idx: CH.idx, strikes: CH.strikes, best0: CH.best0, order: CH.order }; } }
     chStore();
   }
   showResult();
@@ -5833,15 +5835,16 @@ function renderTitle() {   // 첫 화면: 진행 중인 도전이 있으면 이�
 }
 function chBegin(resume) {
   const cur = resume ? chSave.cur : null;
-  CH = { on: true, idx: cur ? cur.idx : 0, strikes: cur ? cur.strikes : 0, done: null, best0: cur && cur.best0 != null ? cur.best0 : (chSave.best || 0) };   // best0: 이 판을 시작할 때의 최고 기록 (새 기록인지 비교)
-  if (CH.idx >= chList().length) CH.idx = 0;
-  chSave.cur = { idx: CH.idx, strikes: CH.strikes, best0: CH.best0 }; chStore();
+  CH = { on: true, idx: cur ? cur.idx : 0, strikes: cur ? cur.strikes : 0, done: null, best0: cur && cur.best0 != null ? cur.best0 : (chSave.best || 0), order: cur && cur.order ? cur.order : chShuffle() };   // best0: 이 판을 시작할 때의 최고 기록 (새 기록인지 비교). order: 이번 판의 무작위 순서
+  if (!cur || !cur.order) { if (cur) CH.order = chList().map(x => x.id).slice(0, CH.idx).concat(chShuffle().filter(id => !chList().slice(0, CH.idx).some(x => x.id === id))); }   // 예전(순서대로) 저장 판: 이미 깬 앞쪽은 그대로, 나머지만 섞는다
+  if (CH.idx >= chRun().length) CH.idx = 0;
+  chSave.cur = { idx: CH.idx, strikes: CH.strikes, best0: CH.best0, order: CH.order }; chStore();
   if (!cur) track('challenge_start');
   chStage();
 }
 function chStage() {   // 스테이지 사이: 가로 경로에서 차가 들썩이며 다음 점으로 → 도착하면 제목·제한 시간 → (약 3초, 누르면 바로) 운전석으로 내려앉으며 출발
   CH.on = true; CH.done = null;
-  const list = chList(), N = list.length, i = CH.idx, sc = list[i], SLOTS = 7, a = Math.max(0, Math.min(i - 3, N - SLOTS)), b = Math.min(N - 1, a + SLOTS - 1);
+  const list = chRun(), N = list.length, i = CH.idx, sc = list[i], SLOTS = 7, a = Math.max(0, Math.min(i - 3, N - SLOTS)), b = Math.min(N - 1, a + SLOTS - 1);
   const road = $('rtRoad'); road.textContent = ''; const W = road.clientWidth || Math.min(860, innerWidth * 0.94), xOf = k => (k - a + 0.5) / (b - a + 1) * W;
   let nextNode = null;
   for (let k = a; k <= b; k++) {   // 깬 곳 초록, 다음 곳(도착하면 파랗게), 그 뒤는 '?'
