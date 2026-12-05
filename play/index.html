@@ -211,10 +211,9 @@ kbd { font-family: var(--f-num); font-size: 12px; background: var(--asphalt-3); 
 .rt-top h1 { font-size: clamp(30px, 6vw, 46px); text-align: center; }
 .rt-badge { flex: none; padding: 2px 8px; border-radius: 3px; font-family: var(--f-num); font-size: 12px; font-weight: 700; letter-spacing: .08em; background: #4aa3ff; color: #0b1016; }
 .rt-badge.again { background: transparent; color: var(--muted); border: 1px solid #4a5462; font-weight: 500; }
-.rt-time { display: flex; align-items: baseline; gap: 6px; color: var(--paint); font-family: var(--f-num); opacity: 0; transition: opacity .35s .2s; }
+.rt-time { font-family: var(--f-display); font-size: clamp(22px, 4vw, 32px); color: var(--paper); text-align: center; opacity: 0; transition: opacity .35s .2s; }
 .rt-info.on .rt-time { opacity: 1; }
-.rt-time b { font-size: clamp(34px, 6vw, 48px); font-weight: 600; line-height: 1; }
-.rt-time span { font-size: 15px; }
+.rt-time b { font-weight: 400; color: var(--paint); }
 .rt-keys { margin-top: clamp(20px, 7vh, 64px); font-size: 15px; }   /* 목표 시간 아래: 키 모양 + 설명 두 줄 */
 .mc-ctl { font-size: 13px; color: var(--muted); }
 @media (max-height: 420px) { .rt-stage { gap: 10px; } .rt-road { height: 96px; } .rt-keys { font-size: 13px; margin-top: 14px; } }
@@ -5715,7 +5714,7 @@ function showResult() {
       if (c === 'late' || c === 'late3') {   // 지각 시계 3개: 쓴 것은 노랗게, 이번에 쓴 것은 커졌다 돌아온다
         const box = document.createElement('span'); box.className = 'rt-late big'; box.append(L('지각'));
         for (let k = 0; k < 3; k++) { const w = document.createElement('span'); w.style.display = 'inline-flex'; w.className = k < CH.strikes - 1 ? 'used' : ''; w.innerHTML = CLOCK_SVG; box.appendChild(w);
-          if (k === CH.strikes - 1) setTimeout(() => { w.className = 'used pop'; }, 1500); }   // 이번 지각은 창이 뜨고 1.5초 뒤에 채워진다
+          if (k === CH.strikes - 1) setTimeout(() => { w.className = 'used pop'; }, 1000); }   // 이번 지각은 창이 뜨고 1초 뒤에 채워진다
         el.prepend(box);   // 시계 줄은 한 줄을 차지한다 (지각 3번 종료 문구는 그 아래)
       }
       $('chNext').textContent = over ? L('새 도전') : c === 'all' ? L('처음으로') : c === 'late' ? L('다시 도전 ▶') : L('다음 스테이지 ▶');
@@ -5854,7 +5853,7 @@ function chStage() {   // 스테이지 사이: 가로 경로에서 차가 들썩
   const x0 = i > a ? xOf(i - 1) : xOf(a) - Math.min(70, W / (b - a + 1)), x1 = xOf(i); car.style.left = x0 + 'px';
   $('rtTitle').textContent = L(sc.title);
   { const r = records[sc.id], bd = $('rtBadge'), fresh = !(r && r.plays); bd.textContent = 'NEW'; bd.hidden = !fresh; }   // 처음 만나는 상황이면 NEW (해 본 적 있으면 배지 없음)
-  { const el = $('rtTime'), bb = document.createElement('b'), u = document.createElement('span'); bb.textContent = '⏱ ' + sc.mission.time; u.textContent = L('초'); el.textContent = ''; el.append(bb, u); }
+  { const el = $('rtTime'), bb = document.createElement('b'); bb.textContent = L('{0}초 안에', sc.mission.time); el.textContent = ''; el.append(L('GOAL까지') + ' ', bb, L(' 도착하라')); }   // 미션 문장 (출발 전 미션 카드와 같은 말)
   { const el = $('rtKeys'); el.textContent = '';   // 목표 시간 아래 조작 안내 (휴대폰은 화면 버튼 모양)
     const row = (keys, text) => { const g = document.createElement('span'); keys.forEach((k, j) => { if (j) g.append(' '); const kb = document.createElement('kbd'); kb.textContent = k; g.appendChild(kb); }); const t = document.createElement('span'); t.textContent = text; el.append(g, t); };
     if (isTouch()) { row([L('브레이크')], L('밟지 않으면 계속 빨라집니다')); row(['◀', '▶'], L('좌우 이동')); }
