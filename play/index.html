@@ -5846,7 +5846,7 @@ function chStage() {   // 스테이지 사이: 가로 경로에서 차가 들썩
   const tok = CH.rt = {}; let built = false, waited = false;
   const go = () => { if (CH.rt !== tok || !built || !waited) return; CH.rt = null; routeGo(); };
   const arrive = () => { if (CH.rt !== tok) return; nextNode.classList.add('lit'); $('rtInfo').classList.add('on'); if (popEl) { popEl.className = 'used pop'; }
-    setTimeout(() => { waited = true; go(); }, 1700); };
+    setTimeout(() => { waited = true; go(); }, 3200); };   // 제목이 나온 뒤 3.2초 머문다
   requestAnimationFrame(() => requestAnimationFrame(() => {
     applyScenario(sc);   // 다음 장면을 먼저 짓는다 (짓는 동안 차는 출발점에 서 있다)
     $('mission').textContent = chLabel() + ' · ' + $('mission').textContent;
