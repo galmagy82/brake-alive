@@ -205,13 +205,13 @@ kbd { font-family: var(--f-num); font-size: 12px; background: var(--asphalt-3); 
 .rt-late.big { align-items: center; gap: 6px; font-size: 15px; color: var(--paint); margin-bottom: 4px; }
 .rt-late.big svg { width: 28px; height: 28px; }
 @keyframes ltpop { 0% { transform: scale(1); } 40% { transform: scale(1.7); } 100% { transform: scale(1); } }
-.rt-info { display: grid; justify-items: center; gap: 10px; opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .35s; }
+.rt-info { display: grid; justify-items: center; gap: 10px; opacity: 0; transform: translateY(14px); transition: opacity .9s ease-out, transform .9s ease-out; }   /* 제목: 0.9초에 걸쳐 서서히 */
 .rt-info.on { opacity: 1; transform: none; }
 .rt-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .rt-top h1 { font-size: clamp(30px, 6vw, 46px); text-align: center; }
 .rt-badge { flex: none; padding: 2px 8px; border-radius: 3px; font-family: var(--f-num); font-size: 12px; font-weight: 700; letter-spacing: .08em; background: #4aa3ff; color: #0b1016; }
 .rt-badge.again { background: transparent; color: var(--muted); border: 1px solid #4a5462; font-weight: 500; }
-.rt-time { font-family: var(--f-display); font-size: clamp(22px, 4vw, 32px); color: var(--paper); text-align: center; opacity: 0; transition: opacity .35s .2s; }
+.rt-time { font-family: var(--f-display); font-size: clamp(22px, 4vw, 32px); color: var(--paper); text-align: center; opacity: 0; transition: opacity .9s ease-out .35s; }   /* 미션: 0.35초 뒤 0.9초에 걸쳐 */
 .rt-info.on .rt-time { opacity: 1; }
 .rt-time b { font-weight: 400; color: var(--paint); }
 .rt-keys { margin-top: clamp(20px, 7vh, 64px); font-size: 15px; }   /* 목표 시간 아래: 키 모양 + 설명 두 줄 */
