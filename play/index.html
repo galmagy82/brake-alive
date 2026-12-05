@@ -207,9 +207,9 @@ kbd { font-family: var(--f-num); font-size: 12px; background: var(--asphalt-3); 
 .rt-info.on .rt-time { opacity: 1; }
 .rt-time b { font-size: clamp(34px, 6vw, 48px); font-weight: 600; line-height: 1; }
 .rt-time span { font-size: 15px; }
-.rt-keys { margin-top: 4px; font-size: 15px; }   /* 목표 시간 아래: 키 모양 + 설명 두 줄 */
+.rt-keys { margin-top: clamp(20px, 7vh, 64px); font-size: 15px; }   /* 목표 시간 아래: 키 모양 + 설명 두 줄 */
 .mc-ctl { font-size: 13px; color: var(--muted); }
-@media (max-height: 420px) { .rt-stage { gap: 10px; } .rt-road { height: 96px; } .rt-keys { font-size: 13px; margin-top: 0; } }
+@media (max-height: 420px) { .rt-stage { gap: 10px; } .rt-road { height: 96px; } .rt-keys { font-size: 13px; margin-top: 14px; } }
 .ch-line.bad { color: var(--danger); }
 .card.locked { opacity: .6; cursor: default; }
 .card.locked .thumb { font-size: 26px; }
@@ -5835,7 +5835,7 @@ function chStage() {   // 스테이지 사이: 가로 경로에서 차가 들썩
   car.append(late, body); road.appendChild(car);
   const x0 = i > a ? xOf(i - 1) : xOf(a) - Math.min(70, W / (b - a + 1)), x1 = xOf(i); car.style.left = x0 + 'px';
   $('rtTitle').textContent = L(sc.title);
-  { const r = records[sc.id], bd = $('rtBadge'), fresh = !(r && r.plays); bd.textContent = fresh ? 'NEW' : L('재도전'); bd.className = 'rt-badge' + (fresh ? '' : ' again'); }   // 처음 만나는 상황인지
+  { const r = records[sc.id], bd = $('rtBadge'), fresh = !(r && r.plays); bd.textContent = 'NEW'; bd.hidden = !fresh; }   // 처음 만나는 상황이면 NEW (해 본 적 있으면 배지 없음)
   { const el = $('rtTime'), bb = document.createElement('b'), u = document.createElement('span'); bb.textContent = '⏱ ' + sc.mission.time; u.textContent = L('초'); el.textContent = ''; el.append(bb, u); }
   { const el = $('rtKeys'); el.textContent = '';   // 목표 시간 아래 조작 안내 (휴대폰은 화면 버튼 모양)
     const row = (keys, text) => { const g = document.createElement('span'); keys.forEach((k, j) => { if (j) g.append(' '); const kb = document.createElement('kbd'); kb.textContent = k; g.appendChild(kb); }); const t = document.createElement('span'); t.textContent = text; el.append(g, t); };
@@ -5851,12 +5851,12 @@ function chStage() {   // 스테이지 사이: 가로 경로에서 차가 들썩
     applyScenario(sc);   // 다음 장면을 먼저 짓는다 (짓는 동안 차는 출발점에 서 있다)
     $('mission').textContent = chLabel() + ' · ' + $('mission').textContent;
     built = true;
-    const t0 = performance.now(), D = 1000;
+    const t0 = performance.now(), D = 1800;   // 이동 1.8초
     const hop = now => {   // 들썩들썩: 위아래로 4번 튀고 차체가 앞뒤로 기울며 이동
       if (CH.rt !== tok) return;
       const u = Math.min(1, (now - t0) / D), e = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
       car.style.left = (x0 + (x1 - x0) * e) + 'px';
-      body.style.transform = `translateY(${-Math.abs(Math.sin(u * Math.PI * 4)) * 7 * (1 - u * 0.3)}px) rotate(${Math.sin(u * Math.PI * 8) * 5 * (1 - u)}deg)`;
+      body.style.transform = `translateY(${-Math.abs(Math.sin(u * Math.PI * 6)) * 7 * (1 - u * 0.3)}px) rotate(${Math.sin(u * Math.PI * 12) * 5 * (1 - u)}deg)`;
       if (u < 1) requestAnimationFrame(hop); else { body.style.transform = ''; arrive(); }
     };
     requestAnimationFrame(hop);
