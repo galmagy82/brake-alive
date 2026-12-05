@@ -176,40 +176,41 @@ kbd { font-family: var(--f-num); font-size: 12px; background: var(--asphalt-3); 
 .title-wrap .btn.ghost.small { font-size: 14px; padding: 6px 14px; }
 .title-best { margin-top: -8px; font-size: 13px; color: var(--muted); text-shadow: 0 2px 10px rgba(0,0,0,.7); }
 .ch-line { font-family: var(--f-num); font-size: 14px; color: var(--paint); }
-#route { background: radial-gradient(ellipse at 30% 50%, #142131 0%, #0b1016 75%); transition: opacity .5s; cursor: pointer; }
+#route { background: radial-gradient(ellipse at 50% 40%, #142131 0%, #0b1016 75%); transition: opacity .5s; cursor: pointer; place-items: stretch; }
 #route.out { opacity: 0; pointer-events: none; }
-.route-wrap { display: grid; grid-template-columns: auto minmax(0, 440px); gap: 28px; align-items: center; justify-content: center; min-height: 100%; padding: 20px; box-sizing: border-box; }
-.route-path { position: relative; display: flex; flex-direction: column; gap: 16px; }
-.route-path::before { content: ''; position: absolute; left: 14px; top: 22px; bottom: 22px; width: 2px; background: #33404f; }
-.rt-node { position: relative; display: flex; align-items: center; gap: 10px; height: 44px; color: var(--muted); font-family: var(--f-num); font-size: 12px; }
-.rt-node i { flex: none; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; font-style: normal; border: 2px solid #3a4350; background: #141a22; z-index: 1; }
-.rt-node.done i { border-color: var(--safe); color: var(--safe); }
-.rt-node.next i { border-color: #4aa3ff; color: #4aa3ff; animation: pulse 1s infinite; }
-.rt-node.next span { color: var(--paper); }
-.rt-node span { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rt-car { position: absolute; left: 3px; top: 0; width: 24px; height: 24px; z-index: 2; color: #4aa3ff; font-size: 20px; line-height: 24px; text-align: center; filter: drop-shadow(0 0 6px rgba(74,163,255,.8)); transition: transform .9s ease-in-out; }
-.route-card { display: grid; gap: 8px; padding: 20px 22px; background: var(--glass); border-top: 4px solid #1f5fc4; }
-.route-card h1 { font-size: clamp(28px, 5vw, 40px); }
-.rt-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.rt-top h1 { min-width: 0; }
-.rt-badge { flex: none; padding: 2px 8px; border-radius: 3px; font-family: var(--f-num); font-size: 12px; font-weight: 700; letter-spacing: .08em; background: #4aa3ff; color: #0b1016; }
-.rt-badge.again { background: transparent; color: var(--muted); border: 1px solid #4a5462; font-weight: 500; }
-.rt-late { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
-.rt-late svg { width: 26px; height: 26px; }
-.rt-late .cl { fill: none; stroke: #eef1f4; stroke-width: 2; }
+.rt-stage { display: grid; align-content: center; justify-items: center; gap: 26px; padding: 20px 16px 90px; min-height: 100%; box-sizing: border-box; }
+.rt-road { position: relative; width: min(860px, 94vw); height: 110px; }
+.rt-road::before { content: ''; position: absolute; left: 0; right: 0; top: 76px; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, #33404f 0 18px, transparent 18px 28px); }
+.rt-node { position: absolute; top: 64px; width: 28px; height: 28px; margin-left: -14px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-num); font-size: 12px; color: var(--muted); border: 2px solid #3a4350; background: #141a22; }
+.rt-node.done { border-color: var(--safe); color: var(--safe); }
+.rt-node.next { border-color: #4a5462; color: var(--paper); }
+.rt-node.next.lit { border-color: #4aa3ff; color: #4aa3ff; box-shadow: 0 0 14px rgba(74,163,255,.7); }
+.rt-car { position: absolute; top: 14px; width: 48px; margin-left: -24px; display: grid; justify-items: center; gap: 4px; z-index: 2; }
+.rt-car .body { width: 48px; height: 24px; filter: drop-shadow(0 0 6px rgba(74,163,255,.6)); transform-origin: 50% 90%; }
+.rt-late { display: flex; gap: 3px; }
+.rt-late svg { width: 17px; height: 17px; }
+.rt-late .cl { fill: none; stroke: #eef1f4; stroke-width: 2.2; }
 .rt-late .used .cl { fill: #f2b705; stroke: #f2b705; }
 .rt-late .used .hd { stroke: #0b1016; }
-.rt-late .hd { stroke: #eef1f4; stroke-width: 2; stroke-linecap: round; }
-.rt-late .sl { stroke: #0b1016; stroke-width: 2.5; display: none; }
+.rt-late .hd { stroke: #eef1f4; stroke-width: 2.2; stroke-linecap: round; }
+.rt-late .sl { stroke: #0b1016; stroke-width: 2.8; display: none; }
 .rt-late .used .sl { display: inline; }
 .rt-late .pop { animation: ltpop .7s ease-out; }
-@keyframes ltpop { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
-.rt-time { display: flex; align-items: baseline; gap: 6px; color: var(--paint); font-family: var(--f-num); }
+@keyframes ltpop { 0% { transform: scale(1); } 40% { transform: scale(1.7); } 100% { transform: scale(1); } }
+.rt-info { display: grid; justify-items: center; gap: 10px; opacity: 0; transform: translateY(14px); transition: opacity .35s, transform .35s; }
+.rt-info.on { opacity: 1; transform: none; }
+.rt-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.rt-top h1 { font-size: clamp(30px, 6vw, 46px); text-align: center; }
+.rt-badge { flex: none; padding: 2px 8px; border-radius: 3px; font-family: var(--f-num); font-size: 12px; font-weight: 700; letter-spacing: .08em; background: #4aa3ff; color: #0b1016; }
+.rt-badge.again { background: transparent; color: var(--muted); border: 1px solid #4a5462; font-weight: 500; }
+.rt-time { display: flex; align-items: baseline; gap: 6px; color: var(--paint); font-family: var(--f-num); opacity: 0; transition: opacity .35s .2s; }
+.rt-info.on .rt-time { opacity: 1; }
 .rt-time b { font-size: clamp(34px, 6vw, 48px); font-weight: 600; line-height: 1; }
 .rt-time span { font-size: 15px; }
-.rt-keys { margin-top: 6px; }
+.rt-keys { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 28px; padding: 12px 16px 16px; font-size: 14px; color: #c8d0d8; background: rgba(8,11,15,.6); border-top: 1px solid #1e2732; }
+.rt-keys > span { display: inline-flex; align-items: center; gap: 8px; }
 .mc-ctl { font-size: 13px; color: var(--muted); }
-@media (max-height: 420px) { .rt-node { height: 36px; } .route-path { gap: 10px; } .route-card { padding: 14px 16px; gap: 5px; } }
+@media (max-height: 420px) { .rt-stage { gap: 14px; padding-bottom: 70px; } .rt-road { height: 96px; } .rt-keys { padding: 8px 12px 10px; font-size: 13px; } }
 .ch-line.bad { color: var(--danger); }
 .card.locked { opacity: .6; cursor: default; }
 .card.locked .thumb { font-size: 26px; }
@@ -438,14 +439,11 @@ button.card:hover, button.card:focus-visible { border-color: var(--paint); trans
   </section>
 
   <section class="screen" id="route" hidden>
-    <div class="route-wrap">
-      <div class="route-path" id="routePath"></div>
-      <div class="route-card">
-        <div class="rt-top"><h1 id="rtTitle"></h1><span class="rt-badge" id="rtBadge"></span><div class="rt-late" id="rtLate"></div></div>
-        <div class="rt-time" id="rtTime"></div>
-        <div class="controls rt-keys" id="rtKeys"></div>
-      </div>
+    <div class="rt-stage">
+      <div class="rt-road" id="rtRoad"></div>
+      <div class="rt-info" id="rtInfo"><div class="rt-top"><h1 id="rtTitle"></h1><span class="rt-badge" id="rtBadge"></span></div><div class="rt-time" id="rtTime"></div></div>
     </div>
+    <div class="rt-keys" id="rtKeys"></div>
   </section>
 
   <section class="screen" id="brief" hidden>
@@ -5818,41 +5816,52 @@ function chBegin(resume) {
   if (!cur) track('challenge_start');
   chStage();
 }
-function chStage() {   // 스테이지 사이: 내비게이션 경로 화면(약 2.4초, 누르면 바로) → 운전석으로 내려앉으며 3·2·1 출발
+function chStage() {   // 스테이지 사이: 가로 경로에서 차가 들썩이며 다음 점으로 → 도착하면 제목·제한 시간 → (약 3초, 누르면 바로) 운전석으로 내려앉으며 출발
   CH.on = true; CH.done = null;
-  const list = chList(), N = list.length, i = CH.idx, sc = list[i], a = Math.max(0, i - 2), b = Math.min(N - 1, i + 2);
-  const path = $('routePath'); path.textContent = ''; const nodes = {};
-  for (let k = b; k >= a; k--) {   // 위쪽이 앞으로 갈 곳: 깬 곳 초록, 다음 곳 파랑(깜빡), 그 뒤는 '?'
-    const n = document.createElement('div'); n.className = 'rt-node ' + (k < i ? 'done' : k === i ? 'next' : 'later');
-    const d = document.createElement('i'); d.textContent = String(k + 1); const t = document.createElement('span'); t.textContent = k < i ? L(list[k].title) : k === i ? L('STAGE {0}', k + 1) : '?';
-    n.append(d, t); path.appendChild(n); nodes[k] = n;
+  const list = chList(), N = list.length, i = CH.idx, sc = list[i], SLOTS = 7, a = Math.max(0, Math.min(i - 3, N - SLOTS)), b = Math.min(N - 1, a + SLOTS - 1);
+  const road = $('rtRoad'); road.textContent = ''; const W = road.clientWidth || Math.min(860, innerWidth * 0.94), xOf = k => (k - a + 0.5) / (b - a + 1) * W;
+  let nextNode = null;
+  for (let k = a; k <= b; k++) {   // 깬 곳 초록, 다음 곳(도착하면 파랗게), 그 뒤는 '?'
+    const n = document.createElement('div'); n.className = 'rt-node ' + (k < i ? 'done' : k === i ? 'next' : 'later'); n.textContent = k <= i ? String(k + 1) : '?'; n.style.left = xOf(k) + 'px';
+    road.appendChild(n); if (k === i) nextNode = n;
   }
-  const car = document.createElement('div'); car.className = 'rt-car'; car.textContent = '▲'; path.appendChild(car);
+  const car = document.createElement('div'); car.className = 'rt-car';
+  const late = document.createElement('div'); late.className = 'rt-late'; let popEl = null;   // 지각 기회: 차 위에 시계 3개 (쓴 것은 노랗게 채우고 빗금)
+  for (let k = 0; k < 3; k++) { const used = k < CH.strikes, w = document.createElement('span'); w.style.display = 'inline-flex'; w.className = used && !(CH.pop && k === CH.strikes - 1) ? 'used' : '';
+    w.innerHTML = '<svg viewBox="0 0 24 24"><circle class="cl" cx="12" cy="13" r="9"/><path class="hd" d="M12 13V8.5M12 13l3 2"/><path class="hd" d="M9 2.5h6"/><path class="sl" d="M5 20L19 6"/></svg>'; late.appendChild(w);
+    if (used && CH.pop && k === CH.strikes - 1) popEl = w; }
+  CH.pop = false;
+  const body = document.createElement('div'); body.className = 'body';
+  body.innerHTML = '<svg viewBox="0 0 48 24" width="48" height="24"><path d="M3 17 L5 11 Q7 9 11 9 L17 4 Q19 3 23 3 L31 3 Q34 3 36 6 L40 10 Q45 11 45 15 L45 17 Z" fill="#4aa3ff"/><path d="M18 5 L24 4.5 L24 9 L13 9 Z M26 4.5 L31 4.5 Q33 5 35 9 L26 9 Z" fill="#0b1016" opacity=".7"/><circle cx="12" cy="18" r="3.6" fill="#0b1016" stroke="#cfd6de" stroke-width="1.6"/><circle cx="36" cy="18" r="3.6" fill="#0b1016" stroke="#cfd6de" stroke-width="1.6"/></svg>';
+  car.append(late, body); road.appendChild(car);
+  const x0 = i > a ? xOf(i - 1) : xOf(a) - Math.min(70, W / (b - a + 1)), x1 = xOf(i); car.style.left = x0 + 'px';
   $('rtTitle').textContent = L(sc.title);
-  { const r = records[sc.id], b = $('rtBadge'), fresh = !(r && r.plays); b.textContent = fresh ? 'NEW' : L('재도전'); b.className = 'rt-badge' + (fresh ? '' : ' again'); }   // 처음 만나는 상황인지
-  { const el = $('rtLate'); el.textContent = ''; el.append(L('지각'));   // 지각 기회: 시계 3개 (쓴 것은 노랗게 채우고 빗금)
-    for (let k = 0; k < 3; k++) { const used = k < CH.strikes, w = document.createElement('span'); w.className = (used ? 'used' : '') + (used && k === CH.strikes - 1 && CH.pop ? ' pop' : '');
-      w.style.display = 'inline-flex'; w.innerHTML = '<svg viewBox="0 0 24 24"><circle class="cl" cx="12" cy="13" r="9"/><path class="hd" d="M12 13V8.5M12 13l3 2"/><path class="hd" d="M9 2.5h6"/><path class="sl" d="M5 20L19 6"/></svg>'; el.appendChild(w); }
-    CH.pop = false; }
-  { const el = $('rtTime'), b = document.createElement('b'), u = document.createElement('span'); b.textContent = '⏱ ' + sc.mission.time; u.textContent = L('초'); el.textContent = ''; el.append(b, u); }
-  { const el = $('rtKeys'); el.textContent = '';   // 키 안내 (휴대폰은 화면 버튼 모양)
-    const row = (keys, text) => { const a = document.createElement('span'); keys.forEach((k, j) => { const kb = document.createElement('kbd'); kb.textContent = k; if (j) a.append(' '); a.appendChild(kb); }); const t = document.createElement('span'); t.textContent = text; el.append(a, t); };
+  { const r = records[sc.id], bd = $('rtBadge'), fresh = !(r && r.plays); bd.textContent = fresh ? 'NEW' : L('재도전'); bd.className = 'rt-badge' + (fresh ? '' : ' again'); }   // 처음 만나는 상황인지
+  { const el = $('rtTime'), bb = document.createElement('b'), u = document.createElement('span'); bb.textContent = '⏱ ' + sc.mission.time; u.textContent = L('초'); el.textContent = ''; el.append(bb, u); }
+  { const el = $('rtKeys'); el.textContent = '';   // 화면 아래 조작 안내 (휴대폰은 화면 버튼 모양)
+    const row = (keys, text) => { const g = document.createElement('span'); keys.forEach(k => { const kb = document.createElement('kbd'); kb.textContent = k; g.appendChild(kb); }); g.append(text); el.appendChild(g); };
     if (isTouch()) { row([L('브레이크')], L('밟지 않으면 계속 빨라집니다')); row(['◀', '▶'], L('좌우 이동')); }
     else { row(['↓', 'Space'], L('브레이크 · 밟지 않으면 계속 빨라집니다')); row(['←', '→'], L('좌우 이동')); } }
+  $('rtInfo').classList.remove('on');
   $('route').classList.remove('out'); goScreen('route');
-  const yOf = n => n.offsetTop + n.offsetHeight / 2 - 12;
-  car.style.transition = 'none'; car.style.transform = `translateY(${nodes[i - 1] ? yOf(nodes[i - 1]) : yOf(nodes[a]) + 60}px)`;
   const tok = CH.rt = {}; let built = false, waited = false;
   const go = () => { if (CH.rt !== tok || !built || !waited) return; CH.rt = null; routeGo(); };
+  const arrive = () => { if (CH.rt !== tok) return; nextNode.classList.add('lit'); $('rtInfo').classList.add('on'); if (popEl) { popEl.className = 'used pop'; }
+    setTimeout(() => { waited = true; go(); }, 1700); };
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    car.style.transition = ''; car.style.transform = `translateY(${yOf(nodes[i])}px)`;
-    setTimeout(() => {   // 차 아이콘이 움직이기 시작한 뒤 다음 장면을 짓는다 (짓는 동안의 멈칫이 경로 화면 뒤에 숨는다)
-      applyScenario(sc);
-      $('mission').textContent = chLabel() + ' · ' + $('mission').textContent;
-      built = true; go();
-    }, 50);
+    applyScenario(sc);   // 다음 장면을 먼저 짓는다 (짓는 동안 차는 출발점에 서 있다)
+    $('mission').textContent = chLabel() + ' · ' + $('mission').textContent;
+    built = true;
+    const t0 = performance.now(), D = 1000;
+    const hop = now => {   // 들썩들썩: 위아래로 4번 튀고 차체가 앞뒤로 기울며 이동
+      if (CH.rt !== tok) return;
+      const u = Math.min(1, (now - t0) / D), e = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+      car.style.left = (x0 + (x1 - x0) * e) + 'px';
+      body.style.transform = `translateY(${-Math.abs(Math.sin(u * Math.PI * 4)) * 7 * (1 - u * 0.3)}px) rotate(${Math.sin(u * Math.PI * 8) * 5 * (1 - u)}deg)`;
+      if (u < 1) requestAnimationFrame(hop); else { body.style.transform = ''; arrive(); }
+    };
+    requestAnimationFrame(hop);
   }));
-  setTimeout(() => { waited = true; go(); }, 2400);
   $('route').onclick = () => { waited = true; go(); };
 }
 function routeGo() {   // 경로 화면이 흐려지며 사라지는 동안 출발 카운트다운 (카메라가 운전석으로 내려앉는다)
