@@ -641,7 +641,7 @@ const SCENARIOS = [
     mission: { time: 20 },
     // 도로: 02와 같은 왕복 4차로, 횡단보도 없음. 260m 지점에 신호 교차로 (내 쪽 직진 녹색불, 비보호 좌회전 허용)
     road: { type: 'city4', half: 7.0, flat: 10.5, xMin: -6.3, xMax: 6.3, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, intersection: 260, goal: 430, unprotected: true },
+      zoneStart: -1e4, zoneEnd: 1e4, intersection: 260, goal: 425, unprotected: true },   // 골인 5m 당김 (430 → 425, 사용자 조정)
     // 나는 1차로, 교차로 230m 전에서 시속 60km로 출발
     player: { s: 30, v: 16.7, x: 1.75 },
     // 맞은편 1차로를 직진하는 버스 (나를 향해 시속 약 40km). 바로 뒤의 좌회전 차를 가린다
