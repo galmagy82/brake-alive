@@ -813,7 +813,7 @@ const SCENARIOS = [
     // 들어가는 순간 약 2초 동안 눈이 어둠에 적응하지 못해 앞이 거의 안 보인다 (그 뒤 1.5초에 걸쳐 회복)
     // 상행·하행이 20m 풀밭(sep)으로 떨어져 있다 (중앙분리대 없음). 터널도 따로 뚫려 있고, 두 입구는 같은 위치
     road: { type: 'city4', half: 8.0, flat: 11.5, xMin: 1.9, xMax: 7.3, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 490, tunnel: { s0: 400, s1: 1700, portal: true, twin: true }, sep: 20, noWalk: true, guardrail: true },
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 480, tunnel: { s0: 400, s1: 1700, portal: true, twin: true }, sep: 20, noWalk: true, guardrail: true },
     // 나: 1차로, 시속 100km로 출발 (입구 300m 전)
     player: { s: 100, v: 27.8, x: 2.75 },
     // 정체 줄 2차로 안의 화물차 (시속 10km)
@@ -968,7 +968,7 @@ const SCENARIOS = [
     // 1) 직선(점선): 트럭 1 추월 안전  2) 완만한 커브(시야 트임, 점선): 맞은편 차 한 대가 지나간 뒤 트럭 2 추월 안전
     // 3) 산에 가린 커브 세 개가 이어지는 구간(510~1000m, 두 줄 실선, 앞지르기 금지): 트럭 3. 맞은편 차가 약 3초 간격으로 줄지어 온다 → 여기서 추월하면 정면충돌
     // 4) 커브 뒤 직선(1000~1170m, 점선): 맞은편 차가 다 지나가 비어 있다. 여기서 추월하면 시간 안에 GOAL
-    road: { type: 'hill2', half: 3.5, flat: 6, xMin: -2.7, xMax: 2.7, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0, zoneStart: 510, zoneEnd: 1000, goal: 770,
+    road: { type: 'hill2', half: 3.5, flat: 6, xMin: -2.7, xMax: 2.7, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0, zoneStart: 510, zoneEnd: 1000, goal: 750,
       curves: [{ s0: 250, len: 150, r: 400, open: true }, { s0: 510, len: 150, r: -170 }, { s0: 680, len: 150, r: 170 }, { s0: 850, len: 150, r: -170 }],   // open: 산 없이 트인 커브
       cutHill: 14 },
     player: { s: 0, v: 19.4, x: 1.75, vmax: 33.33 },   // 시속 70km로 출발, 최고속도 시속 120km
@@ -1043,7 +1043,7 @@ const SCENARIOS = [
     // 3차로는 300m에서 오른쪽 출구로 갈라진다 (300m 앞까지 2·3차로 사이는 흰 실선, 갈라지는 삼각형은 갈매기 무늬, 끝에 충격흡수시설).
     // 3차로를 달리던 차가 길을 잘못 든 것을 알고 분기점 직전에 급히 속도를 줄인 뒤, 깜빡이 없이 갈매기 무늬를 가로질러 2차로로 끼어든다
     road: { type: 'city4', lanes: 3, half: 11.5, flat: 15, xMin: 1.9, xMax: 10.6, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 460, median: true, noWalk: true, guardrail: true,
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 440, median: true, noWalk: true, guardrail: true,
       exit: { s0: 300, ang: 0.1, curve: 60, nose: 360, solid: 180, signs: [100, 220], guide: 120 } },
     player: { s: 0, v: 22.2, x: 6.25 },   // 시속 80km로 출발 (속도 제한 없음)
     truck: { type: 'truck', label: '화물차', parked: true, s: 5000, x: 41, up: 0, flat: 0, down: 0, mass: 6, hl: 5, hw: 1.25, height: 3.5 },
@@ -1184,7 +1184,7 @@ const SCENARIOS = [
     // 17을 그대로 복사. 다만 트레일러가 차로를 바꾸는 이유는 사고 차가 아니라, 2차로에서 트레일러보다 느리게(시속 50km) 달리는 차다.
     // 느린 트레일러를 피해 2차로로 옮기면, 트레일러에 가려 보이지 않던 느린 차가 바로 앞에 나타난다
     road: { type: 'city4', half: 8.0, flat: 11.5, xMin: 1.9, xMax: 7.3, inner: 1.0, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 690, median: true, noWalk: true, guardrail: true },
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 670, median: true, noWalk: true, guardrail: true },
     player: { s: 0, v: 25, x: 2.75 },   // 시속 90km로 출발
     // 트레일러: 2차로 시속 90km. s 290에서 왼쪽 깜빡이, 1초 뒤 1차로로 옮긴다 (옆으로 최대 1.4m/s, 천천히 시작). 사고 차(s 420) 앞에서 다 비킨다
     truck: { type: 'trailer', label: '트레일러', brakes: true, s: 95, x: 6.25, up: 25, flat: 25, down: 25, mass: 15, hl: 8.25, hw: 1.25, height: 4.1,
@@ -1216,7 +1216,7 @@ const SCENARIOS = [
     // 양쪽 2차로에는 주차된 차가 띄엄띄엄 늘어서 있어 오른쪽으로 피할 수 없다. 중앙선 위에 어두운 옷을 입은 사람이 서 있다가,
     // 내 차가 28m 앞까지 오면 내 차로 쪽으로 뛰어 건넌다. 그 순간 맞은편 1차로 버스가 전조등을 비추며 지나가 눈이 부시다 (증발 현상)
     road: { type: 'city4', half: 7.0, flat: 10.5, xMin: -6.3, xMax: 6.3, hillStart: 1e6, hillEnd: 1e6 + 1, crest: 1e6, H: 0,
-      zoneStart: -1e4, zoneEnd: 1e4, goal: 380 },
+      zoneStart: -1e4, zoneEnd: 1e4, goal: 360 },
     player: { s: -100, v: 16.7, x: 1.75 },   // 출발점 100m 뒤로
     // 맞은편 1차로 버스 (시속 약 43km): 전조등이 눈부시다. 브레이크를 밟지 않으면 사람이 뛰기 시작할 즈음 사람 옆을 지나도록 출발 위치를 정했다
     truck: { type: 'bus', label: '버스', dir: -1, s: 333, x: -1.75, up: -12, flat: -12, down: -12, mass: 10, hl: 5.75, hw: 1.25, height: 3.2, glare: true },
