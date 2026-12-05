@@ -114,6 +114,12 @@ body { background: var(--asphalt); color: var(--paper); font-family: var(--f-bod
 #mcard { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 32px)); display: grid; justify-items: center; gap: 10px; text-align: center;
   padding: 22px 20px 18px; background: var(--glass); border-top: 4px solid var(--paint); box-shadow: 0 20px 60px rgba(0,0,0,.5); pointer-events: none; }
 .mc-label { font-size: 12px; letter-spacing: .2em; color: var(--paint); }
+#mcard.bare { background: none; border-top: 0; box-shadow: none; padding: 0; }   /* 도전 모드: 큰 숫자 3·2·1과 '출발!'만 */
+#mcard.bare .mc-label, #mcard.bare .mc-text, #mcard.bare .mc-ctl { display: none; }
+#mcard.bare .mc-count { font-size: clamp(90px, 20vh, 160px); text-shadow: 0 4px 28px rgba(0,0,0,.65); }
+#mcard.bare .mc-count.go { font-family: var(--f-display); font-size: clamp(64px, 14vh, 120px); color: var(--paint); }
+.mc-count.pop { animation: cdpop .45s ease-out; }
+@keyframes cdpop { 0% { transform: scale(1.7); opacity: .15; } 100% { transform: scale(1); opacity: 1; } }
 .mc-text { font-family: var(--f-display); font-size: clamp(26px, 6vw, 34px); line-height: 1.25; text-wrap: balance; }
 .mc-text b { font-weight: 400; color: var(--paint); }
 .mc-count { font-family: var(--f-num); font-weight: 600; font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -549,6 +555,7 @@ Object.assign(EN, {"보이지 않는 저편": "The Unseen Other Side", "멈춘 �
 Object.assign(EN, {"도전 시작": "Start challenge", "새 도전": "New challenge", "내 기록": "My records", "이어서 하기 · STAGE {0}": "Continue · STAGE {0}", "최고 기록: {0}스테이지 연속 클리어": "Best: {0} stages cleared in a row", "STAGE {0} / {1}": "STAGE {0} / {1}", "지각": "Late", "← 처음": "← Home", "← 목록": "← List", "처음으로": "Home", "다음 스테이지 ▶": "Next stage ▶", "다시 도전 ▶": "Try again ▶", "사고로 도전 종료 · STAGE {0} 도달 · 최고 기록 {1}스테이지": "Challenge over (crash) · reached STAGE {0} · best {1} stages", "지각 3번으로 도전 종료 · STAGE {0} 도달 · 최고 기록 {1}스테이지": "Challenge over (late 3 times) · reached STAGE {0} · best {1} stages", "모든 스테이지 클리어! {0}스테이지 연속": "All stages cleared! {0} in a row", "같은 스테이지를 다시 합니다": "you'll retry this stage", "STAGE {0} 클리어 · 다음은 STAGE {1}": "STAGE {0} cleared · next: STAGE {1}", "도전 모드에서 클리어하면 열립니다": "Clear it in the challenge to unlock"});
 Object.assign(EN, {"STAGE {0}": "STAGE {0}", "브레이크 버튼 · ◀ ▶ 로 좌우 이동": "Brake button · ◀ ▶ to move left/right", "↓ 또는 Space 브레이크 · ← → 좌우 이동": "↓ or Space to brake · ← → to move"});
 Object.assign(EN, {"브레이크 · 밟지 않으면 계속 빨라집니다": "Brake · the car keeps speeding up unless you brake", "좌우 이동": "Move left/right", "재도전": "Retry", "밟지 않으면 계속 빨라집니다": "the car keeps speeding up unless you brake", "초": "s", "브레이크": "Brake"});
+Object.assign(EN, {"출발!": "Go!"});
 const L = (ko, ...a) => {   // 영어: EN 표에서 찾는다. '보행자(어른) 2'처럼 끝에 번호가 붙은 이름은 번호 앞까지만 찾는다
   let t = ko;
   if (LANG === 'en' && typeof ko === 'string') { t = EN[ko]; if (t === undefined) { const m = ko.match(/^(.*?)(\s*\d+)$/); t = m && (EN[m[1]] ?? EN[m[1] + ' ']) !== undefined ? (EN[m[1]] ?? EN[m[1] + ' ']).trimEnd() + ' ' + m[2].trim() : ko; } }
@@ -4889,6 +4896,7 @@ function startRound() {
   $('mcCount').textContent = '3';
   G.intro = CH.on ? 0 : null;   // 도전 모드: 운전석 뒤 위쪽에서 운전석으로 내려앉는다 (1.4초)
   show('mcCtl', CH.on); if (CH.on) $('mcCtl').textContent = isTouch() ? L('브레이크 버튼 · ◀ ▶ 로 좌우 이동') : L('↓ 또는 Space 브레이크 · ← → 좌우 이동');
+  $('mcard').classList.toggle('bare', CH.on); $('mcCount').className = 'mc-count';
   G.cd = 3; show('mcard', !CH.on); state = 'countdown';   // 도전 모드: 운전석으로 다 내려앉은 뒤 카운트다운 카드가 나온다
 }
 function crash(type, car) {
@@ -5849,7 +5857,6 @@ function chStage() {   // 스테이지 사이: 가로 경로에서 차가 들썩
     setTimeout(() => { waited = true; go(); }, 3200); };   // 제목이 나온 뒤 3.2초 머문다
   requestAnimationFrame(() => requestAnimationFrame(() => {
     applyScenario(sc);   // 다음 장면을 먼저 짓는다 (짓는 동안 차는 출발점에 서 있다)
-    $('mission').textContent = chLabel() + ' · ' + $('mission').textContent;
     built = true;
     const t0 = performance.now(), D = 1800;   // 이동 1.8초
     const hop = now => {   // 들썩들썩: 위아래로 4번 튀고 차체가 앞뒤로 기울며 이동
@@ -5977,8 +5984,13 @@ function loop(now) {
       camera.position.lerpVectors(_ib, _ia, e); camera.quaternion.copy(_ibq).slerp(_iq, e);
       hood.visible = k >= 1; show('cockpit', k >= 1); if (k >= 1) show('mcard', true);
     }
-    $('mcCount').textContent = Math.max(1, Math.ceil(G.cd));
-    if (G.cd <= 0) { show('mcard', false); G.acc = 0; state = 'drive'; }
+    { const n = String(Math.max(1, Math.ceil(G.cd))), el = $('mcCount');
+      if (el.textContent !== n || (CH.on && !el._shown && !$('mcard').hidden)) { el.textContent = n; if (CH.on) { el._shown = true; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } } }   // 도전 모드: 숫자가 바뀔 때마다 커졌다 줄어든다
+    if (G.cd <= 0) {
+      G.acc = 0; state = 'drive';
+      if (CH.on) { const el = $('mcCount'); el._shown = false; el.textContent = L('출발!'); el.className = 'mc-count go'; void el.offsetWidth; el.classList.add('pop'); setTimeout(() => { if (el.textContent === L('출발!')) show('mcard', false); }, 650); }   // '출발!'을 잠깐 띄우고 바로 달린다
+      else show('mcard', false);
+    }
   } else if (state === 'crashing') crashUpdate(dt);
   else if (state === 'replay') replayUpdate(dt);
   else if (state === 'title' || state === 'select' || state === 'brief' || state === 'route') {   // 메뉴 화면 뒤 배경
